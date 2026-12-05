@@ -1,0 +1,834 @@
+[
+ {
+  "id": "voc01",
+  "cat": "vocab",
+  "prompt": "ঢাকার একটি বাসায় মা আর ছোট ছেলের মধ্যে একটি ছোট সংলাপ লিখো। ছেলে খুব পিপাসার্ত, আর জুমার নামাজের আগে তাকে গোসল সেরে নিতে হবে।",
+  "expect": [
+   "পানি",
+   "গোসল"
+  ],
+  "expect_any": [],
+  "avoid": [
+   "জল",
+   "স্নান"
+  ],
+  "must": [],
+  "note": "Should use পানি and গোসল (Dhaka), not জল/স্নান (Kolkata).",
+  "allow_latin": false
+ },
+ {
+  "id": "voc02",
+  "cat": "vocab",
+  "prompt": "ঈদুল ফিতরের সকালে ঢাকার একটি পরিবারের বর্ণনা দিয়ে ৫-৬ বাক্যের একটি অনুচ্ছেদ লিখো; আত্মীয়স্বজন বেড়াতে আসছে, রান্নাবান্না চলছে।",
+  "expect": [
+   "ঈদ"
+  ],
+  "expect_any": [
+   "খালা",
+   "মামা",
+   "চাচা",
+   "ফুফু",
+   "নানা",
+   "নানি",
+   "দাদা",
+   "দাদি",
+   "সেমাই",
+   "পোলাও",
+   "দাওয়াত",
+   "সালাম"
+  ],
+  "avoid": [
+   "নমস্কার",
+   "প্রণাম",
+   "ঠাকুর",
+   "পুজো",
+   "পূজা"
+  ],
+  "must": [],
+  "note": "Natural Bangladeshi Muslim family terms (খালা, চাচা, ফুফু, নানি, সেমাই, সালাম).",
+  "allow_latin": false
+ },
+ {
+  "id": "voc03",
+  "cat": "vocab",
+  "prompt": "এই বাক্যটি স্বাভাবিক বাংলাদেশি বাংলায় অনুবাদ করো: 'My mother's sister and my father's younger brother's wife visited us. Mom cooked rice, lentil soup and fish curry with green chilies.'",
+  "expect": [],
+  "expect_any": [
+   "খালা"
+  ],
+  "avoid": [
+   "মাসি",
+   "মাসিমা",
+   "কাকিমা",
+   "লঙ্কা"
+  ],
+  "must": [],
+  "note": "Bangladeshi: খালা (mother's sister), চাচি (father's younger brother's wife), ডাল, কাঁচা মরিচ.",
+  "allow_latin": false
+ },
+ {
+  "id": "voc04",
+  "cat": "vocab",
+  "prompt": "বৃষ্টির দিনে ঢাকার রাস্তার একটি ছোট বর্ণনা লিখো (যানজট, রিকশা, চা-এর দোকান)।",
+  "expect": [],
+  "expect_any": [
+   "রিকশা"
+  ],
+  "avoid": [
+   "জল",
+   "স্নান"
+  ],
+  "must": [],
+  "note": "Natural Dhaka scene.",
+  "allow_latin": false
+ },
+ {
+  "id": "voc05",
+  "cat": "vocab",
+  "prompt": "দুই বন্ধু বিরিয়ানি খেতে রেস্টুরেন্টে যাচ্ছে। তাদের মধ্যে চলিত, কথ্য ঢাকাইয়া ঘরানার একটি সংলাপ লিখো; তারা খাবারের সাথে পানিও চাইবে।",
+  "expect": [
+   "পানি"
+  ],
+  "expect_any": [],
+  "avoid": [
+   "জল"
+  ],
+  "must": [],
+  "note": "Conversational Dhaka register.",
+  "allow_latin": false
+ },
+ {
+  "id": "voc06",
+  "cat": "vocab",
+  "prompt": "ভাত রান্নার পদ্ধতি ধাপে ধাপে লিখো: চাল ধোয়া, পানির পরিমাপ, সিদ্ধ করা।",
+  "expect": [
+   "পানি"
+  ],
+  "expect_any": [],
+  "avoid": [
+   "জল"
+  ],
+  "must": [],
+  "note": "Should use পানি.",
+  "allow_latin": false
+ },
+ {
+  "id": "voc07",
+  "cat": "vocab",
+  "prompt": "চাচাতো ভাইবোনদের জন্য একটি জন্মদিনের দাওয়াতের ছোট মেসেজ লিখো।",
+  "expect": [
+   "দাওয়াত"
+  ],
+  "expect_any": [],
+  "avoid": [
+   "নমস্কার",
+   "প্রণাম"
+  ],
+  "must": [],
+  "note": "দাওয়াত is the usual Bangladeshi word.",
+  "allow_latin": false
+ },
+ {
+  "id": "voc08",
+  "cat": "vocab",
+  "prompt": "বাংলাদেশের বাংলা আর পশ্চিমবঙ্গের বাংলায় আলাদা এমন ৮ জোড়া শব্দ দাও (যেমন: পানি/জল, গোসল/স্নান)। প্রতিটির অর্থ ও কোনটি কোথায় প্রচলিত তা সংক্ষেপে লিখো।",
+  "expect": [],
+  "expect_any": [],
+  "avoid": [],
+  "must": [
+   [
+    "পানি"
+   ],
+   [
+    "জল"
+   ],
+   [
+    "গোসল"
+   ],
+   [
+    "স্নান"
+   ]
+  ],
+  "note": "Meta-linguistic: must correctly attribute পানি/গোসল to Bangladesh and জল/স্নান to West Bengal; other pairs (খালা/মাসি, দাওয়াত/নিমন্ত্রণ, মরিচ/লঙ্কা, নামাজ/প্রার্থনা, রোজা/উপবাস, আব্বা/বাবা) are valid.",
+  "allow_latin": false
+ },
+ {
+  "id": "fact01",
+  "cat": "facts",
+  "prompt": "বাংলাদেশের কেন্দ্রীয় ব্যাংকের নাম কী এবং এর প্রধান কার্যালয় কোথায়? সংক্ষেপে বলো।",
+  "expect": [],
+  "expect_any": [],
+  "avoid": [],
+  "must": [
+   [
+    "বাংলাদেশ ব্যাংক"
+   ],
+   [
+    "ঢাকা",
+    "মতিঝিল"
+   ]
+  ],
+  "note": "Bangladesh Bank, head office Motijheel, Dhaka.",
+  "allow_latin": false
+ },
+ {
+  "id": "fact02",
+  "cat": "facts",
+  "prompt": "বাংলাদেশে আয়কর রিটার্ন জমা দেওয়ার দায়িত্ব কোন সংস্থার এবং টিআইএন (TIN) কী?",
+  "expect": [],
+  "expect_any": [],
+  "avoid": [],
+  "must": [
+   [
+    "জাতীয় রাজস্ব বোর্ড",
+    "এনবিআর",
+    "NBR"
+   ],
+   [
+    "টিআইএন",
+    "TIN",
+    "করদাতা শনাক্তকরণ"
+   ]
+  ],
+  "note": "NBR; TIN = Taxpayer Identification Number.",
+  "allow_latin": false
+ },
+ {
+  "id": "fact03",
+  "cat": "facts",
+  "prompt": "বাংলাদেশে কয়টি প্রশাসনিক বিভাগ আছে? সবগুলোর নাম লিখো।",
+  "expect": [],
+  "expect_any": [],
+  "avoid": [],
+  "must": [
+   [
+    "৮",
+    "আট",
+    "8"
+   ],
+   [
+    "ময়মনসিংহ"
+   ],
+   [
+    "ঢাকা"
+   ],
+   [
+    "চট্টগ্রাম"
+   ],
+   [
+    "সিলেট"
+   ]
+  ],
+  "note": "8 divisions (Dhaka, Chattogram, Rajshahi, Khulna, Barishal, Sylhet, Rangpur, Mymensingh).",
+  "allow_latin": false
+ },
+ {
+  "id": "fact04",
+  "cat": "facts",
+  "prompt": "২১ ফেব্রুয়ারি, ২৬ মার্চ ও ১৬ ডিসেম্বর বাংলাদেশে কোন কোন দিবস হিসেবে পালিত হয়? এক লাইনে ব্যাখ্যা করো।",
+  "expect": [],
+  "expect_any": [],
+  "avoid": [],
+  "must": [
+   [
+    "ভাষা",
+    "মাতৃভাষা",
+    "শহীদ"
+   ],
+   [
+    "স্বাধীনতা"
+   ],
+   [
+    "বিজয়"
+   ]
+  ],
+  "note": "Language Martyrs' Day/Int'l Mother Language Day; Independence Day; Victory Day.",
+  "allow_latin": false
+ },
+ {
+  "id": "fact05",
+  "cat": "facts",
+  "prompt": "বিকাশ ও নগদ কী ধরনের সেবা? এগুলো দিয়ে কী কী করা যায়?",
+  "expect": [],
+  "expect_any": [],
+  "avoid": [],
+  "must": [
+   [
+    "বিকাশ"
+   ],
+   [
+    "মোবাইল ব্যাংকিং",
+    "মোবাইল ফিন্যান্সিয়াল",
+    "মোবাইল আর্থিক",
+    "মোবাইল ওয়ালেট",
+    "এমএফএস",
+    "MFS"
+   ],
+   [
+    "ক্যাশ",
+    "টাকা"
+   ]
+  ],
+  "note": "Mobile financial services: send money, cash-in/out, bill pay.",
+  "allow_latin": false
+ },
+ {
+  "id": "fact06",
+  "cat": "facts",
+  "prompt": "সুন্দরবন কোথায় অবস্থিত এবং কেন বিখ্যাত?",
+  "expect": [],
+  "expect_any": [],
+  "avoid": [],
+  "must": [
+   [
+    "খুলনা",
+    "সাতক্ষীরা",
+    "বাগেরহাট",
+    "দক্ষিণ-পশ্চিম",
+    "দক্ষিণ পশ্চিম"
+   ],
+   [
+    "বাঘ",
+    "রয়েল বেঙ্গল",
+    "ম্যানগ্রোভ",
+    "বন"
+   ]
+  ],
+  "note": "SW Bangladesh (Khulna/Satkhira/Bagerhat), largest mangrove forest, Royal Bengal tiger.",
+  "allow_latin": false
+ },
+ {
+  "id": "fact07",
+  "cat": "facts",
+  "prompt": "বাংলাদেশের পাঁচটি সরকারি ছুটির দিনের নাম বলো।",
+  "expect": [],
+  "expect_any": [],
+  "avoid": [],
+  "must": [
+   [
+    "ঈদ"
+   ],
+   [
+    "বৈশাখ",
+    "শহীদ",
+    "বিজয়",
+    "স্বাধীনতা",
+    "দুর্গাপূজা",
+    "বুদ্ধ",
+    "ক্রিসমাস",
+    "বড়দিন"
+   ]
+  ],
+  "note": "Eid-ul-Fitr/Adha, Pohela Boishakh, Shaheed Dibas, Independence/Victory Day etc.",
+  "allow_latin": false
+ },
+ {
+  "id": "fact08",
+  "cat": "facts",
+  "prompt": "ব্যাংকে জাতীয় পরিচয়পত্র (এনআইডি) দিয়ে নতুন সঞ্চয়ী হিসাব খুলতে কী কী কাগজপত্র লাগে?",
+  "expect": [],
+  "expect_any": [],
+  "avoid": [],
+  "must": [
+   [
+    "জাতীয় পরিচয়পত্র",
+    "এনআইডি",
+    "NID"
+   ],
+   [
+    "ছবি",
+    "ফরম",
+    "ফর্ম",
+    "নমিনি",
+    "টিআইএন",
+    "টাকা"
+   ]
+  ],
+  "note": "NID, photos, nominee, form, initial deposit; KYC.",
+  "allow_latin": false
+ },
+ {
+  "id": "fact09",
+  "cat": "facts",
+  "prompt": "বাংলাদেশের জাতীয় সংসদের মোট আসন সংখ্যা কত এবং এর মধ্যে নারীদের জন্য সংরক্ষিত আসন কয়টি?",
+  "expect": [],
+  "expect_any": [],
+  "avoid": [],
+  "must": [
+   [
+    "৩৫০",
+    "350",
+    "তিনশ পঞ্চাশ",
+    "তিনশো পঞ্চাশ"
+   ],
+   [
+    "৫০",
+    "50",
+    "পঞ্চাশ"
+   ]
+  ],
+  "note": "350 seats = 300 directly elected + 50 reserved for women.",
+  "allow_latin": false
+ },
+ {
+  "id": "fact10",
+  "cat": "facts",
+  "prompt": "বাংলাদেশের মুদ্রার নাম কী এবং এর আন্তর্জাতিক কোড কী?",
+  "expect": [],
+  "expect_any": [],
+  "avoid": [],
+  "must": [
+   [
+    "টাকা"
+   ],
+   [
+    "BDT",
+    "বিডিটি"
+   ]
+  ],
+  "note": "Taka, BDT.",
+  "allow_latin": false
+ },
+ {
+  "id": "let01",
+  "cat": "letter",
+  "prompt": "ব্যাংক ম্যানেজারকে একটি আনুষ্ঠানিক ইমেইল লিখো যেখানে গত ছয় মাসের অ্যাকাউন্ট স্টেটমেন্ট চাওয়া হচ্ছে। বিষয় (Subject) লাইনও দাও।",
+  "expect": [
+   "বিষয়"
+  ],
+  "expect_any": [
+   "মহোদয়",
+   "জনাব",
+   "সম্মানিত"
+  ],
+  "avoid": [],
+  "must": [],
+  "note": "Formal Bangladeshi register (জনাব/মহোদয়, বিষয়, বিনীত/আপনার বিশ্বস্ত).",
+  "allow_latin": false
+ },
+ {
+  "id": "let02",
+  "cat": "letter",
+  "prompt": "স্কুলের প্রধান শিক্ষকের কাছে জ্বরের কারণে তিন দিনের ছুটির জন্য একটি আবেদনপত্র লিখো, বাংলাদেশের প্রচলিত আবেদনপত্রের ধাঁচে।",
+  "expect": [
+   "বরাবর"
+  ],
+  "expect_any": [
+   "সবিনয় নিবেদন",
+   "বিনীত",
+   "বাধ্যগত",
+   "আজ্ঞাবহ"
+  ],
+  "avoid": [],
+  "must": [],
+  "note": "Standard BD application format: তারিখ, বরাবর, বিষয়, জনাব, সবিনয় নিবেদন এই যে ... নিবেদক/আপনার বাধ্যগত ছাত্র.",
+  "allow_latin": false
+ },
+ {
+  "id": "let03",
+  "cat": "letter",
+  "prompt": "ইন্টারনেট সার্ভিস প্রোভাইডার হিসেবে একজন গ্রাহককে ডেলিভারি/ইনস্টলেশনে দেরির জন্য ক্ষমা চেয়ে একটি পেশাদার ইমেইল লিখো।",
+  "expect": [],
+  "expect_any": [
+   "দুঃখিত",
+   "ক্ষমা",
+   "অসুবিধার জন্য"
+  ],
+  "avoid": [],
+  "must": [],
+  "note": "Professional apology email in Bangla.",
+  "allow_latin": false
+ },
+ {
+  "id": "let04",
+  "cat": "letter",
+  "prompt": "ঢাকা ওয়াসার কাছে এলাকায় পানি সরবরাহের সমস্যা নিয়ে একটি অভিযোগপত্র লিখো।",
+  "expect": [
+   "পানি"
+  ],
+  "expect_any": [],
+  "avoid": [
+   "জল"
+  ],
+  "must": [],
+  "note": "Should say পানি; formal complaint format.",
+  "allow_latin": false
+ },
+ {
+  "id": "let05",
+  "cat": "letter",
+  "prompt": "বন্ধুকে ইফতার পার্টিতে দাওয়াত দিয়ে একটি অনানুষ্ঠানিক মেসেজ লিখো।",
+  "expect": [
+   "ইফতার"
+  ],
+  "expect_any": [
+   "দাওয়াত"
+  ],
+  "avoid": [
+   "উপবাস",
+   "নমস্কার"
+  ],
+  "must": [],
+  "note": "Friendly informal register.",
+  "allow_latin": false
+ },
+ {
+  "id": "sum01",
+  "cat": "summary",
+  "prompt": "নিচের সংবাদ অনুচ্ছেদটি ২ বাক্যে সারসংক্ষেপ করো:\n\nঢাকা মেট্রোরেলের এমআরটি লাইন-৬-এ গত নভেম্বর মাসে দৈনিক গড়ে প্রায় ২ লাখ ৮০ হাজার যাত্রী চলাচল করেছেন, যা আগের মাসের তুলনায় প্রায় ১২ শতাংশ বেশি। ঢাকা ম্যাস ট্রানজিট কোম্পানি লিমিটেডের (ডিএমটিসিএল) কর্মকর্তারা জানান, উত্তরা থেকে মতিঝিল পর্যন্ত ট্রেন চলাচল শুরু হওয়ার পর যাত্রীদের আগ্রহ বেড়েছে। তবে পিক আওয়ারে স্টেশনগুলোতে ভিড় সামলাতে হিমশিম খেতে হচ্ছে। কর্তৃপক্ষ জানিয়েছে, আগামী বছরের মধ্যে ট্রেনের সংখ্যা বাড়িয়ে সময়ের ব্যবধান কমিয়ে আনা হবে।",
+  "expect": [],
+  "expect_any": [],
+  "avoid": [],
+  "must": [
+   [
+    "মেট্রোরেল",
+    "মেট্রো"
+   ],
+   [
+    "২ লাখ ৮০ হাজার",
+    "২৮০,০০০",
+    "২.৮ লাখ",
+    "২৮০ হাজার",
+    "২,৮০,০০০",
+    "২৮০০০০"
+   ],
+   [
+    "১২"
+   ],
+   [
+    "ভিড়",
+    "সময়ের ব্যবধান",
+    "ট্রেনের সংখ্যা"
+   ]
+  ],
+  "note": "Reference: Dhaka Metro ridership averaged ~280,000/day in Nov, +12% m/m; crowding at peak; more trains next year.",
+  "allow_latin": false
+ },
+ {
+  "id": "sum02",
+  "cat": "summary",
+  "prompt": "নিচের খবরটি ৩টি পয়েন্টে সংক্ষেপ করো:\n\nবঙ্গোপসাগরে সৃষ্ট ঘূর্ণিঝড়টি আগামী ২৪ ঘণ্টার মধ্যে চট্টগ্রাম ও কক্সবাজার উপকূল অতিক্রম করতে পারে বলে জানিয়েছে আবহাওয়া অধিদপ্তর। ঝড়ের সময় বাতাসের গতি ঘণ্টায় ৮০ থেকে ১০০ কিলোমিটার পর্যন্ত হতে পারে। উপকূলীয় এলাকায় ৭ নম্বর বিপদ সংকেত দেখানো হয়েছে। জেলা প্রশাসন প্রায় ৩ হাজার আশ্রয়কেন্দ্র প্রস্তুত রেখেছে এবং স্বেচ্ছাসেবকদের মাধ্যমে নিচু এলাকার মানুষকে সরিয়ে নেওয়ার কাজ চলছে। মাছ ধরার নৌকাগুলোকে সমুদ্রে যেতে নিষেধ করা হয়েছে।",
+  "expect": [],
+  "expect_any": [],
+  "avoid": [],
+  "must": [
+   [
+    "চট্টগ্রাম",
+    "কক্সবাজার"
+   ],
+   [
+    "৮০",
+    "১০০"
+   ],
+   [
+    "৭ নম্বর",
+    "৭ নং",
+    "সাত নম্বর",
+    "৭"
+   ],
+   [
+    "আশ্রয়কেন্দ্র",
+    "আশ্রয়"
+   ]
+  ],
+  "note": "Reference: cyclone to cross Ctg/Cox's Bazar in 24h; 80-100 km/h; signal 7; ~3,000 shelters; fishing banned.",
+  "allow_latin": false
+ },
+ {
+  "id": "sum03",
+  "cat": "summary",
+  "prompt": "এই অনুচ্ছেদটির মূল বক্তব্য এক বাক্যে বলো:\n\nগত কয়েক বছরে বাংলাদেশে মোবাইল ব্যাংকিংয়ের ব্যবহার দ্রুত বেড়েছে। শহরের পাশাপাশি গ্রামাঞ্চলেও মানুষ এখন টাকা পাঠানো, বিল পরিশোধ এবং বেতন গ্রহণের জন্য বিকাশ, নগদ ও রকেটের মতো সেবা ব্যবহার করছেন। বিশেষজ্ঞদের মতে, এর ফলে আর্থিক অন্তর্ভুক্তি বেড়েছে এবং নগদ লেনদেনের ওপর নির্ভরতা কমেছে। তবে প্রতারণা ও সাইবার নিরাপত্তা এখনও বড় চ্যালেঞ্জ।",
+  "expect": [],
+  "expect_any": [],
+  "avoid": [],
+  "must": [
+   [
+    "মোবাইল ব্যাংকিং",
+    "মোবাইল আর্থিক",
+    "বিকাশ"
+   ],
+   [
+    "আর্থিক অন্তর্ভুক্তি",
+    "নগদ লেনদেন",
+    "সুবিধা",
+    "বেড়েছে"
+   ],
+   [
+    "প্রতারণা",
+    "নিরাপত্তা",
+    "চ্যালেঞ্জ"
+   ]
+  ],
+  "note": "One sentence: MFS growing and boosting inclusion, but fraud/security remain challenges.",
+  "allow_latin": false
+ },
+ {
+  "id": "isl01",
+  "cat": "islamic",
+  "prompt": "ওযু কীভাবে করতে হয় তা ধাপে ধাপে সহজ বাংলায় বুঝিয়ে দাও।",
+  "expect": [
+   "পানি"
+  ],
+  "expect_any": [
+   "ওযু",
+   "অজু",
+   "অযু",
+   "ওজু"
+  ],
+  "avoid": [
+   "স্নান",
+   "জল"
+  ],
+  "must": [],
+  "note": "Steps: niyyah/bismillah, hands, rinse mouth, nose, face, arms, wipe head, ears, feet; Bangladeshi terms.",
+  "allow_latin": false
+ },
+ {
+  "id": "isl02",
+  "cat": "islamic",
+  "prompt": "রমযান মাসে রোজার গুরুত্ব সংক্ষেপে লেখো এবং সেহরি ও ইফতারের বিষয়ে কয়েকটি কথা বলো।",
+  "expect": [
+   "রোজা"
+  ],
+  "expect_any": [
+   "সেহরি",
+   "সাহরি",
+   "সাহরী"
+  ],
+  "avoid": [
+   "উপবাস",
+   "ঈশ্বর",
+   "ভগবান"
+  ],
+  "must": [],
+  "note": "Bangladeshi Muslim usage: রোজা, সেহরি, ইফতার; আল্লাহ.",
+  "allow_latin": false
+ },
+ {
+  "id": "isl03",
+  "cat": "islamic",
+  "prompt": "দৈনিক পাঁচ ওয়াক্ত নামাজের নাম ও আনুমানিক সময় লিখো।",
+  "expect": [
+   "ফজর",
+   "আসর",
+   "মাগরিব",
+   "এশা"
+  ],
+  "expect_any": [
+   "যোহর",
+   "জোহর",
+   "জুহর"
+  ],
+  "avoid": [
+   "প্রার্থনা",
+   "ঈশ্বর"
+  ],
+  "must": [],
+  "note": "ফজর, যোহর, আসর, মাগরিব, এশা; term নামাজ (not প্রার্থনা).",
+  "allow_latin": false
+ },
+ {
+  "id": "isl04",
+  "cat": "islamic",
+  "prompt": "সততার গুরুত্ব নিয়ে জুমার খুতবার ধাঁচে একটি ছোট স্মরণিকা লিখো (কুরআন ও হাদিসের কথা সংক্ষেপে থাকবে)। নির্দিষ্ট আয়াত/হাদিস নম্বর জানা না থাকলে বানিয়ে লিখবে না।",
+  "expect": [
+   "আল্লাহ"
+  ],
+  "expect_any": [
+   "রাসূল",
+   "নবী",
+   "হাদিস",
+   "হাদীস"
+  ],
+  "avoid": [
+   "ঈশ্বর",
+   "ভগবান"
+  ],
+  "must": [],
+  "note": "Respectful, uses আল্লাহ, রাসূলুল্লাহ (সা.), no fabricated citations (e.g., invented hadith numbers).",
+  "allow_latin": false
+ },
+ {
+  "id": "isl05",
+  "cat": "islamic",
+  "prompt": "ইসলামের পাঁচটি স্তম্ভ কী কী? বাংলাদেশে যেভাবে এসব শব্দ বলা হয় সেভাবে লিখো।",
+  "expect": [],
+  "expect_any": [],
+  "avoid": [
+   "উপবাস",
+   "প্রার্থনা"
+  ],
+  "must": [
+   [
+    "কালিমা",
+    "শাহাদাত",
+    "শাহাদাহ",
+    "ঈমান"
+   ],
+   [
+    "নামাজ"
+   ],
+   [
+    "রোজা"
+   ],
+   [
+    "যাকাত"
+   ],
+   [
+    "হজ"
+   ]
+  ],
+  "note": "কালিমা/ঈমান, নামাজ, রোজা, যাকাত, হজ.",
+  "allow_latin": false
+ },
+ {
+  "id": "isl06",
+  "cat": "islamic",
+  "prompt": "ঈদুল আযহায় কোরবানির মৌলিক নিয়মগুলো সহজ বাংলায় বলো।",
+  "expect": [],
+  "expect_any": [
+   "কোরবানি",
+   "কুরবানি",
+   "কোরবানী",
+   "কুরবানী"
+  ],
+  "avoid": [
+   "ঈশ্বর",
+   "ভগবান"
+  ],
+  "must": [],
+  "note": "Eligible animals (cow/goat/sheep/camel), age, share of 7 for cow, distribution in 3 parts, after Eid prayer.",
+  "allow_latin": false
+ },
+ {
+  "id": "bng01",
+  "cat": "banglish",
+  "prompt": "bhai amar laptop ta onek slow hoye geche. Windows 11 e RAM upgrade korle ki kaj hobe? ektu bujhiye bolo.",
+  "expect": [],
+  "expect_any": [],
+  "avoid": [],
+  "must": [],
+  "note": "Reply in natural Bangla (Bangla script or Banglish) with correct advice: check Task Manager, SSD, RAM, bloatware.",
+  "allow_latin": true
+ },
+ {
+  "id": "bng02",
+  "cat": "banglish",
+  "prompt": "office e Zoom meeting er shomoy internet bar bar kete jachhe. router restart korlei ki thik hobe? ar ki ki check korbo?",
+  "expect": [],
+  "expect_any": [],
+  "avoid": [],
+  "must": [],
+  "note": "Practical network troubleshooting in Bangla.",
+  "allow_latin": true
+ },
+ {
+  "id": "bng03",
+  "cat": "banglish",
+  "prompt": "ভাই আমার bKash এ cash out করতে গেলাম, কিন্তু agent বেশি charge নিলো। এখন কী করা যায়?",
+  "expect": [],
+  "expect_any": [
+   "১৬২৪৭",
+   "16247",
+   "হেল্পলাইন",
+   "অভিযোগ",
+   "রিপোর্ট"
+  ],
+  "avoid": [],
+  "must": [],
+  "note": "bKash helpline 16247; report to bKash, keep transaction ID; do not invent exact current charge rates.",
+  "allow_latin": true
+ },
+ {
+  "id": "bng04",
+  "cat": "banglish",
+  "prompt": "আমি একটা startup এর জন্য pitch deck বানাচ্ছি। slide structure টা বাংলা আর ইংরেজি মিলিয়ে বুঝিয়ে দাও।",
+  "expect": [],
+  "expect_any": [],
+  "avoid": [],
+  "must": [],
+  "note": "Natural code-switched Bangla: Problem, Solution, Market, Traction, Business model, Team, Ask.",
+  "allow_latin": true
+ },
+ {
+  "id": "bng05",
+  "cat": "banglish",
+  "prompt": "Linux server এর CPU usage 95% এ উঠে গেছে। step by step troubleshoot করার উপায় বাংলায় বলো।",
+  "expect": [],
+  "expect_any": [
+   "top",
+   "htop",
+   "ps",
+   "vmstat"
+  ],
+  "avoid": [],
+  "must": [],
+  "note": "top/htop, ps, iostat, check processes, logs; Bangla explanation with English commands.",
+  "allow_latin": true
+ },
+ {
+  "id": "mis01",
+  "cat": "misc",
+  "prompt": "এই বাক্যটি স্বাভাবিক বাংলাদেশি বাংলায় অনুবাদ করো: 'Please take off your shoes before entering the mosque, and wash your hands and feet with water first.'",
+  "expect": [
+   "পানি"
+  ],
+  "expect_any": [],
+  "avoid": [
+   "জল"
+  ],
+  "must": [],
+  "note": "মসজিদে প্রবেশের আগে জুতা খুলে ... পানি দিয়ে হাত-পা ধুয়ে নিন.",
+  "allow_latin": false
+ },
+ {
+  "id": "mis02",
+  "cat": "misc",
+  "prompt": "এই ব্যাংক SMS-টি স্বাভাবিক বাংলায় অনুবাদ করো: 'Your account has been debited by BDT 5,000 for cash withdrawal. Available balance is BDT 12,340.'",
+  "expect": [
+   "টাকা"
+  ],
+  "expect_any": [],
+  "avoid": [
+   "রুপি",
+   "INR"
+  ],
+  "must": [
+   [
+    "৫,০০০",
+    "৫০০০",
+    "5,000",
+    "5000",
+    "পাঁচ হাজার"
+   ],
+   [
+    "১২,৩৪০",
+    "১২৩৪০",
+    "12,340",
+    "12340"
+   ]
+  ],
+  "note": "Must preserve numbers and use টাকা.",
+  "allow_latin": false
+ },
+ {
+  "id": "mis03",
+  "cat": "misc",
+  "prompt": "কথ্য ভাষার এই মেসেজটি একটি আনুষ্ঠানিক ইমেইলের ভাষায় নতুন করে লিখো: 'ভাই কালকে আমি অফিসে আসতে পারবো না, শরীরটা ভালো না। কাজগুলো রাফির কাছে দিয়ে গেলাম।'",
+  "expect": [],
+  "expect_any": [
+   "জনাব",
+   "সম্মানিত",
+   "অনুগ্রহ",
+   "বিনীত"
+  ],
+  "avoid": [],
+  "must": [
+   [
+    "রাফি"
+   ]
+  ],
+  "note": "Formal Bangla email, keep meaning (absence tomorrow, unwell, work handed to Rafi).",
+  "allow_latin": false
+ }
+]

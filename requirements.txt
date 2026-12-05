@@ -1,0 +1,24 @@
+# Core scan service (FastAPI + line segmentation)
+fastapi>=0.115
+uvicorn>=0.32
+python-multipart>=0.0.12
+httpx>=0.27
+opencv-python-headless>=4.10
+numpy>=1.26
+pillow>=10.4
+pypdfium2>=4.30
+PyYAML>=6.0
+
+# Evaluation and data preparation
+openpyxl>=3.1
+# gcer.py is stdlib-only
+
+# Optional: install in the environment that serves or trains models
+# vllm
+# transformers
+# torch
+# huggingface_hub
+# peft
+# pandas
+# openai
+# easyocr

@@ -1,0 +1,227 @@
+[
+ {
+  "id": "pr01",
+  "cat": "translate",
+  "prompt": "Translate into natural Bangla as spoken in Bangladesh: \"My aunt (my mother's sister) came over yesterday and brought sweets for everyone.\""
+ },
+ {
+  "id": "pr02",
+  "cat": "translate",
+  "prompt": "Translate into natural Bangla as spoken in Bangladesh: \"Please drink plenty of water and take a bath before going to bed.\""
+ },
+ {
+  "id": "pr03",
+  "cat": "translate",
+  "prompt": "Translate into natural Bangla as spoken in Bangladesh: \"I'm really thirsty, can you give me a glass of water?\""
+ },
+ {
+  "id": "pr04",
+  "cat": "translate",
+  "prompt": "Translate into natural Bangla as spoken in Bangladesh: \"My father's younger brother and his wife live in Chittagong.\""
+ },
+ {
+  "id": "pr05",
+  "cat": "translate",
+  "prompt": "Translate into natural Bangla as spoken in Bangladesh: \"My father's sister is a doctor, and her husband is a teacher.\""
+ },
+ {
+  "id": "pr06",
+  "cat": "translate",
+  "prompt": "Translate into natural Bangla as spoken in Bangladesh: \"Hello uncle, how are you? Is aunty at home?\""
+ },
+ {
+  "id": "pr07",
+  "cat": "translate",
+  "prompt": "Translate into natural Bangla as spoken in Bangladesh: \"During Ramadan we fast all day and break the fast at sunset with dates and water.\""
+ },
+ {
+  "id": "pr08",
+  "cat": "translate",
+  "prompt": "Translate into natural Bangla as spoken in Bangladesh: \"May God bless you and your family.\""
+ },
+ {
+  "id": "pr09",
+  "cat": "translate",
+  "prompt": "Translate into natural Bangla as spoken in Bangladesh: \"Add two green chilies and a little salt to the lentils.\""
+ },
+ {
+  "id": "pr10",
+  "cat": "translate",
+  "prompt": "Translate into natural Bangla as spoken in Bangladesh: \"Grandmother (mother's mother) told us stories every night.\""
+ },
+ {
+  "id": "pr11",
+  "cat": "translate",
+  "prompt": "Translate into natural Bangla as spoken in Bangladesh: \"My elder sister's husband works in a bank in Dhaka.\""
+ },
+ {
+  "id": "pr12",
+  "cat": "translate",
+  "prompt": "Translate into natural Bangla as spoken in Bangladesh: \"The children were bathing in the pond in the village.\""
+ },
+ {
+  "id": "pr13",
+  "cat": "translate",
+  "prompt": "Translate into natural Bangla as spoken in Bangladesh: \"He prayed in the mosque and then went to invite his relatives to dinner.\""
+ },
+ {
+  "id": "pr14",
+  "cat": "translate",
+  "prompt": "Translate into natural Bangla as spoken in Bangladesh: \"The price of the shirt is five hundred taka.\""
+ },
+ {
+  "id": "pr15",
+  "cat": "translate",
+  "prompt": "Translate into natural Bangla as spoken in Bangladesh: \"My mother's brother's wife cooks the best biryani.\""
+ },
+ {
+  "id": "pr16",
+  "cat": "translate",
+  "prompt": "Translate into natural Bangla as spoken in Bangladesh: \"Wash your hands and face before praying.\""
+ },
+ {
+  "id": "pr17",
+  "cat": "rewrite",
+  "prompt": "নিচের লেখাটি একজন বাংলাদেশি মুসলিম পরিবারের প্রেক্ষাপটে স্বাভাবিক বাংলাদেশি বাংলায় নতুন করে লিখো:\nমাসিমা বললেন, এক গ্লাস জল দে তো, খুব তেষ্টা পেয়েছে।"
+ },
+ {
+  "id": "pr18",
+  "cat": "rewrite",
+  "prompt": "নিচের লেখাটি একজন বাংলাদেশি মুসলিম পরিবারের প্রেক্ষাপটে স্বাভাবিক বাংলাদেশি বাংলায় নতুন করে লিখো:\nকাকিমা স্নান সেরে পুজোর ঘরে গেলেন, তারপর আমাদের লুচি আর আলুর দম খেতে দিলেন।"
+ },
+ {
+  "id": "pr19",
+  "cat": "rewrite",
+  "prompt": "নিচের লেখাটি একজন বাংলাদেশি মুসলিম পরিবারের প্রেক্ষাপটে স্বাভাবিক বাংলাদেশি বাংলায় নতুন করে লিখো:\nপিসি এসে নমস্কার করে বসলেন, তারপর জল খেয়ে গল্প শুরু করলেন।"
+ },
+ {
+  "id": "pr20",
+  "cat": "rewrite",
+  "prompt": "নিচের লেখাটি একজন বাংলাদেশি মুসলিম পরিবারের প্রেক্ষাপটে স্বাভাবিক বাংলাদেশি বাংলায় নতুন করে লিখো:\nরান্নায় একটু লঙ্কা আর নুন দাও, আর ঠাকুমাকে খেতে ডাকো।"
+ },
+ {
+  "id": "pr21",
+  "cat": "rewrite",
+  "prompt": "নিচের লেখাটি একজন বাংলাদেশি মুসলিম পরিবারের প্রেক্ষাপটে স্বাভাবিক বাংলাদেশি বাংলায় নতুন করে লিখো:\nদিদি বলল, স্নান করে তাড়াতাড়ি চলে আয়, জামাইবাবু অপেক্ষা করছেন।"
+ },
+ {
+  "id": "pr22",
+  "cat": "open",
+  "prompt": "গরমের দুপুরে স্কুল থেকে ফিরে ছেলে মাকে কী বলে আর মা কী উত্তর দেন, ৬-৮ লাইনের একটি সংলাপ লিখো।"
+ },
+ {
+  "id": "pr23",
+  "cat": "open",
+  "prompt": "ঈদের দিন সকালে নানা-নানির বাসায় যাওয়ার একটি ছোট বর্ণনা লিখো।"
+ },
+ {
+  "id": "pr24",
+  "cat": "open",
+  "prompt": "তোমার খালার বাসায় বেড়াতে যাওয়ার অভিজ্ঞতা নিয়ে একটি চিঠি লিখো বন্ধুর কাছে।"
+ },
+ {
+  "id": "pr25",
+  "cat": "open",
+  "prompt": "প্রতিবেশীর সাথে দেখা হলে কীভাবে কুশল বিনিময় করবে, একটি ছোট সংলাপ লিখো।"
+ },
+ {
+  "id": "pr26",
+  "cat": "open",
+  "prompt": "রমজান মাসে একটি পরিবারের সেহরি থেকে ইফতার পর্যন্ত দিনের বর্ণনা দাও।"
+ },
+ {
+  "id": "pr27",
+  "cat": "open",
+  "prompt": "বাচ্চাদের প্রতিদিন গোসল ও পরিষ্কার-পরিচ্ছন্নতার অভ্যাস নিয়ে অভিভাবকদের জন্য ৫টি পরামর্শ লিখো।"
+ },
+ {
+  "id": "pr28",
+  "cat": "open",
+  "prompt": "শুক্রবার জুমার নামাজের আগে একটি পরিবারের প্রস্তুতি নিয়ে একটি অনুচ্ছেদ লিখো।"
+ },
+ {
+  "id": "pr29",
+  "cat": "open",
+  "prompt": "চাচা-চাচি গ্রাম থেকে ঢাকায় বেড়াতে এসেছেন; তাদের আপ্যায়ন নিয়ে একটি সংলাপ লিখো।"
+ },
+ {
+  "id": "pr30",
+  "cat": "open",
+  "prompt": "গরমে হিটস্ট্রোক থেকে বাঁচতে কী করা উচিত, সহজ ভাষায় লিখো।"
+ },
+ {
+  "id": "pr31",
+  "cat": "open",
+  "prompt": "একটি মসজিদে ইফতার মাহফিলের জন্য নোটিশ লিখো।"
+ },
+ {
+  "id": "pr32",
+  "cat": "open",
+  "prompt": "আত্মীয়স্বজনের সম্পর্কের নামগুলো (মায়ের দিকের ও বাবার দিকের) একজন শিশুকে বুঝিয়ে বলো।"
+ },
+ {
+  "id": "pr33",
+  "cat": "open",
+  "prompt": "ফুফুর বিয়েবার্ষিকীতে একটি শুভেচ্ছা বার্তা লিখো।"
+ },
+ {
+  "id": "pr34",
+  "cat": "open",
+  "prompt": "একজন বয়স্ক মানুষকে সালাম দিয়ে পথ জিজ্ঞেস করার একটি ছোট সংলাপ লিখো।"
+ },
+ {
+  "id": "pr35",
+  "cat": "open",
+  "prompt": "বৃষ্টির দিনে খিচুড়ি আর ইলিশ ভাজা রান্নার একটি সহজ রেসিপি লিখো।"
+ },
+ {
+  "id": "pr36",
+  "cat": "open",
+  "prompt": "নামাজের আগে ওযু করার ধাপগুলো সংক্ষেপে লিখো।"
+ },
+ {
+  "id": "pr37",
+  "cat": "open",
+  "prompt": "মামা-মামির সাথে কক্সবাজার বেড়ানোর একটি ছোট গল্প লিখো।"
+ },
+ {
+  "id": "pr38",
+  "cat": "open",
+  "prompt": "পানি বিশুদ্ধ করার ঘরোয়া উপায়গুলো লিখো।"
+ },
+ {
+  "id": "pr39",
+  "cat": "open",
+  "prompt": "দাদির কাছে শোনা একটি গল্পের শুরুটা লিখো।"
+ },
+ {
+  "id": "pr40",
+  "cat": "open",
+  "prompt": "অফিসের বসকে ঈদের শুভেচ্ছা জানিয়ে একটি ছোট ইমেইল লিখো।"
+ },
+ {
+  "id": "pr41",
+  "cat": "banglish",
+  "prompt": "ami khub tired, khala ashbe ajke, ki ranna kori bolo to?"
+ },
+ {
+  "id": "pr42",
+  "cat": "banglish",
+  "prompt": "bhai pani khaben? gorom onek"
+ },
+ {
+  "id": "pr43",
+  "cat": "banglish",
+  "prompt": "chachi ke bolo ami namaz pore ashtesi"
+ },
+ {
+  "id": "pr44",
+  "cat": "banglish",
+  "prompt": "ajke gosol korte deri hoye gelo, office e late"
+ },
+ {
+  "id": "pr45",
+  "cat": "banglish",
+  "prompt": "Banglish theke Bangla te likho: amar fufu ajke dhaka te ashse, amra sobai mile khaoa dawa korbo"
+ }
+]

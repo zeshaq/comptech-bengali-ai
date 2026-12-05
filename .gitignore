@@ -1,0 +1,63 @@
+# Local environments and caches
+.venv/
+venv/
+.env
+.env.*
+.cache/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+
+# Data, datasets, samples and labelling packs — never commit
+data/
+datasets/
+raw/
+user-scans/
+labelpack/
+**/hwtestset/
+**/testset/lines/
+**/testset/pages/
+*.jsonl
+!llm-eval/scripts/custom_prompts.json
+!gemma-ft/scripts/custom_prompts.json
+!gemma-ft/scripts/probe_prompts.json
+
+# Model weights, checkpoints and large binaries
+weights/
+models/
+checkpoints/
+outputs/
+out/
+results/
+logs/
+*.log
+*.pt
+*.bin
+*.safetensors
+*.gguf
+*.onnx
+*.traineddata
+*.pkl
+*.tar
+*.tar.gz
+*.tgz
+*.zip
+*.7z
+
+# Secrets and cluster credentials
+kubeconfig
+.kube/
+*.pem
+*.key
+*.crt
+id_rsa*
+credentials*
+secrets.yaml
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/

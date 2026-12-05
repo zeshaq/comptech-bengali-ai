@@ -1,0 +1,33 @@
+# Example batch Job: run Bangla LLM evaluation.
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: bangla-llm-eval
+  namespace: bangla-ocr
+spec:
+  backoffLimit: 1
+  template:
+    spec:
+      restartPolicy: Never
+      containers:
+      - name: eval
+        image: vllm/vllm-openai:latest   # replace with an image that has your eval dependencies
+        command: ["bash", "/scripts/llm-entrypoint.sh"]
+        env:
+        - {name: HF_MODEL, value: zeshaq/comptech-gemma-bangla}
+        - {name: MODEL_PATH, value: /models/comptech-gemma-bangla}
+        - {name: OUT, value: /eval/results/llm}
+        # - {name: HF_TOKEN, valueFrom: {secretKeyRef: {name: hf-token, key: token}}}
+        resources:
+          requests: {nvidia.com/gpu: "1"}
+          limits: {nvidia.com/gpu: "1"}
+        volumeMounts:
+        - {name: scripts, mountPath: /scripts}
+        - {name: eval, mountPath: /eval}
+        - {name: models, mountPath: /models}
+      volumes:
+      - name: scripts
+        configMap: {name: bangla-llm-eval-scripts, defaultMode: 0755}
+      - {name: eval, persistentVolumeClaim: {claimName: bangla-llm-eval}}
+      - name: models
+        persistentVolumeClaim: {claimName: bangla-ocr-models}

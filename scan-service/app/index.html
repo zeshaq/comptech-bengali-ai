@@ -1,0 +1,50 @@
+<!doctype html><html lang="bn"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Bangla handwriting OCR</title>
+<style>
+body{font-family:system-ui,"Noto Sans Bengali","Hind Siliguri",sans-serif;margin:0;background:#f5f6f8;color:#222}
+header{background:#1f3a5f;color:#fff;padding:12px 20px}header h1{font-size:18px;margin:0}header p{margin:4px 0 0;font-size:13px;opacity:.85}
+.bar{padding:12px 20px;display:flex;gap:12px;align-items:center;flex-wrap:wrap;background:#fff;border-bottom:1px solid #ddd}
+button{background:#1f3a5f;color:#fff;border:0;border-radius:6px;padding:8px 14px;cursor:pointer}button:disabled{opacity:.5}
+.wrap{display:flex;gap:16px;padding:16px 20px;align-items:flex-start}
+.col{flex:1;min-width:0;background:#fff;border:1px solid #ddd;border-radius:8px;padding:10px}
+.imgbox{position:relative}.imgbox img{width:100%;display:block}.imgbox svg{position:absolute;left:0;top:0;width:100%;height:100%}
+polygon{fill:rgba(30,120,220,.08);stroke:#1e78dc;stroke-width:2;vector-effect:non-scaling-stroke}polygon.flag{stroke:#d33;fill:rgba(220,50,50,.12)}polygon.hl{fill:rgba(255,200,0,.3)}
+.line{display:flex;gap:8px;padding:4px 6px;border-radius:4px;font-size:19px;line-height:1.6;cursor:pointer}.line:hover,.line.hl{background:#fff4c2}
+.line .n{color:#999;font-size:12px;min-width:22px;padding-top:6px}.line .c{color:#999;font-size:11px;margin-left:auto;padding-top:6px;white-space:nowrap}
+.line.flag .c{color:#d33;font-weight:600}.pagehdr{font-size:13px;color:#555;margin:6px 0}
+#status{font-size:13px;color:#555}
+</style></head><body>
+<header><h1>বাংলা হাতের লেখা OCR · Bangla handwriting OCR</h1><p>Model: comptech-paddleocr-bangla. Upload a page photo/scan (JPG, PNG, TIFF) or a PDF. Red lines are low-confidence: check them.</p></header>
+<div class="bar"><input type="file" id="f" accept="image/*,.pdf,.tif,.tiff">
+<input type="hidden" name="mode" value="lines">
+<button id="go">Read text</button><button id="dtxt" disabled>Download .txt</button><button id="djson" disabled>Download .json</button><span id="status"></span></div>
+<div id="out"></div>
+<script>
+let last=null;
+const $=s=>document.querySelector(s);
+function esc(s){return (s||"").replace(/[&<>]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"}[c]))}
+$("#go").onclick=async()=>{
+ const f=$("#f").files[0]; if(!f){$("#status").textContent="Choose a file first";return}
+ const fd=new FormData(); fd.append("file",f); fd.append("mode","lines"); fd.append("preview","true");
+ $("#go").disabled=true; $("#status").textContent="Reading…"; const t0=Date.now();
+ try{const r=await fetch("api/ocr",{method:"POST",body:fd}); if(!r.ok) throw new Error(r.status+" "+await r.text()); last=await r.json(); render(last);
+  $("#status").textContent=`Done: ${last.n_pages} page(s) in ${((Date.now()-t0)/1000).toFixed(1)} s`; $("#dtxt").disabled=$("#djson").disabled=false}
+ catch(e){$("#status").textContent="Error: "+e.message} finally{$("#go").disabled=false}};
+function render(d){
+ const o=$("#out"); o.innerHTML="";
+ d.pages.forEach(p=>{
+  const w=document.createElement("div"); w.className="wrap";
+  const polys=p.lines.map(l=>`<polygon data-i="${l.i}" class="${l.flags.length?'flag':''}" points="${l.poly.map(q=>q.join(',')).join(' ')}"><title>${l.i}</title></polygon>`).join("");
+  const lines=p.lines.map(l=>`<div class="line ${l.flags.length?'flag':''}" data-i="${l.i}"><span class="n">${l.i}</span><span>${esc(l.text)}</span><span class="c">${l.conf==null?'':(100*l.conf).toFixed(0)+'%'} ${l.flags.join(' ')}</span></div>`).join("");
+  w.innerHTML=`<div class="col"><div class="pagehdr">Page ${p.page} · ${p.lines.length} lines · deskew ${p.angle.toFixed(2)}° · ${p.n_flagged} flagged</div>
+   <div class="imgbox"><img src="data:image/jpeg;base64,${p.preview_jpeg_b64}"><svg viewBox="0 0 ${p.width} ${p.height}" preserveAspectRatio="none">${polys}</svg></div></div>
+   <div class="col"><div class="pagehdr">Text</div>${lines}</div>`;
+  o.appendChild(w);
+  w.querySelectorAll("[data-i]").forEach(el=>{const i=el.dataset.i;
+   el.onmouseenter=()=>w.querySelectorAll(`[data-i="${i}"]`).forEach(x=>x.classList.add("hl"));
+   el.onmouseleave=()=>w.querySelectorAll(`[data-i="${i}"]`).forEach(x=>x.classList.remove("hl"))});
+ })}
+function dl(name,data,type){const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([data],{type}));a.download=name;a.click()}
+$("#dtxt").onclick=()=>dl((last.file||"ocr")+".txt",last.text,"text/plain;charset=utf-8");
+$("#djson").onclick=()=>{const c=JSON.parse(JSON.stringify(last));c.pages.forEach(p=>delete p.preview_jpeg_b64);dl((last.file||"ocr")+".json",JSON.stringify(c,null,1),"application/json")};
+</script></body></html>

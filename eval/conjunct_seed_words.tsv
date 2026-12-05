@@ -1,0 +1,97 @@
+bucket	text	auto_conjunct_classes (check)
+reph	ধর্ম	reph
+reph	কর্ম	reph
+reph	সূর্য	reph
+reph	দুর্গা	reph
+reph	মর্যাদা	reph
+reph	বর্ষা	reph
+reph	অর্থ	reph
+reph	কার্য	reph
+reph	শর্ত	reph
+reph	সর্বশক্তিমান	reph|other-2c
+reph	মুর্শিদ	reph
+reph	দুর্নীতি	reph
+ya-phala	ব্যক্তি	ya-phala|other-2c
+ya-phala	সত্য	ya-phala
+ya-phala	বিদ্যালয়	ya-phala
+ya-phala	অধ্যায়	ya-phala
+ya-phala	ধ্যান	ya-phala
+ya-phala	মধ্য	ya-phala
+ya-phala	বাণিজ্য	ya-phala
+ya-phala	সাহিত্য	ya-phala
+ya-phala	ন্যায়	ya-phala
+ya-phala	ব্যবস্থা	ya-phala|other-2c
+ya-phala	ব্যাংক	ya-phala
+ra-phala	প্রতিষ্ঠান	ra-phala|other-2c
+ra-phala	শ্রদ্ধা	ra-phala|other-2c
+ra-phala	ক্রমে	ra-phala
+ra-phala	গ্রাম	ra-phala
+ra-phala	মিত্র	ra-phala
+ra-phala	চিত্র	ra-phala
+ra-phala	ব্রত	ra-phala
+ra-phala	দ্রুত	ra-phala
+ra-phala	ভ্রমণ	ra-phala
+ra-phala	প্রশ্ন	ra-phala|other-2c
+other-2c	ক্ষমা	other-2c
+other-2c	বঙ্গ	other-2c
+other-2c	অঙ্ক	other-2c
+other-2c	পদ্ম	other-2c
+other-2c	বিশ্ব	other-2c
+other-2c	সম্পদ	other-2c
+other-2c	শান্তি	other-2c
+other-2c	ইচ্ছা	other-2c
+other-2c	বুদ্ধি	other-2c
+other-2c	মিষ্টি	other-2c
+other-2c	জ্ঞান	other-2c
+other-2c	বিজ্ঞান	other-2c
+other-2c	যুদ্ধ	other-2c
+other-2c	পঞ্চম	other-2c
+other-2c	অন্ধকার	other-2c
+other-2c	উচ্চ	other-2c
+3+consonant	উজ্জ্বল	3+consonant
+3+consonant	সূক্ষ্ম	3+consonant
+3+consonant	লক্ষ্মী	3+consonant
+3+consonant	স্বাস্থ্য	other-2c|3+consonant
+3+consonant	সন্ত্রাস	3+consonant
+3+consonant	রাষ্ট্র	3+consonant
+3+consonant	মন্ত্রী	3+consonant
+3+consonant	যন্ত্রণা	3+consonant
+3+consonant	ইন্দ্রিয়	3+consonant
+3+consonant	চন্দ্র	3+consonant
+religious_loan	আল্লাহ	other-2c
+religious_loan	সাল্লাল্লাহু	other-2c|other-2c
+religious_loan	রাদিয়াল্লাহু	other-2c
+religious_loan	ইনশাআল্লাহ	other-2c
+religious_loan	আলহামদুলিল্লাহ	other-2c
+religious_loan	সুবহানাল্লাহ	other-2c
+religious_loan	মুহাম্মাদ	other-2c
+religious_loan	জান্নাত	other-2c
+religious_loan	ক্বিয়ামত	other-2c
+religious_loan	তাক্বওয়া	other-2c
+religious_loan	কুরআন	
+religious_loan	হাদীস	
+religious_loan	নামাজ	
+religious_loan	রমজান	
+phrase_cheque	এক লক্ষ পঞ্চাশ হাজার টাকা মাত্র	other-2c|other-2c|ra-phala
+phrase_cheque	পাঁচ হাজার সাতশত টাকা মাত্র	ra-phala
+phrase_cheque	৳ ১২,৫০০/-	
+phrase_cheque	০৪/১২/২০২৬	
+phrase_cheque	অ্যাকাউন্ট পেয়ী	other-2c
+phrase_cheque	বাহকের নিকট প্রদেয়	ra-phala
+phrase_cheque	স্বাক্ষর	other-2c|other-2c
+phrase_nid	বাংলাদেশ সরকার	
+phrase_nid	জাতীয় পরিচয়পত্র	ra-phala
+phrase_nid	নাম	
+phrase_nid	পিতা	
+phrase_nid	মাতা	
+phrase_nid	জন্ম তারিখ	other-2c
+phrase_nid	রক্তের গ্রুপ	other-2c|ra-phala
+phrase_nid	ঠিকানা: গ্রাম/রাস্তা	ra-phala|other-2c
+phrase_nid	জন্মস্থান	other-2c|other-2c
+phrase_letter	বিষয়: বেতন বৃদ্ধির জন্য আবেদন	other-2c|ya-phala
+phrase_letter	জনাব, যথাবিহিত সম্মানপূর্বক বিনীত নিবেদন এই যে	other-2c|reph
+phrase_letter	আপনার বিশ্বস্ত	other-2c|other-2c
+phrase_letter	ধন্যবাদান্তে	ya-phala|other-2c
+phrase_letter	সংযুক্তি: সনদপত্র	other-2c|ra-phala
+phrase_letter	ব্যবস্থাপনা পরিচালক	ya-phala|other-2c
+phrase_letter	প্রধান নির্বাহী কর্মকর্তা	ra-phala|reph|reph|reph

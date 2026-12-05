@@ -1,0 +1,33 @@
+# Example batch Job: run OCR over a test-set volume and write scores.
+# Mount this repo's scripts/ and eval/ plus a test set at /eval/testset.
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: bangla-ocr-eval
+  namespace: bangla-ocr
+spec:
+  backoffLimit: 1
+  template:
+    spec:
+      restartPolicy: Never
+      containers:
+      - name: eval
+        image: vllm/vllm-openai:latest   # replace with a vLLM image you trust
+        command: ["bash", "/scripts/gpu-job-entrypoint.sh"]
+        env:
+        - {name: HF_MODEL, value: zeshaq/comptech-paddleocr-bangla}
+        - {name: MODEL_NAME, value: comptech-paddleocr-bangla}
+        - {name: TESTSET, value: /eval/testset}
+        - {name: OUT, value: /eval/results/comptech-paddleocr-bangla.jsonl}
+        # - {name: HF_TOKEN, valueFrom: {secretKeyRef: {name: hf-token, key: token}}}
+        resources:
+          requests: {nvidia.com/gpu: "1"}
+          limits: {nvidia.com/gpu: "1"}
+        volumeMounts:
+        - {name: scripts, mountPath: /scripts}
+        - {name: eval, mountPath: /eval}
+      volumes:
+      - name: scripts
+        configMap: {name: bangla-ocr-scripts, defaultMode: 0755}
+      - name: eval
+        persistentVolumeClaim: {claimName: bangla-ocr-eval}

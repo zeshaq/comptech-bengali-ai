@@ -1,0 +1,99 @@
+# Example: Bangla OCR scan service (vLLM + FastAPI) on Kubernetes.
+# Replace the image, namespace, PVC and MODEL_PATH for your environment.
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: bangla-ocr
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: bangla-ocr-models
+  namespace: bangla-ocr
+spec:
+  accessModes: ["ReadWriteOnce"]
+  resources:
+    requests:
+      storage: 20Gi
+  # storageClassName: <your-storage-class>
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: bangla-ocr
+  namespace: bangla-ocr
+  labels: {app: bangla-ocr}
+spec:
+  replicas: 1
+  strategy: {type: Recreate}
+  selector: {matchLabels: {app: bangla-ocr}}
+  template:
+    metadata:
+      labels: {app: bangla-ocr}
+    spec:
+      # Optional: pin to a GPU node with your own selector, e.g.
+      # nodeSelector: {workload: gpu}
+      initContainers:
+      - name: fetch-model
+        image: vllm/vllm-openai:latest   # replace with a vLLM image you trust
+        command: ["bash", "/app/fetch-model.sh"]
+        env:
+        - {name: HOME, value: /tmp}
+        - {name: MODEL_ID, value: zeshaq/comptech-paddleocr-bangla}
+        - {name: MODEL_PATH, value: /models/comptech-paddleocr-bangla}
+        # - {name: HF_TOKEN, valueFrom: {secretKeyRef: {name: hf-token, key: token}}}
+        volumeMounts:
+        - {name: models, mountPath: /models}
+        - {name: app, mountPath: /app}
+      containers:
+      - name: vllm
+        image: vllm/vllm-openai:latest
+        command: ["bash", "/app/start-vllm.sh"]
+        env:
+        - {name: HOME, value: /tmp}
+        - {name: HF_HOME, value: /tmp/hf}
+        - {name: MODEL_PATH, value: /models/comptech-paddleocr-bangla}
+        - {name: SERVED_MODEL_NAME, value: comptech-paddleocr-bangla}
+        resources:
+          requests: {nvidia.com/gpu: "1"}
+          limits: {nvidia.com/gpu: "1"}
+        startupProbe:
+          exec: {command: [curl, -fsS, -m, "5", "http://127.0.0.1:8000/health"]}
+          periodSeconds: 10
+          failureThreshold: 90
+        volumeMounts:
+        - {name: models, mountPath: /models}
+        - {name: app, mountPath: /app}
+        - {name: shm, mountPath: /dev/shm}
+      - name: app
+        image: vllm/vllm-openai:latest
+        command: ["bash", "/app/start-app.sh"]
+        ports: [{containerPort: 8080, name: http}]
+        env:
+        - {name: HOME, value: /tmp}
+        - {name: MODEL_NAME, value: comptech-paddleocr-bangla}
+        # Optional basic auth. If the Secret is absent, leave AUTH_USER unset.
+        - name: AUTH_USER
+          valueFrom: {secretKeyRef: {name: bangla-ocr-auth, key: username, optional: true}}
+        - name: AUTH_PASS
+          valueFrom: {secretKeyRef: {name: bangla-ocr-auth, key: password, optional: true}}
+        readinessProbe:
+          httpGet: {path: /healthz, port: 8080}
+          periodSeconds: 10
+        volumeMounts:
+        - {name: models, mountPath: /models, readOnly: true}
+        - {name: app, mountPath: /app}
+      volumes:
+      - {name: models, persistentVolumeClaim: {claimName: bangla-ocr-models}}
+      - {name: app, configMap: {name: bangla-ocr-app, defaultMode: 0755}}
+      - {name: shm, emptyDir: {medium: Memory, sizeLimit: 4Gi}}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: bangla-ocr
+  namespace: bangla-ocr
+  labels: {app: bangla-ocr}
+spec:
+  selector: {app: bangla-ocr}
+  ports: [{name: http, port: 8080, targetPort: 8080}]
