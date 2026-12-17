@@ -191,8 +191,10 @@ The [generator](fields.py) uses the bundled Hind Siliguri and Noto Serif
 Bengali [fonts](../../eval/fonts/FONT-LICENCES.md), synthetic words and
 Bengali digits, including leading zeroes. It reads only the original
 training backgrounds. Preserve the original 96 empty development controls.
-No field or page from Reader enters the generator. Single-digit strings
-can also occur in the BPS composites.
+No field or page from Reader enters the generator. The generated strings overlap seven distinct one-digit
+and three distinct three-digit targets in the retained BPS training pool
+and two one-digit development targets. The matched printed fields and
+128 longer printed development lines have no whole-string overlap.
 
 ```sh
 python3 -B finetune/ocr_adapter/fields.py "$STAGE/paper/train" "$FRESH_FIELDS"
