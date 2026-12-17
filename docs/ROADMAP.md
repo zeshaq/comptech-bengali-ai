@@ -117,8 +117,12 @@ cells. The [scorecard and protocols](../results/README.md) retain both.
   recovered nearly all split identifiers but merged every two-code
   control. [Training on both cases](../results/PRINT-TRACKING.md)
   improved placed words by 1.20 points. [Varying ordinary spaces](../results/PRINT-SPACING59-RESULTS.md)
-  recovered more narrow and uneven lines. Test whether local context
-  can preserve compact lines and avoid new joins at the same time.
+  recovered more narrow and uneven lines. [Local gap comparisons](../results/SPACING78.md)
+  added 43 exact compact lines and 153 exact ordinary lines overall
+  but joined six previously correct pairs. [Checking twelve readings](../results/REVIEW81.md)
+  left 53 numeric errors unflagged on 27 bands. Test methods with an
+  independent way to verify missing and extra regions. Keep the full
+  reading separate from any suggestions or referrals.
   [Extra Latin practice](../results/PRINTED-RETENTION.md) helped
   retain ordinary words. [Single-letter training](../results/PRINTED-ALPHA.md)
   improved recognition of multi-letter codes. Compare [typefaces and

@@ -31,6 +31,11 @@ device before any new work.
   adjacent-code joins. [Varying ordinary word gaps](../results/PRINT-SPACING59-RESULTS.md)
   introduced six new joins on previously correct pairs. Measure both
   missed and extra boundaries by spacing and keep a compact control.
+  [Comparing gaps locally](../results/SPACING78.md) improved partitions
+  and still produced six new joins on a separate panel. [Unanimous
+  agreement at 0.99](../results/REVIEW81.md) missed 34 failed fields
+  and 19 extra claims. Keep numeric verification independent of these
+  scores and count the cost of referring a whole page.
   [Practicing alphanumeric codes](../results/PRINTED-ALPHA.md) improved
   multi-letter fields but lost three correct ordinary digit sequences
   per fit. Keep the original reader and the numeric controls.

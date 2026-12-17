@@ -81,7 +81,12 @@ The [ordinary-spacing trial](../results/PRINT-SPACING59-RESULTS.md)
 reached 236,984 of 258,048 correct placements (91.84%) and 4,047 of
 12,288 complete page readings (32.93%). Those repeated readings use
 known bands from 256 invented sources. They cannot substitute for the
-fresh end-to-end test. The two application identities have passed
+fresh end-to-end test. On a [separate spacing panel](../results/SPACING78.md)
+the primary change reached 92.32% and 36.36% respectively. Requiring
+[twelve high-scoring readings to agree](../results/REVIEW81.md)
+still left 53 unflagged numeric errors and only 449 of 4,096 pages
+automatically correct. Neither method passes the research safeguards.
+The two application identities have passed
 [scripted checks](../results/READER-BODY-PROBE.md). No approved vision
 package has yet passed the native evidence and usage requirements.
 
