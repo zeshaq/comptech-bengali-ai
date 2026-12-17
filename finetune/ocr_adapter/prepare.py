@@ -1,0 +1,109 @@
+"""Stage published handwriting benchmarks without sharing reference labels with inference."""
+import argparse
+import hashlib
+import json
+from pathlib import Path
+import re
+import shutil
+
+ROOT = Path(__file__).resolve().parents[2]
+
+
+def records(path):
+    with path.open(encoding="utf-8") as f:
+        yield from map(json.loads, f)
+
+
+def image(directory, name):
+    if not re.fullmatch(r"[a-z0-9_]+\.jpg", name):
+        raise ValueError("invalid crop name")
+    path = (directory / name).resolve(strict=True)
+    if path.parent != directory.resolve():
+        raise ValueError("crop escaped directory")
+    return path
+
+
+def digest(path):
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def split_bps(row, test):
+    writer = int(row["writer"])
+    if row["page"] != f"bps_{writer}" or (writer % 5 == 0) != test:
+        raise ValueError("BPS2025 writer split violated")
+    if row["bucket"] not in ("digits", "mixed"):
+        raise ValueError("unknown BPS2025 bucket")
+    if test:
+        return "bps"
+    return "dev" if writer % 10 == 1 else "train"
+
+
+def check_bn(root):
+    held = set((ROOT / "eval/test_split_page_ids.txt").read_text().split())
+    pages = set()
+    hashes = set()
+    for part in ("train", "val"):
+        for row in records(root / f"finetune/sft_{part}.ernie.jsonl"):
+            page = row["meta"]["page"]
+            name = row["image_info"][0]["image_url"]
+            if page in held or not name.startswith(f"images/lines/{page}_"):
+                raise ValueError("BN-HTRd training page mismatch or leakage")
+            pages.add(page)
+            hashes.add(digest(image(root / "finetune/images/lines", Path(name).name)))
+    if len(pages) != 689:
+        raise ValueError("unexpected BN-HTRd training/validation inventory")
+    return held, hashes, {p.split("_")[0] for p in pages}
+
+
+def stage(root, out):
+    held, known, writers = check_bn(root)
+    out.mkdir(mode=0o700)
+    groups = {key: [] for key in ("train", "dev", "bps", "bn")}
+    seen = set()
+    sources = [("train/bps_lines", False), ("testsets/bps_lines", True), ("hwtestset", True)]
+    for source, test in sources:
+        directory = root / source
+        for row in records(directory / "manifest.jsonl"):
+            if row["kind"] != "line":
+                continue
+            key = row["id"]
+            if key in seen or row["img"] != f"lines/{key}.jpg" or not row["ref"].strip():
+                raise ValueError("duplicate ID or invalid line")
+            seen.add(key)
+            if source == "hwtestset":
+                group = "bn"
+                if row["page"] not in held or not key.startswith(f'l_{row["page"]}_'):
+                    raise ValueError("invalid BN-HTRd test page")
+            else:
+                group = split_bps(row, test)
+            src = image(directory / "lines", key + ".jpg")
+            sha = digest(src)
+            if sha in known:
+                raise ValueError("duplicate image or train/test overlap")
+            known.add(sha)
+            groups[group].append((row, src, sha))
+
+    if [len(groups[k]) for k in groups] != [3097, 401, 500, 955]:
+        raise ValueError("unexpected split sizes")
+    for group, data in groups.items():
+        folder = out / group
+        folder.mkdir()
+        with (folder / "manifest.jsonl").open("x", encoding="utf-8") as f:
+            for row, src, sha in data:
+                shutil.copyfile(src, folder / src.name)
+                item = dict(id=row["id"], img=src.name, image_sha256=sha)
+                if group in ("train", "dev"):
+                    item.update(ref=row["ref"], writer=row["writer"])
+                print(json.dumps(item, ensure_ascii=False), file=f)
+        print(group, len(data), digest(folder / "manifest.jsonl"))
+    test_writers = {r["page"].split("_")[0] for r, _, _ in groups["bn"]}
+    print("BN line writer folders, total / seen in train or val", len(test_writers),
+          len(test_writers & writers))
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("data", type=Path)
+    parser.add_argument("out", type=Path)
+    args = parser.parse_args()
+    stage(args.data, args.out)

@@ -1,0 +1,94 @@
+# BPS2025 handwriting adapter experiment
+
+Test whether an optional specialist can reduce invented text on short digit
+and glyph lines while keeping the published v1 snapshot immutable. This is
+an offline experiment. No automatic routing, weight publication or Reader
+release. The base and v1 revisions and inference runtime are in
+[OCR-BENCH](../../docs/OCR-BENCH.md).
+
+## Fixed protocol
+
+Use the existing BPS2025 render split from
+[build_bps_lines.py](../v2/build_bps_lines.py). Group by the renderer's
+sheet ID as a proxy for writer. IDs divisible by five remain test-only.
+Of the other IDs, set aside those ending in 1 for development. Use all
+3,097 remaining training examples, 401 development examples and 500 test
+examples. The 222 'digits' rows count only the digit-generator bucket.
+Mixed generation can also yield entirely numeric lines. These lines are
+composites of handwriting samples. They do not establish field accuracy on
+real forms. No private documents, BanglaWriting or Reader examples enter
+the training run.
+
+Start with v1. Freeze all original parameters. Apply rank 16 attention
+LoRA with scaling 2 to the 18 text layers. Supervise the reference tokens
+and EOS only. Use 2 epochs, batch 8, AdamW with weight decay 0.01 and
+gradient norm cap 1, cosine learning rate from 0.0002 with 30-step warmup,
+seed 1217. Report both development losses. Use the final epoch without
+checkpoint search. Save only adapter tensors, then merge into a disposable
+BF16 model for measurement. Roll back by starting a clean v1 process.
+
+Compare base, v1 and adapted v1 on all 500 BPS test lines and all 955
+BN-HTRd page-held-out lines with the same greedy settings and batch 8.
+Use the BN set as an interference check. Writer folders can occur on both
+sides. Report character and grapheme errors, normalized line matches,
+conjunct recall, blank and truncated lines, and low character overlap
+(nonempty output with multiset intersection below 30% of the longer
+non-space length, as in v2). This proxy cannot detect all hallucinations.
+Resample paired pages or BPS sheet IDs 2,000 times for descriptive 95%
+percentile intervals on the pooled grapheme error difference. Do not use
+these results to optimize settings or infer production safety.
+
+## Reproduce
+
+Run from the source root. Use the prepared project data directory on
+private storage. Keep all outputs outside Git. The staging step checks
+the BN training and validation inventory, page split, duplicate IDs and
+exact file byte hashes. Re-encoded images and similar handwriting are
+not detected by byte comparison. Only training and development manifests
+contain reference text. Use fresh directories.
+
+```sh
+umask 077
+python3 finetune/ocr_adapter/prepare.py "$DATA_ROOT" "$STAGE"
+```
+
+Use the network-disabled container and GPU lock in OCR-BENCH. Mount
+`scripts/bench_ocr.py` and this directory in their repository layout under
+`/code` read-only. Expose only the train and dev subdirectories at
+`/data/train` and `/data/dev` during training, v1 at the verified lab path,
+the pinned environment at `/deps`, and a new writable `/out`. Run each
+command separately with a fresh output directory. The unit test uses CPU.
+
+```sh
+/deps/env/bin/python /code/finetune/ocr_adapter/test_adapter.py
+/deps/env/bin/python -u /code/finetune/ocr_adapter/train.py --lab /lab --data /data --out /out/run
+```
+
+For each of `bn` and `bps`, mount only that input folder at `/data`,
+the appropriate models, and the successful training run read-only at
+`/adapter` for adapted inference. Use each original model with
+`/code/scripts/bench_ocr.py --model base` or `--model v1` plus the same
+input, output, lab and batch arguments as below.
+
+```sh
+/deps/env/bin/python -u /code/finetune/ocr_adapter/predict.py --adapter /adapter \
+    --lab /lab --input /data --out /out/run --batch-size 8
+```
+
+Bring completed run directories to the private scoring machine. Pass the
+original reference directories and the corresponding runs. The first
+run provides the paired control.
+
+```sh
+python3 finetune/ocr_adapter/score.py "$DATA_ROOT/hwtestset" "$BN_V1" "$BN_BASE" "$BN_ADAPTED"
+python3 finetune/ocr_adapter/score.py "$DATA_ROOT/testsets/bps_lines" "$BPS_V1" "$BPS_BASE" "$BPS_ADAPTED"
+```
+
+## Sources
+
+Md Monir Ahammod Bin Atique, [BPS2025 v3](https://doi.org/10.17632/mt6jfkxprj.3)
+(glyphs composited into lines) and Md Ataur Rahman et al.,
+[BN-HTRd v4](https://doi.org/10.17632/743k6dm543.4) (selected line crops),
+Mendeley Data, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+Keep the project archives and the resulting adapter private. The v1
+checkpoint carries CC BY-SA 4.0 and an upstream Apache notice.
