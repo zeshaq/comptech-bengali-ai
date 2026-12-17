@@ -62,3 +62,79 @@ either original stage.
   the effect of replacing a digit with a letter and its visual and
   target-frequency consequences. Readers and scoring remain separate
   from production and service decisions.
+
+## Frozen replacement stages
+
+Commit `26c2a4c` fixed the replacement plan before generation.
+The [shared exclusions](../eval/alpha2_guards.py) combine all the
+historical pins. The [training wrapper](../finetune/printed_words/alpha2_train.py)
+retains the original grid and output array names. The
+[development wrapper](../eval/alpha2_fields.py) uses new values and
+the original scoring functions. Use source revision `cc22285` and
+the environment specified in the original protocols above. Only
+workstation-side generators need the older opaque lists. Reproduction
+requires fresh output directories. Verification reads an existing stage.
+
+```sh
+umask 077
+L="$HOME/bengali-lab-1217"
+T=1ca8a2d148e6b075f78ac46c8a69a5dd18b9c89cdcfcc6d0ed1bbb74413e82ce
+D=d5a27003bc145fcc0c6f203a176840167344465f141718fe49e56df6f7fa06a8
+python3 -B -m unittest eval.test_alpha2 eval.test_alpha_fields
+python3 -B finetune/printed_words/alpha2_train.py "$L/alpha54b-train" --lab "$L"
+python3 -B eval/alpha2_fields.py "$L/alpha54b-dev" --lab "$L" --train-pin "$T"
+python3 -B eval/alpha2_fields.py "$L/alpha54b-dev" --lab "$L" --train-pin "$T" --verify "$D"
+```
+
+Use `printed-alpha-2` for training and `alpha-fields-2` for development.
+Check all training array hashes against the pinned summary. For
+development use only the blind `inputs/` directory for inference.
+The local verifier accepts `verify(root, pin, lab, train_pin)`.
+The `groups`, `vectors`, `paired_vectors` and `score` interfaces have
+the same meanings as in [the original protocol](ALPHA-FIELDS.md).
+
+The 46 historical lists contained 84,272 distinct numeric hashes.
+The new stage kept all 12,288 pairs, the original balanced letters
+and all 110,589 target characters per arm. No additional training
+redraws were necessary after ordinary exclusions. The extra rule
+rejected 16 candidate values across 15 development groups. Redraws
+kept slot choices, script masks, assigned letters, leading-zero
+status and required repeated digits. The final 5,616 images retain
+all 1,248 code groups and 312 letter-only pairs.
+
+A separate CPU replay verified every rendered training pair,
+source pixel change, normalized crop, CTC target and frame count.
+An independent pass checked 411,654 decimal spellings in training
+and 78,240 in development, including all permitted leading-zero
+counts, without a match to the available historical inventories.
+Development also had no such overlap with the new training keys.
+All 30,192 normalized training and development crops were distinct.
+The 46 original guard files and four new training inventories stay
+on the workstation. This check makes no claim about hidden inputs.
+
+| Coverage | Training fields | Development fields |
+| --- | ---: | ---: |
+| Distinct labels | 24,576 | 5,616 |
+| Distinct numeric families | 24,576 | 4,992 |
+| Literal and stripped numeric keys | 30,720 | 5,760 |
+| Digit sequences with leading zero | 6,144 | 768 |
+
+The training frame count changes in 7,319 pairs. At maximum shrink,
+minimum spare CTC steps are 23 for numbers and 16 for edited codes.
+The 248-pixel width cap compressed 1,170 numeric and 594 edited
+training fields. On development fields, the counts for zero, one,
+two and four letters were 698, 564, 471 and 390 of 1,248 each.
+The letter-only controls had 16 and 17 of 312 each. These geometric
+differences limit comparisons across views. Compare the two models
+on identical fields within each view.
+
+| Artifact | SHA-256 |
+| --- | --- |
+| Historical pin map | `940d4c69f84ce997c4fb22a1636edc09bb18ccbc1268204124fdac5a5551798e` |
+| Training summary | `1ca8a2d148e6b075f78ac46c8a69a5dd18b9c89cdcfcc6d0ed1bbb74413e82ce` |
+| Training pair order | `8f26ae81f7b03f9c47e803213bfcbabe39a6c69212fb3dfcbe42ea9745757785` |
+| Training numeric keys | `451aed8a43d9f538931d502365b71861eaaf226f0ea23af8779a29c6c8f63b7a` |
+| Development summary | `d5a27003bc145fcc0c6f203a176840167344465f141718fe49e56df6f7fa06a8` |
+| Blind inputs | `74c9123a12bdfc5861d49a3433d6b7e6e2bed2e931dacddf2f22d71ef481c0e6` |
+| Development ledger | `b089bdd4b4d629ad09b70faf9bf8ba1a64ba6e11b799c43789914e9cc6d261d9` |
+| Development numeric keys | `8fa4f84c80b9da7378ae1f58c436a1f37c1a4beea37dbf872de2a71ec3284961` |
