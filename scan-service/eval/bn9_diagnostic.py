@@ -153,6 +153,8 @@ def stage(root, val, output):
             total.update(stats)
             page[tag] = [record(jpeg(crop)) for _, crop in zip(result["lines"], cut(image, result), strict=True)]
         print(tag, json.dumps(total))
+    print("v3/v5 shared per page", [len(set(p["v3"]) & set(p["v5"])) for p in routing])
+    print("v3/v5 identical sequence per page", [p["v3"] == p["v5"] for p in routing])
     path = crops / "manifest.jsonl"
     order = output / "order.json"
     path.write_text("".join(json.dumps(r) + "\n" for r in manifest))
@@ -190,7 +192,7 @@ def evaluate(val, stage_dir, history, reconstructed):
     for model, previous, current in zip(("v1", "mixed"), old, new, strict=True):
         by_id = {r["id"]: r for r in current}
         for method in ("original", "same_page", "v3", "v5"):
-            totals, edits = Counter(), []
+            totals, edits, blanks = Counter(), [], []
             start = 0
             for page, n in zip(pages, COUNTS, strict=True):
                 readings = (previous[start:start+n] if method == "original"
@@ -198,9 +200,10 @@ def evaluate(val, stage_dir, history, reconstructed):
                 item = page_score(refs[start:start+n], readings)
                 totals.update(item)
                 edits.append([item["g_err"], item["g_ref"]])
+                blanks.append(item["empty"])
                 start += n
             print(model, method, json.dumps(dict(totals, ger=round(100 * totals["g_err"] / totals["g_ref"], 3),
-                                                 by_page=edits)))
+                                                 by_page=edits, blanks_by_page=blanks)))
 
 
 if __name__ == "__main__":
