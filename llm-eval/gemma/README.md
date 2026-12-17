@@ -160,14 +160,14 @@ raw batch outputs, evidence and a completion summary. Keep all these files
 outside Git. For a CPU replay, supply one or more completed `run/` directories.
 
 ```sh
-python3 -B llm-eval/gemma/score.py "$BASE_RUN/run" "$BANGLA_RUN/run"
+python3 -B llm-eval/gemma/score.py --gpu "$BASE_RUN/run" "$BANGLA_RUN/run"
 ```
 
 Replay checks the current split, completeness, batch boundaries and recorded
 scores. A paired replay also checks code revision, split order, case and
 token hashes, decoding settings, batch size, engine options and versions,
-GPU model and count. Check
-the adjacent device inventory for driver and physical identity.
+GPU model and count. `--gpu` adds sampled memory peaks and compares the
+adjacent inventories for matching image, driver and physical devices.
 Generation timing includes batched inference from token IDs to generated IDs,
 synchronization and host transfer. It excludes model loading, the separate
 eight-token warmup, tokenization, decoding text and scoring. Rates count
