@@ -124,3 +124,36 @@ CPU checks require no weights or GPU.
 ```bash
 python3 -m unittest discover -s scripts -p 'test_bench_ocr.py'
 ```
+
+## Synthetic line protocol
+
+`eval/render_ocr_lines.py` generates three separate corpora from invented
+strings, the repository's fonts and Pillow with libraqm. It does not read
+any Document Reader examples, training sets, real documents or predictions.
+Generate into fresh directories outside Git.
+
+```bash
+python3 eval/render_ocr_lines.py dev "$HOME/ocr-dev"
+python3 eval/render_ocr_lines.py test "$HOME/ocr-test"
+python3 eval/render_ocr_lines.py negative "$HOME/ocr-negative"
+```
+
+* Use `dev` to sweep batch sizes 1, 4, 8, 16, 32 and 64 subject to free
+  memory. The 32 short and long development lines use repeated templates.
+  Report throughput, latency, memory and changes from singleton decoding.
+* Keep `test` out of training and prompt selection. Evaluate both checkpoints
+  at preselected batch sizes 1 and 16 on all 64 new strings. This includes
+  40 Bangla, 16 mixed Bangla/English or mixed numeral lines and 8 English
+  lines. Batch 16 gives 16 timings per model, with no final partial batch.
+  A change relative to batch 1 must be reported even when totals tie.
+* Run `negative` separately at batch size 16. All 16 samples have no text.
+  Count nonempty responses, responses containing letters or numbers, and
+  token cap hits. Keep them out of printed-text error denominators.
+
+Each printed string appears in two fonts, both clean and degraded, giving
+128 development and 256 test images. The Bangla fonts are Noto Sans Bengali
+and Noto Serif Bengali. The other lines use Hind Siliguri and Kalpurush.
+Degradation combines a 1.2° rotation, Gaussian blur, half-size resampling and
+a JPEG round trip. All variants of each string stay together in manifest
+order. They are repeated observations of one source. These synthetic trials
+do not measure handwriting, naturally noisy scans or end-to-end accuracy.
