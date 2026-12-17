@@ -1,6 +1,7 @@
 # Printed line reader trained from scratch
 
-**4,480 of 4,736 development words were correctly read and located.**
+**The best development run read and located 4,700 of 4,736 words.**
+It missed every faint line on the [independent test](PRINTED-EVIDENCE.md).
 The first complete run used only 3,046,915 trainable parameters and
 no earlier model weights. It preserved 263 of 263 standalone leading-zero
 strings, but it still confused the ASCII 8 and Bengali ৪. This is a
@@ -125,3 +126,47 @@ numeral scripts, misses, extras, blanks and confident errors. Prefer the
 highest development joint word count for the subsequent independent
 check, breaking ties by exact lines and then the smaller training set.
 Retain the first model as a reference.
+
+### Matched training results
+
+**The new strings improved development joint word accuracy to
+99.24%.** There were 268 newly correct words and one regression versus
+word replay. Relative to the first model, there were 229 newly correct
+words and nine regressions. The same six missing words and two extra
+regions occurred across all three models. All predicted boxes agreed
+exactly, and all 28 tensors of the gap classifier had identical bytes.
+Each model kept all 128 blanks empty.
+
+| Development measure | First | Replay | New strings |
+| --- | ---: | ---: | ---: |
+| Recognition on supplied boxes / 4,736 | 4,487 | 4,440 | 4,708 |
+| Read and located / 4,736 | 4,480 | 4,433 | 4,700 |
+| Exact ordered lines / 2,048 | 1,810 | 1,780 | 2,016 |
+| Conjunct words / 806 | 603 | 561 | 779 |
+| Bengali numeral words / 1,086 | 1,086 | 1,086 | 1,086 |
+| ASCII numeral words / 802 | 789 | 781 | 797 |
+| Standalone leading zeroes / 263 | 263 | 263 | 263 |
+| Wrong / matched at score ≥ 0.99 | 42 / 4,280 | 100 / 4,426 | 9 / 4,688 |
+| Extra regions at score ≥ 0.99 | 1 | 1 | 1 |
+| Matched Brier score | 0.03564 | 0.04461 | 0.00461 |
+| Matched calibration error | 0.03045 | 0.04852 | 0.00442 |
+| Training and validation, s | 201.19 | 343.31 | 344.90 |
+| Total including staging, s | 228.28 | 370.64 | 391.91 |
+| Peak allocated / reserved MiB | 2,905 / 3,214 | 3,385 / 3,568 | 3,385 / 3,568 |
+
+The treatment and replay runs also differ in typography, lengths and
+rendering contexts. This comparison measures the benefit of the full
+supplement at fixed update count. It cannot isolate the effect of a
+particular vowel, type weight or word. Both timings are single runs.
+The raw and NFC counts agreed. Calibration excludes the six misses
+and two extra regions.
+
+| Checkpoint or input | SHA-256 |
+| --- | --- |
+| Supplement summary | `9c469a6d82cf938019f365e9f7ef7cce5ae8a3b2a300af9c642180b0455438c8` |
+| Replay weights | `53ddb15d79b9cb1bb17132e4ff81082e5d8e5d0206b344b724ae537b328bb2e7` |
+| New string weights | `ec1743266c538b05aeac95ae9a987f253d3c0415a6c6c490efc39d79027448f2` |
+
+The [locked comparison](PRINTED-EVIDENCE.md) used the new strings model
+as primary and the first model as control. It showed why the development
+result cannot stand in for performance outside this renderer.

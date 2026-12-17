@@ -1,6 +1,8 @@
 # Printed Bengali and English word evidence · 17 December 2026
 
-**Prospective offline test.** Can a model locate and read *every* word
+[Locked results](#locked-results--17-december-2026) are below.
+
+**Prespecified offline test.** Can a model locate and read *every* word
 in order on a short bilingual line? The primary outcome is the number of
 128 positive images with every word correct and located, in order, with
 no extra regions. Separately report the number of 32 blank images with
@@ -179,3 +181,84 @@ require authenticated callers, image approval, deadlines, receipts and
 accounting. A CTC probability cannot supply an approved product
 confidence or token count. There is no service, release, Gateway call
 or product acceptance test in this protocol.
+
+## Locked results · 17 December 2026
+
+**The new model recovered 61 of 64 clear lines, but missed all 64
+faint lines.** Across the full set it recovered 61 of 128 positive
+lines, compared with 45 for the first model. Both left all 32 blank
+images empty. A missing positive crop must remain a failure even if
+the returned words elsewhere have high scores.
+
+The [development comparison](PRINTED-SCRATCH.md) selected the final
+`syllable-27` checkpoint as primary and `first-25` as control. All
+six intersections of the training, development and supplement
+inventories with these PNGs and positive NFC line labels were empty.
+We ran each checkpoint once at batch 32, using `1337e86` on the same
+L40S with only the 160 blind images and their manifest as input data.
+Both submissions were complete. The model order, checkpoint hashes
+and scoring script were locked before inference.
+
+| Digest | SHA-256 |
+| --- | --- |
+| Study lock | `991ad6ad719043a7bda6c7e6deec458d2fb661c56d58196cf320226bac4300fc` |
+| Submission receipt | `0990524fdbcbac0682e7f8361d07e75e735ad5ed5d3970b0d56c399d46884b14` |
+
+| Observation | First | New strings |
+| --- | ---: | ---: |
+| Correct words with position / 576 | 254 | 285 |
+| Missing / extra regions | 288 / 0 | 288 / 0 |
+| Correct / located Bengali words | 137 / 152 | 152 / 152 |
+| Correct / located Latin words | 114 / 132 | 130 / 132 |
+| Correct / located mixed and neutral words | 3 / 4 | 3 / 4 |
+| Exact digit sequences / 52 | 26 | 25 |
+| Exact leading-zero sequences / 22 | 12 | 12 |
+| Wrong / matched at raw score ≥ 0.99 | 4 / 231 | 2 / 283 |
+| Matched Brier score | 0.09404 | 0.01070 |
+| Matched calibration error | 0.08711 | 0.01159 |
+
+Every detected word matched a distinct reference in order. All 288
+misses came from faint lines. The first step of
+[ink detection](../finetune/printed_words/ink.py) requires a pixel no
+lighter than level 155. The darkest possible nominal faint ink is 166
+before antialiasing. The recognizer therefore received no word crops
+for these images. A calibrated probability conditional on a detected
+region cannot account for this failure.
+
+The new model gained 17 complete lines and lost one, a net 12.50
+percentage points (paired interval 4.69 to 21.88). It gained 32 words
+and lost one, a net 5.38 points (1.97 to 9.70). The grouping and
+resampling method are specified above. This test is closed. Neither
+its cases nor its scores may select subsequent model or detector settings.
+
+| Line subgroup, 64 each | First exact | New exact |
+| --- | ---: | ---: |
+| Clear / faint | 45 / 0 | 61 / 0 |
+| Serif / sans | 29 / 16 | 32 / 29 |
+| Small / ordinary size | 22 / 23 | 30 / 31 |
+| Bold / regular weight | 13 / 32 | 30 / 31 |
+
+### One changed word
+
+The new model changed the target reading on all 32 pairs it could see.
+It read both targets correctly in 30 pairs versus 27 for the first model
+(out of 64, including omissions). This gain of 4.69 points has a paired
+interval of −1.56 to 12.50. All unchanged context words were correct in
+32 pairs versus 24. Both complete lines were right in 30 pairs versus 22.
+Among 32 pairs with an associated blank, all three images were right in
+15 groups versus six.
+
+| Both lines fully correct, eight pairs per edit | First | New |
+| --- | ---: | ---: |
+| Bengali letter | 3 | 4 |
+| Bengali mark | 2 | 4 |
+| Latin letter | 3 | 4 |
+| Letter case | 3 | 4 |
+| Leading zero | 2 | 4 |
+| Digit script | 3 | 3 |
+| Punctuation | 3 | 4 |
+| Letter or digit | 3 | 3 |
+
+The largest score on an incorrect new-model word was 0.99994. Correct
+placement and high scores cannot by themselves guarantee a correct
+number. No production threshold or release follows from this comparison.

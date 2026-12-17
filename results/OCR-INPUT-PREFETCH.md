@@ -1,6 +1,6 @@
 # OCR adapter input timing · 17 December 2026
 
-**One batch of CPU lookahead cut training time by 10.02% with
+**One batch of CPU lookahead cut training time by 10.01% with
 identical learned weights under deterministic Torch.** Use this
 combination for reproducible comparisons on the tested setup. The
 earlier default Torch runs below produced different weights, despite
