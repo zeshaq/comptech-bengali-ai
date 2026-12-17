@@ -55,16 +55,21 @@ taskset -c 4-7 "$PY" -B eval/ensemble68_timing.py "$LAB" "$OUT" --pin "$PIN"
 Compilation took 1.101 seconds, fitting and packing the prior 0.889
 and 0.107 seconds, and packing the cached triples 0.150 seconds.
 The secondary phase precomputed mixtures serially in 1.710 seconds.
-All setup and verification stayed outside the timed passes.
+The protocol's restriction on fitting and label access applies to the
+neural reader and the diagnostic references. The procedure rebuilt
+the fixed prior from 11,234 training targets. Setup and verification
+stayed outside the timed passes. Other short CPU tests ran on this
+shared host, so affinity did not guarantee exclusive use of the cores.
 
 An independent implementation checked the weighted recurrence on
 325 synthetic cases, including equal scores, repeated characters,
 missing histories and 384 frames. It also checked the maximum 32-row
 batch with one and four threads. On real cached data the baseline
-library supplied all 11,232 ranked entries for each pass through the
-second phase. A separate receipt audit checked 96 timed
-passes and eight warmups and reproduced every paired statistic. The library's winning IDs had to agree with the earlier Python
-results before timing. Later comparisons include all score bits.
+library supplied the reference for all 11,232 ranked entries in each
+second-phase pass. Its winners matched the earlier Python results
+before timing. Comparisons include all score bits. A separate receipt
+audit checked 96 timed passes and eight warmups and reproduced every
+paired statistic.
 
 | Private receipt | SHA-256 |
 | --- | --- |

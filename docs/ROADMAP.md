@@ -245,8 +245,9 @@ At least four comparable runs need to share the verification cost at
 these timings. This option cannot be used while updating vision weights.
 
 [Compiled search](../results/HAND-BEAM-TIMING.md) reproduced all
-151,632 returned paths in 18 CPU passes. Isolate the cost of decoding
-the requested ensemble alone, then measure combined GPU and CPU time.
+151,632 returned paths in 18 CPU passes. [Bounding the search](../results/ENSEMBLE68.md)
+for the ensemble alone matched all 16 ranks and saved time in 11 of
+12 four-thread rounds. Check the combined GPU and CPU workload next.
 
 **Next decision for the owner** is which eligible vision package, if
 any, to authorize for offline evaluation. Production error tolerances,
