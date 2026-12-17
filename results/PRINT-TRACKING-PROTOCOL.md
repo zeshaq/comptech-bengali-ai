@@ -295,3 +295,27 @@ their layout fits one isolated word, two isolated words, or neither.
 Do not credit an intent, alter text or combine scores. No model selection,
 field linking, calibration, routing or service decision is part of this
 development measurement.
+
+### Scoring interface
+
+The [development scorer](../eval/print_tracking_metrics.py) implements
+the comparison frozen at `a9bf566`. Pass the verified stage directory,
+summary digest and two mappings of method to integer seed to prediction
+file. The optional digest argument follows the same nested structure.
+An independent runner must check the inference receipts.
+
+```python
+from eval.print_tracking_metrics import score
+
+report = score(root, pin, main_paths, ambiguity_paths,
+               pins={"main": main_digests, "ambiguity": ambiguity_digests})
+primary = report["paired"]["expanded-compact"]["estimates"]["placed"]
+```
+
+Each method has `seeds`, `pooled` and separate `ambiguity` counts.
+Read geometry counts for **one seed**. Pooling counts the same geometry
+three times. A matched box can still have different crop intensities
+between original and robust foreground, and neighboring CTC batch
+shapes can change when other regions change. No same-box score
+difference alone establishes a recognition effect. Run the checks with
+`python3 -B -m unittest discover -s eval -p 'print_tracking*test.py'`.
