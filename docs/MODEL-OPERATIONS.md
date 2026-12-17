@@ -57,6 +57,10 @@ device before any new work.
   not establish a clear primary gain. Use the same decoding methods
   when benchmarking [full handwritten pages](../results/HAND67.md).
   Keep the archived and repeated controls separate.
+  The [learned detector](../results/HAND74.md) recovered missed lines
+  but introduced errors where both layouts found the same lines.
+  Keep v3, v5 and known-box controls and evaluate changed boundaries
+  separately from line recovery. Landscape performance remains weak.
 * Before training, check the [source inventory](HANDWRITING-DATA.md),
   [BPS sheet exclusions](../results/BPS-GLYPH-AUDIT.md) and
   [BN-HTRd audit](../results/BN-CROP-AUDIT.md).
