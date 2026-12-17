@@ -56,3 +56,30 @@ python3 -B projection_reuse.py "$@" --audit --out /out/audit
 python3 -B projection_reuse.py "$@" --reuse /audit/audit.json "$SHA" --out /out/cached
 python3 -B compare_reuse.py /inputs /audit /prefetch /cached --reviewed "$SHA"
 ```
+
+## Strict replay · 17 December 2026
+
+**The original shuffle failed the training gate.** In 1,937 training
+batches the number of unchanged complete batches was zero. On the
+second pass, 10,417 of 15,492 training images had different projected
+BF16 bytes. Even the 11 closest batches each had a changed image.
+All eight images changed in 171 batches and all four changed in the
+tail. The only eligible batches were the 126 unchanged development
+batches (996 images). No timed reuse job or projection store followed.
+
+The [strict training](../finetune/ocr_adapter/strict_training.py)
+variant at `ea07a6c` repeated the audited order with deterministic Torch
+operations. Its projection audit took 592.87 seconds on one L40S.
+Peak allocated and reserved memory were 2,549.18 and 4,914 MiB.
+The proposed payload of 10,333,882,368 bytes fits the size limit.
+Ordering remains decisive even when training is deterministic. Byte
+changes alone do not establish that any decoded answer would change.
+
+| Evidence | SHA-256 |
+| --- | --- |
+| Encoded inputs | `0da310c22284a8fd8222d693500e427e24b08da6cbe785f475dbf7c970f563b7` |
+| Strict projection audit | `da2f9089305954a6e744014ea0a841bf216430744c19d6bfc9043ad7b4c3d369` |
+
+The [intact-batch study](OCR-PACKED-TRAINING.md) changes the second
+shuffle and starts again with its own control. It cannot establish
+equivalence to the original training order.

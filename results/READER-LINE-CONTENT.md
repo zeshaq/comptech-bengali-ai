@@ -82,3 +82,26 @@ There is no model identity, usage, AI Gateway request, service or grant in
 this exercise. End-to-end authorization, artifact eligibility, native
 evidence, usage, full response budget, deadlines, cancellation and
 reader-owned page processing remain untested.
+
+## Measured model content · 17 December 2026
+
+The scratch recognizer's [calibrated results](PRINTED-CONFIDENCE.md)
+were replayed locally through the pinned Reader content code at
+`0f0e18cd95a66b09354f01d116af5885a710526d`. The harness supplied crop
+versions. Both exercises used distinct line images, before reusing any
+shared receipt lines at page level.
+
+| Input | Accepted crops / supplied | Accepted / observed word regions | Rejected crops |
+| --- | ---: | ---: | --- |
+| Confidence validation | 3,616 / 4,096 | 13,084 / 13,167 | 478 without regions, two with an empty reading |
+| [Receipt rasters](RECEIPT-PAGES.md) | 432 / 432 | 1,672 / 1,672 | None |
+
+Of the 478 missing lines, 446 were blanks and 32 contained text. The
+two empty readings caused all 83 regions on those two crops to be
+discarded. The accepted validation lines comprised 1,314 Bengali,
+872 Latin and 1,430 mixed-script lines by Reader's classification.
+The receipt rasters yielded 363 Bengali and 69 mixed lines. There
+were only 1,670 reference words across these 432 distinct inputs.
+Passing every content check can coexist with extra regions and
+wrong text. See [the page test](READER-RECEIPT-PAGES.md) for the
+separate reading-copy experiment with known rotations.
