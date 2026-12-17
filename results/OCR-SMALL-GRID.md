@@ -105,3 +105,45 @@ ignore separators and exclude capped responses from credit.
 "$CV_PYTHON" -B scan-service/eval/small_grid_trial.py "$PAGES" --crops "$DEV" --score "$BASE_RUN" "$V1_RUN"
 "$CV_PYTHON" -B scan-service/eval/small_grid_trial.py "$CHALLENGE" --challenge
 ```
+
+## First challenge result
+
+The fixture froze at `2d6a355` and the detector and scorer at `f21858d`
+before the first comparison. Aggregate JSON SHA-256 is
+`12e81670b3a5823076527874e1ebf2ff44bfcd54d2b23e42e1f1d1fdd99c0aaa`.
+An independent replay from a fresh render reproduced the report byte for
+byte. The trial passed the prespecified criterion. On all 28 positive pages,
+matched lines rose from **43 to 173 of 241**. All 130 additional matches
+were gains against individual references. No old match was lost.
+
+| Condition (four pages each) | Replacements | v5 matches | Trial matches | Reference lines |
+| --- | ---: | ---: | ---: | ---: |
+| Full | 4 | 0 | 34 | 34 |
+| Empty cells | 4 | 4 | 26 | 26 |
+| Spanning cells | 4 | 7 | 27 | 27 |
+| Wrapped lines | 4 | 24 | 44 | 44 |
+| Faint rules | 4 | 0 | 34 | 34 |
+| Tilted | 0 | 0 | 0 | 34 |
+| Surrounding text | 0 | 8 | 8 | 42 |
+
+Across all positives, exact geometry rose from 1 to 20 pages and exact
+structure from 0 to 20. All 20 replacements passed the structural checks,
+including all spans, holes and wraps. They placed 165 of the 233 table
+lines in the correct cell and line index, with no ID collisions or altered
+pixels. All eight deferred pages retained v5. Only their eight surrounding
+lines matched. None of these pages had correct table structure.
+
+* Proposed OCR calls increased from 119 to 201. Misses fell from 198 to 68,
+  extras from 76 to 28, order inversions from five to zero and splits
+  from six to zero. Both arms had zero duplicate detections.
+* Both covered every word somewhere. Word rectangles fully inside the
+  crop matched to their own line rose from 94 to 354 of 490. This is a
+  containment check. No OCR ran on the challenge.
+* All 20 controls deferred with identical regions and crop bytes, zero
+  added crops and zero splits. Both arms matched all 24 notice and
+  ruled lines, produced no output on four empty grids, and still merged
+  68 fields on open or detached rulings into 24 crops.
+
+The remaining weakness is clear on pages with tilt or surrounding text.
+Splitting cells also raises the number of potential model calls. These
+results support further offline evaluation only.
