@@ -4,6 +4,8 @@
 from pathlib import Path
 import os, sys
 _REPO = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(_REPO / "finetune"))
+from bn_integrity import eligible_rows
 _DATA = Path(os.environ.get('DATA_ROOT', _REPO / 'data'))
 import json, random, re, os, sys, unicodedata, glob
 from PIL import Image, ImageDraw, ImageFont, ImageFilter
@@ -21,8 +23,8 @@ for l in open(str(_DATA / "llm" / "train.jsonl"), encoding="utf-8"):
     for m in json.loads(l)["messages"]:
         if m["role"] == "assistant": texts.append(m["content"])
     if len(texts) > 4000: break
-for l in open(str(_DATA / "finetune" / "sft_train.ernie.jsonl"), encoding="utf-8"):
-    texts.append(json.loads(l)["text_info"][1]["text"])
+for row in eligible_rows(_DATA / "finetune/sft_train.ernie.jsonl"):
+    texts.append(row["text_info"][1]["text"])
 chunks = []
 for t in texts:
     t = re.sub(r"[*#_`>\[\]|]", " ", t)

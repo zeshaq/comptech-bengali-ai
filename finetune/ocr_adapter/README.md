@@ -93,7 +93,14 @@ Mendeley Data, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
 Keep the project archives and the resulting adapter private. The v1
 checkpoint carries CC BY-SA 4.0 and an upstream Apache notice.
 
-## Development follow-up with rehearsal and empty answers
+## Development with verified page crops and empty answers
+
+The [crop audit](../../results/BN-CROP-AUDIT.md) found a page shift in
+the historical archive. The first mixed adapter at `fdbd5cd` included
+seven misassigned rows. Four of them came from a reserved page. Keep
+the historical measurements separate. Current training rejects that
+manifest. Starting from v1 also inherits its prior exposure. Use the
+printed base to avoid initializing from that fine-tune.
 
 Keep the first two-epoch specialist and every historical test result fixed.
 This follow-up starts again from v1. It does not read the Reader images,
@@ -112,7 +119,7 @@ Add read-only mounts for these two directories at `/data/rehearsal` and
 IDs and an actual mixed batch against the inference prefix. Use a fresh
 output. No resume or changes to a running job.
 
-The mix adds 1,549 sampled lines from the original v1 training partition
+The mix adds 1,549 sampled lines from the 11,936 verified training crops
 and 512 invented controls (empty backgrounds, horizontal rules, edge
 shadows and scattered dots). Only those controls have an empty label.
 They supervise one end-of-sequence token each. This changes the volume
@@ -121,7 +128,7 @@ isolate the effects of replay, empty answers and additional steps.
 
 Use only development splits to compare unmodified v1, the first specialist
 and this follow-up with batch 8. Measure all 401 BPS development lines,
-608 historical BN validation lines, 96 fresh paper controls and 128 printed
+499 verified BN validation lines, 96 fresh paper controls and 128 printed
 development images. Count empty answers on real text as omissions. Count
 nonempty answers on paper separately. A control contains no true text, so
 do not assign it a grapheme error rate. Do not select a release from these

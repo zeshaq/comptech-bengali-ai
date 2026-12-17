@@ -2,12 +2,22 @@
 import tempfile
 from pathlib import Path
 import unittest
+from unittest.mock import patch
 
 import development
+import prepare
 import score
 
 
 class ScoreTests(unittest.TestCase):
+    def test_bn_sources_must_be_consistent(self):
+        old, new = prepare.SFT_PAIRS
+        with patch.object(prepare, "digest", side_effect=[*old, *new, old[0], new[1]]):
+            self.assertEqual(prepare.inventory_size(Path(".")), 689)
+            self.assertEqual(prepare.inventory_size(Path(".")), 681)
+            with self.assertRaisesRegex(ValueError, "manifest pair"):
+                prepare.inventory_size(Path("."))
+
     def test_reference_drift_is_fatal_before_loading_images(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)

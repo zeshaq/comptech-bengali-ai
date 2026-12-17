@@ -6,27 +6,16 @@ import random
 import shutil
 import sys
 
-from prepare import ROOT, digest, image
+from prepare import ROOT, digest, image, inventory_size
 sys.path.insert(0, str(ROOT / "finetune"))
 from bn_integrity import eligible_rows, verify
-
-# Published v1 files and a fresh integrity-filtered rebuild. The eligible rows
-# must be identical in both. Never draw from a historical test manifest.
-SOURCES = {
-    "train": {"4de7c95fcf484af52d8d7d57245d418f66d31d31f781b9cccd61fce81fafa5c8",
-              "3514a14085e119e7e218bbd26ab98069b6039fbf189422a33956b8fade0818b8"},
-    "val": {"9b38bb671db056a19cdf6d3844dcdb5d4d4868c8834d0134cdd266f4d0f6e8a4",
-            "90c0ff88da90462b02ad22731ac5eb860e36fc2aa1de4ffe0c43043c91f1f4da"},
-}
-
 
 def select(data, full):
     groups = {}
     entries = []
-    for part, expected in SOURCES.items():
+    inventory_size(data)
+    for part in ("train", "val"):
         path = data / f"sft_{part}.ernie.jsonl"
-        if digest(path) not in expected:
-            raise ValueError("unexpected v1 data revision")
         rows = list(eligible_rows(path))
         if part == "train" and not full:
             rows = random.Random(1217).sample(rows, 1549)

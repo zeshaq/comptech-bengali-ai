@@ -46,7 +46,25 @@ def split_bps(row, test):
     return "dev" if writer % 10 == 1 else "train"
 
 
+# Historical and verified SFT train/validation pairs are separate immutable inventories.
+# A mixture of revisions is not a valid source for either study.
+SFT_PAIRS = {
+    ("4de7c95fcf484af52d8d7d57245d418f66d31d31f781b9cccd61fce81fafa5c8",
+     "9b38bb671db056a19cdf6d3844dcdb5d4d4868c8834d0134cdd266f4d0f6e8a4"): 689,
+    ("3514a14085e119e7e218bbd26ab98069b6039fbf189422a33956b8fade0818b8",
+     "90c0ff88da90462b02ad22731ac5eb860e36fc2aa1de4ffe0c43043c91f1f4da"): 681,
+}
+
+
+def inventory_size(directory):
+    pair = tuple(digest(directory / f"sft_{part}.ernie.jsonl") for part in ("train", "val"))
+    if pair not in SFT_PAIRS:
+        raise ValueError("unexpected BN-HTRd manifest pair")
+    return SFT_PAIRS[pair]
+
+
 def check_bn(root):
+    expected = inventory_size(root / "finetune")
     held = set((ROOT / "eval/test_split_page_ids.txt").read_text().split())
     pages = set()
     hashes = set()
@@ -58,7 +76,7 @@ def check_bn(root):
                 raise ValueError("BN-HTRd training page mismatch or leakage")
             pages.add(page)
             hashes.add(digest(image(root / "finetune/images/lines", Path(name).name)))
-    if len(pages) != 689:
+    if len(pages) != expected:
         raise ValueError("unexpected BN-HTRd training/validation inventory")
     return held, hashes, {p.split("_")[0] for p in pages}
 
