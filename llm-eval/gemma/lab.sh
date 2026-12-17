@@ -23,7 +23,11 @@ case $engine in
   vllm)
     image=vllm/vllm-openai@sha256:2bc6605febd23ee04e059289f098f85346c403fb43c674df16279ed1aeb7d9ff
     python=python3
-    extra=(-e VLLM_WORKER_MULTIPROC_METHOD=spawn -e VLLM_HOST_IP=127.0.0.1)
+    # Triton dynamically loads its own compiled kernels. Keep executable
+    # scratch space ephemeral and isolated from the read-only model and code.
+    extra=(-e VLLM_WORKER_MULTIPROC_METHOD=spawn -e VLLM_HOST_IP=127.0.0.1
+           --tmpfs /jit:rw,exec,nosuid,nodev,size=2g,mode=1777 -e TRITON_CACHE_DIR=/jit/triton
+           -e TORCHINDUCTOR_CACHE_DIR=/jit/inductor -e TORCH_EXTENSIONS_DIR=/jit/extensions)
     ;;
   *) exit 2 ;;
 esac
