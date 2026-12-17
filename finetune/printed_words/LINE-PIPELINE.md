@@ -66,3 +66,25 @@ A GPU comparison remains necessary. No service or confidence change follows.
 CUDA_VISIBLE_DEVICES='' OMP_NUM_THREADS=1 python3 -B -m unittest discover \
   -s finetune/printed_words -p test_line_pipeline.py -v
 ```
+
+## Paired GPU comparison
+
+[benchmark_lines.py](benchmark_lines.py) measures the robust foreground
+and narrow-space head on all 3,456 development crops. The existing
+development run fixes 79,221 candidate gaps and 16,001 emitted regions.
+Every new run must reproduce its full observation bytes, including CTC
+scores and all cut logits. Use a fresh lab process per run and record
+the six printed hashes on the trusted host. Compare with the transferred
+summaries before interpreting the pooled speed. One example invocation
+and the final CPU check follow.
+
+```sh
+python3 -B benchmark_lines.py run --model "$SYLLABLE_27" --weights "$NARROW" \
+  --input "$DEV" --out "$NEW" --mode serial
+python3 -B benchmark_lines.py verify "$DEV" "$REFERENCE" \
+  "$SERIAL_A" "$PREFETCH_A" "$CONTEXTS_A" "$CONTEXTS_B" "$PREFETCH_B" "$SERIAL_B"
+```
+
+Use the unchanged observer from the [boundary study](../../results/PRINTED-BOUNDARIES.md).
+This is a throughput measurement on a fixed development workload.
+A different number of emitted words changes the work per image.
