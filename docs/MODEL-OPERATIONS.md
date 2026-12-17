@@ -30,6 +30,11 @@ device before any new work.
   requires an audited schedule with unchanged batches and frozen vision.
   Ordinary reshuffling failed the feature check. Changing batch order
   can also alter [handwriting inference](../results/BN-ORDER-CONTROLS.md).
+* Keep the [digit-only reader](../results/HAND-NUMBERS.md) off general
+  inputs. It can confidently turn unrelated letters into Bengali digits.
+  Its transfer check uses prelocated synthetic fields composed from real
+  handwriting. For [original line model tests](../finetune/hand_lines/PILOT.md)
+  use the reserved training-internal folders and label-overlap analysis.
 * Before training, check the [source inventory](HANDWRITING-DATA.md),
   [BPS sheet exclusions](../results/BPS-GLYPH-AUDIT.md) and
   [BN-HTRd audit](../results/BN-CROP-AUDIT.md).
@@ -39,7 +44,9 @@ device before any new work.
 * Compare [Gemma](../results/GEMMA-GPU-20261217.md) on source values and
   absent fields before considering wording. Strict JSON and a unique
   source span can still put a true date in the wrong field. Neither
-  receipt checker is a production acceptance rule.
+  receipt checker is a production acceptance rule. The
+  [paired role comparison](../results/GEMMA-ROLES.md) distinguishes an
+  extra punctuation mark from selection of a competing literal.
 
 ## Gateway eligibility
 

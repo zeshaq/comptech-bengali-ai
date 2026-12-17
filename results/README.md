@@ -18,7 +18,7 @@ The [roadmap](../docs/ROADMAP.md) links these findings to product decisions.
 | Which comparisons can measure transfer? | [Unused BN pages](BN-UNUSED-PAGES.md) separates two writer folders. [Other numeral forms](BANGLALEKHA-TRANSFER.md) tests 500 additional forms. The [real-document diagnostic](HISTORICAL-LINES.md) separates conflicting historical crops and preserves digit scripts on the workstation. |
 | How well do adapters transfer? | [Two-parent comparison](OCR-VERIFIED-TRAINING.md), [visual attention](OCR-VISION-TRAINING.md) and [short printed fields](OCR-FIELD-CONTRAST.md) measure the trade-off between omissions and false readings. |
 | Does the v1 vision update help? | [Vision and language training on v1](OCR-V1-VISION.md) trades off composite recognition, prose, printed fields and GPU cost. |
-| How do we test a specialist number reader? | [Handwritten numeral fields](HAND-NUMBER-PROTOCOL.md) reserves 570 additional forms with leading zeroes, repeats and blanks. |
+| How do we test a specialist number reader? | [Matched paper conditions](HAND-NUMBERS.md) measure handwritten numeral transfer on 570 forms and false readings on unrelated ink. |
 | Which parts of the updates help? | [Vision and language components](OCR-VISION-ABLATION.md) compares restoring either branch after one joint fit. [Adapter strength](OCR-ADAPTER-STRENGTH.md) reports sensitivity to the scale of the update. |
 | Do handwritten field examples help? | [Matched training protocol](OCR-HAND-FIELDS.md) and [BPS field comparisons](BPS-FIELDS.md) separate ink changes from target changes. |
 | Are confident readings reliable? | [Token diagnostics](OCR-TOKEN-DIAGNOSTIC.md) and [fitted printed word and line scores](PRINTED-CONFIDENCE.md) track mistakes and coverage separately. |

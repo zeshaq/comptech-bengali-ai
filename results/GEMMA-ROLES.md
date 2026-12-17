@@ -187,6 +187,30 @@ The deterministic parser referred all 256 documents for review. Reasons
 were unresolved roles on 133, suspect text on 78, unsupported form on 44
 and a duplicate on one. Accuracy among accepted documents is undefined.
 
+### Extra characters and competing values
+
+A [separate analysis](../llm-eval/gemma/role_spans.py) at `fe203f7`
+compared the exact output locations with the reference spans after
+the scores were frozen. Across six conditions, 386 of 391 incorrect
+non-null answers on present fields contained the expected span with
+only extra Unicode punctuation or whitespace. Two contained other
+extra characters and three matched a competing value. In the core
+set the corresponding counts were 303, two and three.
+
+All 652 false fills of absent or conflicting fields included a competing
+value. Of those, 605 matched that competitor exactly and 47 added
+punctuation or whitespace. The core counts were 375 and 35. These
+are repeated measurements on the same invented receipts. Two errors
+had multiple matching locations in the same category. Each counted
+once and neither earned a location. CPU replay produced SHA-256
+`f0294bae2d2ac909d7a17a6423d8140d79e4a22b86f3f05ca5caa41242f353b0`.
+
+Keep the exact rules and original answers intact. Stripping punctuation
+indiscriminately risks changing identifiers and amounts and cannot
+fix false fills from a competing role. A future independent trial
+should distinguish selecting the correct label from selecting the
+precise boundaries of a value.
+
 ### Cost and independent checks
 
 Times are warm **four-document batch** measurements over 64 batches per
