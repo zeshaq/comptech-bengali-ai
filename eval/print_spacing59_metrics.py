@@ -474,7 +474,7 @@ def verify(methods, contrasts):
 def score(root, pin, paths, *, pins):
     root = Path(root)
     groups, pages = load(root, pin)
-    streams, proof = files(paths, 5376, pins)
+    streams, proof = files(paths, pins=pins, n=5376)
     totals = {a: Tables() for a in ARMS}
     paired = {a: Tables() for a in ARMS[:-1]}
     rates = {}

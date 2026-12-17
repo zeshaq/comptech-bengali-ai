@@ -185,6 +185,20 @@ class Aggregate(unittest.TestCase):
             table["expanded"]["geometry"]["example"]["bands"] = 3
             self.assertRaises(ValueError, m.rate_data, table)
 
+    def test_full_panel_requires_digest_map(self):
+        with TemporaryDirectory() as tmp:
+            path = Path(tmp)/"synthetic"
+            path.write_bytes(b"{}\n"*5376)
+            h = sha256(path.read_bytes()).hexdigest()
+            paths = {a: {s:path for s in m.SEEDS} for a in m.ARMS}
+            pins = {a: {s:h for s in m.SEEDS} for a in m.ARMS}
+            with patch.object(m,"load",return_value=({},{})), patch.object(m,"intervals",
+                    side_effect=RuntimeError("passed file checks")):
+                with self.assertRaisesRegex(RuntimeError,"passed file checks"):
+                    m.score(tmp,m.PACK,paths,pins=pins)
+                with self.assertRaises(ValueError):
+                    m.score(tmp,m.PACK,paths,pins=None)
+
     def test_matching_digest_matrix(self):
         with TemporaryDirectory() as tmp:
             path = Path(tmp)/"synthetic"
