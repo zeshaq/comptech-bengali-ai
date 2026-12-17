@@ -43,3 +43,17 @@ a new output path on private storage.
 umask 077
 python3 -B scan-service/eval/bongabdo.py "$BONGABDO" "$TRIAL"
 ```
+
+The Python 3.12, OpenCV 5.1.0 and NumPy 2.5.5 build produced 1,752 unique
+PNG crops. The manifest and the separate page mapping are pinned in
+[bongabdo.py](bongabdo.py). Use only `$TRIAL/crops` for inference. Follow
+the [adapter evaluation instructions](../../finetune/ocr_adapter/README.md)
+for stock v1 and mixed v1. Score both completed runs together on the
+machine with the reference data. A crop earns one prediction. If two
+methods use the same crop, or one method emits it twice, every occurrence
+contributes to the appropriate page.
+
+```sh
+python3 -B scan-service/eval/bongabdo.py "$BONGABDO" "$TRIAL" --score "$V1_RUN" "$MIXED_RUN"
+python3 -B -m unittest discover -s scan-service -p test_bongabdo.py
+```
