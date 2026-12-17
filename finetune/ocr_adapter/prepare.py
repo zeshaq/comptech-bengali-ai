@@ -5,8 +5,11 @@ import json
 from pathlib import Path
 import re
 import shutil
+import sys
 
 ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT / "finetune"))
+from bps_integrity import exclusions, load_rendered
 
 
 # The inference inputs intentionally omit labels. Pin the private scoring
@@ -91,7 +94,8 @@ def stage(root, out):
         directory = root / source
         if test and digest(directory / "manifest.jsonl") != REFERENCE_SHA[source]:
             raise ValueError("unexpected reference revision")
-        for row in records(directory / "manifest.jsonl"):
+        read = records if test else load_rendered
+        for row in read(directory / "manifest.jsonl"):
             if row["kind"] != "line":
                 continue
             key = row["id"]
@@ -113,6 +117,8 @@ def stage(root, out):
 
     if [len(groups[k]) for k in groups] != [3097, 401, 500, 955]:
         raise ValueError("unexpected split sizes")
+    blocked = exclusions(row for row, _, _ in groups["train"])
+    groups["train"] = [item for item in groups["train"] if item[0]["id"] not in blocked]
     for group, data in groups.items():
         folder = out / group
         folder.mkdir()

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """BPS2025 (CC BY 4.0) isolated glyphs -> synthetic handwritten digit/letter lines.
-Writer = sheet id imgN. Writer-disjoint split: N % 5 == 0 -> test, else train (all orig splits pooled)."""
+Sheet id imgN. Sheet-disjoint split: N % 5 == 0 -> test, else train (all orig splits pooled)."""
 from pathlib import Path
 import os, sys
 _REPO = Path(__file__).resolve().parents[2]
@@ -8,7 +8,8 @@ _DATA = Path(os.environ.get('DATA_ROOT', _REPO / 'data'))
 import glob, os, re, random, json, sys, unicodedata
 import numpy as np, cv2
 R = str(_DATA / "BPS2025" / "Raw data")
-CH = list("অআইঈউঊঋএঐওঔকখগঘঙচছজঝঞটঠডঢণতথদধনপফবভমযরলশষসহ") + ["ড়", "ঢ়", "য়", "ৎ", "ং", "ঃ", "ঁ"] + list("১২৩৪৫৬৭৮৯০")
+sys.path.insert(0, str(_REPO / "finetune"))
+from bps_integrity import CH
 assert len(CH) == 60, len(CH)
 VOW = set(range(0, 11)); CONS = set(range(11, 46)) - {46}; DIG = list(range(50, 60))
 def glyph(path):

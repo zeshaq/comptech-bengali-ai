@@ -5,6 +5,7 @@ import os, sys
 _REPO = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(_REPO / "finetune"))
 from bn_integrity import eligible_rows
+from bps_integrity import training_rows
 _DATA = Path(os.environ.get('DATA_ROOT', _REPO / 'data'))
 import json, random, os
 D = str(_DATA / "train"); OUT = D + "/ernie"; os.makedirs(OUT, exist_ok=True)
@@ -16,7 +17,12 @@ for r in eligible_rows(_DATA / "finetune/sft_train.ernie.jsonl"):
     tr.append(rec("bnhtrd/" + r["image_info"][0]["image_url"].split("images/", 1)[1], r["text_info"][1]["text"], "bnhtrd"))
 for sub, kind in [("bps_lines", "bps"), ("printed_lines", "printed"), ("bnhtrd_faint", "faint")]:
     path = _DATA / "train" / sub / "manifest.jsonl"
-    items = eligible_rows(path, faint=True) if kind == "faint" else map(json.loads, path.read_text(encoding="utf-8").splitlines())
+    if kind == "bps":
+        items = training_rows(path)
+    elif kind == "faint":
+        items = eligible_rows(path, faint=True)
+    else:
+        items = map(json.loads, path.read_text(encoding="utf-8").splitlines())
     for r in items:
         tr.append(rec(f"{sub}/{r['img']}", r["ref"], kind))
 rng.shuffle(tr)

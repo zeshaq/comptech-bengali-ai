@@ -7,7 +7,9 @@ that ability and stopped answering on generated empty paper. The
 [source-page audit](BN-CROP-AUDIT.md) subsequently identified seven
 misassigned examples in the second experiment's training sample. The
 results below describe those frozen runs before remediation. Keep both
-adapters private and experimental. No new weights were published.
+adapters private and experimental. Both used the original 3,097 BPS
+training lines. The subsequent [glyph audit](BPS-GLYPH-AUDIT.md) found
+53 lines from compromised sheets. No new weights were published.
 
 ## Protocol and provenance
 

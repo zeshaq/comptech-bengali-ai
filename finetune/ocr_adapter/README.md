@@ -11,9 +11,11 @@ release. The base and v1 revisions and inference runtime are in
 Use the existing BPS2025 render split from
 [build_bps_lines.py](../v2/build_bps_lines.py). Group by the renderer's
 sheet ID as a proxy for writer. IDs divisible by five remain test-only.
-Of the other IDs, set aside those ending in 1 for development. Use all
-3,097 remaining training examples, 401 development examples and 500 test
-examples. The 222 'digits' rows count only the digit-generator bucket.
+Of the other IDs, set aside those ending in 1 for development.
+The [glyph audit](../../results/BPS-GLYPH-AUDIT.md) excludes the
+53 lines from four compromised training sheets. Use the resulting
+3,044 training examples, 401 development examples and 500 test examples.
+The 222 'digits' rows count only the digit-generator bucket.
 Mixed generation can also yield entirely numeric lines. These lines are
 composites of handwriting samples. They do not establish field accuracy on
 real forms. No private documents, BanglaWriting or Reader examples enter
@@ -27,7 +29,7 @@ seed 1217. Report both development losses. Use the final epoch without
 checkpoint search. Save only adapter tensors, then merge into a disposable
 BF16 model for measurement. Roll back by starting a clean v1 process.
 
-Compare base, v1 and adapted v1 on all 500 BPS test lines and all 955
+The historical specialist trial compared base, v1 and adapted v1 on all 500 BPS test lines and all 955
 BN-HTRd page-held-out lines with the same greedy settings and batch 8.
 Use the BN set as an interference check. Writer folders can occur on both
 sides. Report character and grapheme errors, normalized line matches,
@@ -49,11 +51,12 @@ contain reference text. Use fresh directories.
 
 ```sh
 umask 077
+python3 -B finetune/bps_integrity.py "$DATA_ROOT"
 python3 finetune/ocr_adapter/prepare.py "$DATA_ROOT" "$STAGE"
 ```
 
 Use the network-disabled container and GPU lock in OCR-BENCH. Mount
-`scripts/bench_ocr.py` and this directory in their repository layout under
+`scripts/bench_ocr.py`, `finetune/bps_integrity.py` and this directory in their repository layout under
 `/code` read-only. Expose only the train and dev subdirectories at
 `/data/train` and `/data/dev` during training, v1 at the verified lab path,
 the pinned environment at `/deps`, and a new writable `/out`. Run each
@@ -123,7 +126,7 @@ The mix adds 1,549 sampled lines from the 11,936 verified training crops
 and 512 invented controls (empty backgrounds, horizontal rules, edge
 shadows and scattered dots). Only those controls have an empty label.
 They supervise one end-of-sequence token each. This changes the volume
-and schedule to 1,290 updates over 5,158 examples for two epochs. It cannot
+and schedule to 1,278 updates over 5,105 examples for two epochs. It cannot
 isolate the effects of replay, empty answers and additional steps.
 
 Use only development splits to compare unmodified v1, the first specialist
@@ -162,6 +165,7 @@ Only the printed base bypasses the known misplaced v1 supervision.
 First use the verified 1,549-line sample. Then use a fresh directory and
 add `--full` to both `rehearsal.py` and `train.py --rehearsal` to use all
 11,936 verified BN training lines. This changes the mix and update count.
+The full run has 15,492 examples and 3,874 updates.
 Keep BPS and empty controls fixed, with the same AdamW schedule, rank, seed,
 batch size, two epochs and final checkpoint. The four starting-point and
 sample-size combinations are development experiments. Use the same four
