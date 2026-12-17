@@ -115,3 +115,65 @@ readings, misses, extras and ordered exact pages. A positioned exact page
 requires both ordered lines and ordered words, with all positions matched,
 all text exact and no extras. The pair diagnostic tracks the single edited
 word at both original positions across all 48 pairs.
+
+## Frozen recognition results · 17 December 2026
+
+**Reader accepted the content on all 96 pages. Only 58 were entirely
+correct.** At the original ink positions, the model read 2,930 of 2,976
+words correctly (98.45% recall, 98.32% precision) and 722 of 768 lines
+correctly (94.01%). All 2,976 reference words had a match. There were
+46 wrong readings and four additional word regions. All 768 line
+rectangles matched in order. Every line on 58 pages, including all
+words in position and in order, was correct. No page was discarded.
+
+| Group, 24 pages each | Exact pages | Exact lines / 192 | Correctly read and placed words | Extra words |
+| --- | ---: | ---: | ---: | ---: |
+| 0° | 12 | 172 | 714 / 734 | 2 |
+| 90° | 16 | 184 | 740 / 748 | 0 |
+| 180° | 16 | 184 | 746 / 754 | 0 |
+| 270° | 14 | 182 | 730 / 740 | 2 |
+| Sans regular | 12 | 180 | 732 / 744 | 4 |
+| Sans bold | 14 | 174 | 726 / 744 | 0 |
+| Serif regular | 16 | 184 | 736 / 744 | 0 |
+| Serif bold | 16 | 184 | 736 / 744 | 0 |
+
+The first four rows and last four rows partition the same pages in
+different ways. Text and digit scripts vary by angle. Reader was given
+the correct rotation. This does not test orientation detection.
+
+* In all 48 pairs the model located **both edited words**, changed the
+  reading and read both exactly. Only 29 pairs had both entire pages
+  correct. Each pair shares seven line rasters and is the natural unit
+  for comparison.
+* The ordered digit subsequence was exact for 668 of 672 reference
+  words with digits, including 284 of 288 starting with zero. No
+  script-only differences or dropped initial zeros were observed.
+  All four extra words contained digits. Decimal subsequences ignore
+  punctuation, currency and other characters. Field and word exactness
+  use complete strings.
+* These counts coincide with the separate [original raster
+  study](RECEIPT-CHAIN.md) on the same templates. The two studies share
+  the underlying text and do not constitute independent replications.
+  Neither tests handwriting, dense columns, photographs or release traffic.
+
+The frozen [recognizer and confidence model](PRINTED-CONFIDENCE.md)
+were unchanged. The GPU observer used the anonymous Reader crops at
+batch 32. The workstation ran `printed_confidence.py apply` on the
+locked manifest and verified its receipt against the collector summary,
+the observation file, the score file, the manifest and the confidence
+model. Both content file hashes from the page scorer matched the receipt.
+The page scorer alone does not authenticate model origin. An independent
+CPU review reproduced the blind crop manifest and checked inversion and
+assignment against pixel masks and full matching.
+
+| Artifact | SHA-256 |
+| --- | --- |
+| Observer summary | `4b11b5e9cfe94c15340c5aa6855bcd25b800856aeb0e9e25055ddaae9c31a990` |
+| Observations | `1dc1b3e5b8200205ca2f895f9c93c0196d1a26d017902df86f78a87e91978ebf` |
+| Calibration receipt | `7a543a22281d1d28a99e96921f3b37579931585285d48c0589193b0eb5209ba8` |
+| Scores | `32978a414f25022a935da3b93dd95d833752aecb61499f893d97201c52e1e7f9` |
+| Aggregate page report | `b47dfe16d714e55544ffd7439863ef196698d80e1f4c9521c6c8035d4070b4ee` |
+
+This is an offline reading and placement test. The harness supplied
+the crop versions and assembled JSON. No model server supplied native
+JSON or billed usage. No Gateway route, grant or release was created.
