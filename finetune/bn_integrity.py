@@ -121,8 +121,8 @@ def verify(dataset, entries, *, trace=False, workers=4):
     held = held_out()
     for page, path, part in entries:
         line = line_id(page, path.name)
-        if (page, line) in seen or page in held:
-            raise ValueError("duplicate line or nominal test page")
+        if (page, line) in seen or ((page in held) != (trace and part == "test")):
+            raise ValueError("duplicate line or invalid nominal test page assignment")
         seen.add((page, line))
         by_writer[page.split("_")[0]].append((page, path, part))
     if not seen:
@@ -135,7 +135,33 @@ def verify(dataset, entries, *, trace=False, workers=4):
     return counts
 
 
-def audit(data, workers):
+def scored_lines(data, words):
+    """Read only for a post-run audit, never while assembling a training set."""
+    from io import BytesIO
+    from PIL import Image
+
+    directory = data / "hwtestset"
+    manifest = directory / "manifest.jsonl"
+    if sha256(manifest.read_bytes()).hexdigest() != "406f045bb93b9f3e0794a982d157039410a02e897fa88791b64cc92933ce148f":
+        raise ValueError("unexpected test inventory")
+    with manifest.open(encoding="utf-8") as stream:
+        for row in map(json.loads, stream):
+            page = row["page"]
+            if row["kind"] == "word":
+                words[page] += 1
+                continue
+            path = data / "BN-HTRd/Dataset" / page.split("_")[0] / "Lines" / page / (row["id"][2:] + ".jpg")
+            buf = BytesIO()
+            with Image.open(path) as image:
+                image.convert("RGB").save(buf, format="JPEG", quality=95)
+            if buf.getvalue() != (directory / row["img"]).read_bytes():
+                raise ValueError("scored JPEG does not match the supplied line")
+            yield page, path, "test"
+
+
+def audit(data, workers, include_test=False):
+    words = Counter()
+
     def inputs():
         for part in ("train", "val"):
             with (data / f"finetune/sft_{part}.ernie.jsonl").open(encoding="utf-8") as f:
@@ -144,6 +170,8 @@ def audit(data, workers):
                     if url != "images/lines/" + Path(url).name:
                         raise ValueError("invalid SFT path")
                     yield row["meta"]["page"], data / "finetune" / url, part
+        if include_test:
+            yield from scored_lines(data, words)
 
     counts = verify(data / "BN-HTRd/Dataset", inputs(), trace=True, workers=workers)
     held, totals = held_out(), Counter()
@@ -155,11 +183,20 @@ def audit(data, workers):
                 raise ValueError("previously unrecorded page shift")
     for key, n in sorted(totals.items()):
         print(*key, n)
+    if include_test:
+        physical = {s: {p for (part, _, p) in counts if part == s} for s in ("train", "val", "test")}
+        for part, pages in physical.items():
+            print(part, "physical pages", len(pages))
+        for left, right in (("train", "val"), ("train", "test"), ("val", "test")):
+            if physical[left] & physical[right]:
+                raise ValueError("physical page overlap between line splits")
+        print("words on train pages", sum(words[p] for p in physical["train"]))
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("data", type=Path)
     parser.add_argument("--workers", type=int, default=4, choices=range(1, 9))
+    parser.add_argument("--include-test", action="store_true", help="also verify scored line sources")
     args = parser.parse_args()
-    audit(args.data, args.workers)
+    audit(args.data, args.workers, args.include_test)
