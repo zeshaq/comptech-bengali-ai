@@ -75,3 +75,36 @@ previously intact pair. A development gain, even if repeatable, cannot
 resolve two different meanings of identical pixels. Both ordinary
 lines and genuine pairs must be checked separately before considering
 the technique for a new page study.
+
+## Fit and sensitivity check before development recognition
+
+The two final fits are frozen at lock SHA-256
+`398b011d3f949c2bb52c8bd5584c3de0ff4f00e92c5f890e5fb991f02db177d5`.
+Independent reconstruction recovered all 8,192 training image digests
+and 174,148 gap masks, numerical features and flags. The first attempt
+to draw training numbers ran short of distinct leading-zero halves
+also ending in a repeated digit. It produced no fit. In the completed
+draw, a forced final repetition goes to the other half when the first
+begins with zero. The four views within a group always agree on digits.
+
+Before any recognition on the development panel, we checked a broader
+definition of numeric overlap. Earlier opaque inventories can contain
+only a literal form with more leading zeroes. For each of the two halves
+and their concatenation, convert decimal digits to ASCII and left-pad
+the stripped string with zeroes through length 24. Compare only digests
+with the three existing numerical inventories in `print_tracking_keys.PINS`.
+Neither direct nor stripped keys collided. Extra padding found possible
+numeric equivalents on a half in 122 of 2,048 new training groups, 11
+of 256 main development groups and 2 of 32 ambiguity controls. No whole
+concatenation matched. The new train and development sets are mutually
+exclusive even by stripped value. Only geometry features and boundary
+labels reached these two new fits. Prior readers stay frozen.
+
+Keep the full primary comparison and counts as specified. Also repeat
+the paired measurement without the 11 entire main groups, including all
+their ordinary lines and page variants. Report shape decisions on the
+remaining 30 ambiguity controls separately. The sorted list of 13
+affected group hashes, one per LF-terminated line, hashes to
+`71600a82abad82379454fd675da5100470fd42ee3789403a5d5db56d53265e16`.
+Keep these exclusions independent of outcomes. They cannot rule out
+other similarities or overlaps with unlisted data.
