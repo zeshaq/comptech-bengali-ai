@@ -66,3 +66,32 @@ all 702 lines separately, plus per-seed paired changes, exact raw and
 normalized readings, conjuncts, code points, words and digit scripts.
 Eight folders cannot establish population generalization. This pilot
 measures text given a line, with no word geometry or caller evidence.
+
+## Blind replay
+
+Keep each tag's `lines.safetensors`, `config.json` and `training.json` under
+`$LAB/lines47/TAG`. Write the host SHA-256 list in that exact order to
+`TAG.hashes` alongside the directory. Use [the local verifier](../../eval/line_study.py)
+to check all training receipts, random initializations, full schedule
+digests, final states and run order. Record the printed pin before
+transferring any blind inputs.
+
+```sh
+python3 -B eval/line_study.py seal "$LAB"
+# In separate fresh offline containers, same order as the six fits
+python3 -B "$CODE/read_line.py" --checkpoint "$STATE" --blind "$INPUT" \
+  --lock "$LOCK" --pin "$LOCK_SHA" --tag "$TAG" --out "$NEW_OUTPUT"
+# On the workstation with the private line map and training references
+python3 -B eval/line_study.py score "$LAB" --pin "$LOCK_SHA"
+```
+
+Mount the three blind bucket arrays with their hash inventory, no
+reference texts, vocabulary or split mapping. Keep the prediction
+directory and separate host hash list in `$LAB/lines47/reads` under
+the same tag convention. Record hashes of `summary.json`,
+`predictions.jsonl` and `paths.jsonl` in that order. The verifier
+reconstructs every decoded ID list from the raw argmax trace, and
+the [scorer](../../eval/line_pilot.py) checks the blind order and
+matches predictions to references on the workstation only. Represent
+all 8⁸ folder draws exactly with multinomial weights. Keep the same
+writer draw for all seeds when computing the pooled difference.
