@@ -41,3 +41,23 @@ comparison on the shared 59 intact groups as a check. The omitted
 group is defined by the transport failure alone. Never impute a model
 answer or use a provider response as a training target. Report actual
 returned usage at published rates separately from the reserve.
+
+### Second interruption
+
+A second connection reset left the Sonnet request on page 138
+unconfirmed. No answer content has been examined. Freeze the 276
+completed records and 278 markers (inventory SHA-256
+`015bbc5bbcb934e3d8c731c7bfda9127602f48896d0c33c828011bfe9cd7edf4`).
+Withhold both attempted slots permanently. The new reviewed client
+(`4b52941051d0c3ea355d4504e34ef7a55eb7a1dd752b8789ad1427994f253267`)
+checks the exact roster, accounts for both reserves and permits only
+the remaining 202 requests from page 139. Establish TLS before creating
+each new marker, disable implicit reconnection, and allow at least 2.1
+seconds between starts. The latter segment's timings also include
+marker synchronization and key loading. Report segments separately.
+
+Apply the same conservative failure and sensitivity rules to both
+missing responses. Compute the actual number of distinct affected
+groups from the frozen layout. The earlier count of 59 intact groups
+applied only to the first incident. Do not remove groups from the
+primary endpoint. Reserve costs are precautionary. Their actual billed amounts are unknown.
