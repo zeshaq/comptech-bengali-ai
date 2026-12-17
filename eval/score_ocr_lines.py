@@ -15,6 +15,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 import bench_ocr as bench
 
 GRAPH_RUNNER = "27b4a23821fb147a3635fdbe8810bd50c68f3fff0b3ef1b8bcf7f972b1c82aba"
+SPOTTING_RUNNER = "57413971bad265c7f5f0bacc8eb5e7f57cefc0e05b196ec7051d6438760554fb"
+OFFSET_RUNNER = "b018fffbb8ac3cee2716cc6b8be7a170cd093e546c257304e86dcc6433432393"
 UNTRIMMED = "dfcac7c6bb47abeec62950342f6f6ca86483deeef7ac7453109514df90f1e5e7"  # 5ea3074
 TRIMMED = "511bfd4720fd01fac3f1f833b71eb8cb724126ebb30d2692e9a1568e8eb9c6d5"  # f8c3cd8
 
@@ -90,13 +92,36 @@ def check_experiment(summary, rows, batches):
         raise ValueError("Invalid or unused CUDA graph counters")
 
 
+def check_offsets(summary, batches, rows):
+    import bench_ocr_offsets as offsets
+
+    stats = summary["vision_offsets"]
+    if (not isinstance(stats, dict) or set(stats) != {"forwards", "images", "patches", "projections",
+                                                      "script_sha256", "model_source", "vision_utils"}
+            or stats["script_sha256"] != OFFSET_RUNNER or stats["model_source"] != offsets.MODEL_SOURCE
+            or stats["vision_utils"] != offsets.VISION_UTILS
+            or any(type(stats[k]) is not int for k in ("forwards", "images", "patches", "projections"))
+            or stats["forwards"] != len(batches) + 1 or stats["images"] != len(rows) + batches[0]["n"]
+            or stats["projections"] not in (0, stats["forwards"]) or stats["patches"] < 4 * stats["images"]
+            or stats["patches"] % 4):
+        raise ValueError("Unexpected vision offsets or patch counts")
+
+
 def load_run(directory, manifest, *, allow_trimmed=False, allow_adapter=False, allow_experiment=False,
-             adapter_parents=("v1",)):
+             adapter_parents=("v1",), spotting=False, allow_offsets=False):
     summary = json.loads((directory / "summary.json").read_text(encoding="utf-8"))
     rows = read_rows(directory / "predictions.jsonl")
     trimmed = summary["script_sha256"] == TRIMMED
-    if not trimmed and summary["script_sha256"] != UNTRIMMED:
+    prompt, decode = bench.PROMPT, bench.DECODE
+    if spotting:
+        if (summary["script_sha256"] != SPOTTING_RUNNER or summary.get("loader_sha256") != UNTRIMMED
+                or summary["batch_size"] != 1 or "adapter_sha256" in summary or "decode_experiment" in summary):
+            raise ValueError("Unexpected spotting run")
+        prompt, decode = "Spotting:", dict(bench.DECODE, max_new_tokens=512)
+    elif not trimmed and summary["script_sha256"] != UNTRIMMED:
         raise ValueError("Unreviewed OCR runner")
+    if "vision_offsets" in summary and (not allow_offsets or trimmed or spotting or "adapter_sha256" in summary):
+        raise ValueError("Unexpected vision offset experiment")
     if "decode_experiment" in summary and (not allow_experiment or trimmed or "adapter_sha256" in summary):
         raise ValueError("Unexpected OCR cache experiment")
     if trimmed and not allow_trimmed:
@@ -108,8 +133,8 @@ def load_run(directory, manifest, *, allow_trimmed=False, allow_adapter=False, a
             raise ValueError("Unexpected adapter")
     if (summary["repo"], summary["revision"]) not in {(s.repo, s.revision) for s in bench.MODELS.values()}:
         raise ValueError("Unknown OCR snapshot")
-    if (summary["prompt"] != bench.PROMPT or summary["seed"] != bench.SEED
-            or json.dumps(summary["decode"], sort_keys=True) != json.dumps(bench.DECODE, sort_keys=True)
+    if (summary["prompt"] != prompt or summary["seed"] != bench.SEED
+            or json.dumps(summary["decode"], sort_keys=True) != json.dumps(decode, sort_keys=True)
             or summary["dtype"] != "torch.bfloat16"):
         raise ValueError("Unexpected generation settings")
     digest = hashlib.sha256(json.dumps(manifest, sort_keys=True).encode()).hexdigest()
@@ -122,9 +147,9 @@ def load_run(directory, manifest, *, allow_trimmed=False, allow_adapter=False, a
             raise ValueError("Changed input record or order")
         if row["engine"] != summary["repo"] or row["revision"] != summary["revision"]:
             raise ValueError("Inconsistent model")
-        if (type(row["tokens"]) is not int or not 1 <= row["tokens"] <= bench.DECODE["max_new_tokens"]
+        if (type(row["tokens"]) is not int or not 1 <= row["tokens"] <= decode["max_new_tokens"]
                 or type(row["truncated"]) is not bool
-                or (row["truncated"] and row["tokens"] != bench.DECODE["max_new_tokens"])):
+                or (row["truncated"] and row["tokens"] != decode["max_new_tokens"])):
             raise ValueError("Invalid generation counters")
         if not trimmed and (type(row["prompt_tokens"]) is not int or row["prompt_tokens"] < 1
                             or row["hyp"] != row["raw_hyp"].strip()):
@@ -135,8 +160,10 @@ def load_run(directory, manifest, *, allow_trimmed=False, allow_adapter=False, a
         raise ValueError("Prediction totals disagree with the run summary")
     batches = read_rows(directory / "batches.jsonl")
     check_batches(summary, rows, batches, trimmed)
-    if allow_experiment:
+    if allow_experiment or spotting or allow_offsets:
         check_experiment(summary, rows, batches)
+    if "vision_offsets" in summary:
+        check_offsets(summary, batches, rows)
     return summary, rows
 
 
