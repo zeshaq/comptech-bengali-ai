@@ -81,6 +81,15 @@ class SequenceTests(unittest.TestCase):
                     total += chance
             self.assertAlmostEqual(confidence, total, places=6)
 
+    def test_all_empty_sequences(self):
+        import torch
+        from scratch_net import readings
+        p = torch.tensor([[[.8, .2], [.6, .4]], [[.9, .1], [.55, .45]]])
+        answers = readings(p.log(), torch.tensor([2, 1]), "ক")
+        self.assertEqual([word for word, _ in answers], ["", ""])
+        self.assertAlmostEqual(answers[0][1], .48, places=6)
+        self.assertAlmostEqual(answers[1][1], .90, places=6)
+
     def test_shapes_and_loss(self):
         import torch
         from scratch_net import PrintedModel
