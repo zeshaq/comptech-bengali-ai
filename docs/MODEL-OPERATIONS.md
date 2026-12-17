@@ -2,6 +2,8 @@
 
 The Bengali AI repository owns training recipes, model evaluation and versioned model releases. Document Reader owns document preparation, geometry, response checks and caller integration. Comptech AI Gateway owns authenticated model access, limits and trace records.
 
+The [Bengali AI roadmap](ROADMAP.md) connects the research queue to Reader milestones and release decisions.
+
 ## Decision on 17 December 2026
 
 Keep the published releases and current application routes unchanged.

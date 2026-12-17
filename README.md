@@ -4,7 +4,8 @@ Open-source pipeline code for **Bangla OCR** (printed and handwritten, with a fo
 
 This repository contains scripts, a scan service, evaluation tools and example deployment manifests. **Model weights are published separately** on Hugging Face; datasets are used from their official sources and are not vendored here.
 
-For the latest offline comparisons, see the [GPU results](results/README.md).
+See the [Bengali AI roadmap](docs/ROADMAP.md) for goals and milestones,
+and the [GPU results](results/README.md) for offline comparisons.
 Before reusing prepared handwriting data, read the
 [BN-HTRd source-page audit](results/BN-CROP-AUDIT.md). The
 [Reader and Gateway drill](results/reader-gateway.md) records live integration blockers.
