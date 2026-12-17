@@ -4,6 +4,11 @@ Open-source pipeline code for **Bangla OCR** (printed and handwritten, with a fo
 
 This repository contains scripts, a scan service, evaluation tools and example deployment manifests. **Model weights are published separately** on Hugging Face; datasets are used from their official sources and are not vendored here.
 
+For the latest offline comparisons, see the [GPU results](results/README.md).
+Before reusing prepared handwriting data, read the
+[BN-HTRd source-page audit](results/BN-CROP-AUDIT.md). The
+[Reader and Gateway drill](results/reader-gateway.md) records live integration blockers.
+
 ## Models
 
 - OCR: [zeshaq/comptech-paddleocr-bangla](https://huggingface.co/zeshaq/comptech-paddleocr-bangla) — a fine-tune of PaddleOCR-VL-1.6-Bangla for Bangla handwriting (base and fine-tune weights: CC BY-SA 4.0).

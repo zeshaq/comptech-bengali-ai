@@ -1,6 +1,27 @@
 # Results
 
-Metric tables from the project's evaluations. Timing and hardware details are left out; raw prediction files are in the private data repo.
+## Offline L40S evaluation · 17 December 2026
+
+**Keep the existing model routes.** The trials used local inference in
+network-disabled containers. Neither an adapter nor a serving change has
+been promoted. Keep raw predictions and model artifacts in private lab
+storage. See [model operations](../docs/MODEL-OPERATIONS.md) for release
+requirements and the [runtime guide](../docs/OCR-BENCH.md) for reproduction.
+
+| Question | Evidence |
+| --- | --- |
+| Which handwriting examples are reliable? | [Source-page audit](BN-CROP-AUDIT.md) verifies 13,571 crop origins and identifies a leak into the historical training set. [Reconstruction](BN-WRITER9-SENSITIVITY.md) explains 13 empty answers. |
+| Can a small adapter read handwritten numbers? | [LoRA training and interference](OCR-ADAPTER-TRIALS.md) and [independent Bengali numerals](BANGLALEKHA-NUMERALS.md) report exact script matches and remaining errors. |
+| How fast is printed OCR? | [Batch and CUDA graph trials](OCR-GPU-TRIALS.md) report output changes, memory and latency alongside throughput. |
+| Do page crops retain meaning? | [Reader holdout, layout diagnostics and concurrent load](OCR-LAYOUT-AND-LOAD.md) compare full pages with ordered lines and verify cell identity. |
+| Is Gemma reliable for extraction? | [Matched Gemma trials](GEMMA-GPU-20261217.md) separate strict JSON, source spans, absent fields, Bangla wording and GPU load. |
+| Can Reader call the models? | [Gateway drill](reader-gateway.md) reproduces request rejection, attribution, request budgets, outages and scripted rollback. |
+
+## Historical evaluations
+
+Use the audit above when interpreting older page-split and training
+claims. Different preprocessing, normalizations and sampling rules can
+change these scores.
 
 | File | What it covers |
 |---|---|

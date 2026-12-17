@@ -2,6 +2,62 @@
 
 The Bengali AI repository owns training recipes, model evaluation and versioned model releases. Document Reader owns document preparation, geometry, response checks and caller integration. Comptech AI Gateway owns authenticated model access, limits and trace records.
 
+## Decision on 17 December 2026
+
+Keep the published releases and current application routes unchanged.
+The [offline results](../results/README.md) cover the four comparisons
+below. These experiments used GPU-0 for Gemma and GPU-1 for OCR after
+checking availability. This allocation was temporary. Recheck each
+device before any new work.
+
+* Use the printed base on ordered line crops as the offline printed
+  comparison, and v1 as the historical handwriting control. Retain the
+  original digit script. Discard the process to undo a LoRA merge.
+  Keep the ordinary cache and batch one as the decoding reference.
+* Before training, follow the [BN-HTRd audit](../results/BN-CROP-AUDIT.md).
+  The old archive contains shifted line crops, including pixels from a
+  reserved word-evaluation page. New experiments must identify the
+  parent and source manifests. Track any inheritance from v1 separately.
+* Compare [Gemma](../results/GEMMA-GPU-20261217.md) on source values and
+  absent fields before considering wording. Strict JSON and a unique
+  source span can still put a true date in the wrong field. Neither
+  receipt checker is a production acceptance rule.
+
+## Gateway eligibility
+
+The [offline contract drill](../results/reader-gateway.md) used Gateway
+`bd35eb84c6`. Its private model policy requires owner approval of the
+exact weights and lock and permits Apache 2.0 or MIT. See Gateway's
+`docs/comptech/plan-document-reader.md` at `2684d995ea` for the proposed
+trial. Reader independently checked the crop request budgets. The current
+example grant would stop every tested page at the fourth line request.
+No direct application-to-model path, hosted fallback or grant was added.
+
+| Snapshot | Evidence and action |
+| --- | --- |
+| [Printed base](https://huggingface.co/hasanmdsadadul/PaddleOCR-VL-1.6-Bangla/tree/1429249a4aff1455812af052e58701cf2462684c) and [v1](https://huggingface.co/zeshaq/comptech-paddleocr-bangla/tree/89dff80b34cb7c70e914d75deb67d3ab414a3c02) | Both ship CC BY-SA 4.0 plus an upstream Apache notice. Keep both and all derivatives offline under this Gateway policy. Preserve the attribution and change history and review the [share-alike terms](https://creativecommons.org/licenses/by-sa/4.0/legalcode.en) before sharing an adaptation. |
+| [Comptech Gemma](https://huggingface.co/zeshaq/comptech-gemma-bangla/tree/85e877da0194d48041fcdf91292fa55c21cb1b30) | Its card declares Apache 2.0. The pinned LICENSE omits two words in [section 4(d)](https://www.apache.org/licenses/LICENSE-2.0). Gateway's licence matcher rejected it. Obtain a reviewed publisher revision, preserve NOTICE and recheck file eligibility. |
+| [Google Gemma](https://huggingface.co/google/gemma-4-31B-it/tree/842da3794eaa0b77d5f08bae87a17459d91ff475) | Its card declares Apache 2.0. The staged snapshot lacks a separate LICENSE. No exception or vision use was approved. Both Gemma runs were text only. |
+
+Two independent checks reproduced the licence mismatch. The Comptech
+file SHA-256 is `157791a5ab9ba85fea23c980bd85269a69bd6a28464c1c79a51dfcc37fb92784`.
+Gateway's reference file hashes to
+`cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30`.
+The pinned model omits “text” after NOTICE and “attribution” before
+notices. These are observations about the lock checker. Retain the
+original files without rewriting them. The allowlist also excludes
+`processor_config.json`, which all four lab snapshots contain.
+
+Before any future trial, deliver the exact repository revision, per-file
+SHA-256 and sizes, processor and template digests, licence and notices,
+image and lock digests, served identity and revision, selected GPU UUID,
+memory headroom, limits and rollback target to Gateway. Keep repository
+code disabled. Verify the approved model offline with an invented page,
+native JSON, real word and line coordinates and scores, the echoed
+crop version, bounded token usage, and paired records for each identity.
+Reader must reject incomplete evidence. A text-only replay or a successful
+scripted control cannot satisfy this requirement.
+
 ## Parallel changes
 
 Give each active development session a separate Git worktree and branch. Before editing, check the active branch, local changes and upstream changes. Use explicit commit hashes in comparisons. Keep training data, model weights, credentials and generated user content outside Git. Review one candidate change at a time before merging. A running training job must keep its own immutable settings and output directory.
