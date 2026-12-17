@@ -14,7 +14,9 @@ requirements and the [runtime guide](../docs/OCR-BENCH.md) for reproduction.
 | Can a small adapter read handwritten numbers? | [LoRA training and interference](OCR-ADAPTER-TRIALS.md) and [independent Bengali numerals](BANGLALEKHA-NUMERALS.md) report exact script matches and remaining errors. |
 | How well do real handwritten pages read? | [Bongabdo page comparison](BONGABDO-PAGES.md) reports two layout methods and two frozen models on 111 scans. |
 | Which comparisons can measure transfer? | [Unused BN pages](BN-UNUSED-PAGES.md) separates two writer folders. [Other numeral forms](BANGLALEKHA-TRANSFER.md) tests 500 additional forms. The [real-document diagnostic](HISTORICAL-LINES.md) separates conflicting historical crops and preserves digit scripts on the workstation. |
-| How well do adapters transfer? | [Two-parent comparison](OCR-VERIFIED-TRAINING.md) and [short printed fields](OCR-FIELD-CONTRAST.md) measure the trade-off between omissions and false readings. |
+| How well do adapters transfer? | [Two-parent comparison](OCR-VERIFIED-TRAINING.md), [visual attention](OCR-VISION-TRAINING.md) and [short printed fields](OCR-FIELD-CONTRAST.md) measure the trade-off between omissions and false readings. |
+| Do handwritten field examples help? | [Matched training protocol](OCR-HAND-FIELDS.md) and [BPS field comparisons](BPS-FIELDS.md) separate ink changes from target changes. |
+| Are confident readings reliable? | [Token diagnostics](OCR-TOKEN-DIAGNOSTIC.md) track mistakes and coverage separately. |
 | Can training overlap input preparation? | [One-batch prefetch](OCR-INPUT-PREFETCH.md) compares run time, memory and tensor identity. [Projection reuse](OCR-PROJECTION-REUSE.md) checks whether second-pass images can safely skip the frozen vision encoder. |
 | How fast is printed OCR? | [Batch and CUDA graph trials](OCR-GPU-TRIALS.md) report output changes, memory and latency alongside throughput. |
 | Does batching change handwriting? | [Handwriting scheduling](BN-GPU-SCHEDULING.md) compares CUDA graphs and geometry sorting, measuring changed answers separately. |
