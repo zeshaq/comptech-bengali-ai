@@ -52,3 +52,43 @@ Only `hand-distractors49/train/` is model input. It contains `distractors.npy`, 
 | `summary.json` | `42e57fab6f777704c43cb80257735955e2fe78538b6423b2393289f5d3fbf741` |
 
 [BPS2025 v3](https://data.mendeley.com/datasets/mt6jfkxprj/3) by Md Monir Ahammod Bin Atique is licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). We extracted and resized letter masks and composed them on synthetic training paper. Retain the attribution and modification notice with derivatives. Noto Sans and Noto Serif by Google are licensed under SIL Open Font License 1.1.
+
+## Two frozen paired variants
+
+Both variants use the same positive indices, lengths, paper schedule and source banks as above. They share the array shape and manifest keys. Only their respective `train/` folders are for training. The scripts check the prior source and file digests before creating fresh sibling stages.
+
+### Matching repeated symbols
+
+[Repeat matching](repeat_distractors.py) removes the difference in symbol repetition between positive and non-target fields. Each distinct target digit takes the original replacement chosen for its first occurrence. Later occurrences use the same mask, with their own original placement and size. Distinct digits get distinct masks in the same field. The visibility checks required **no fallback**, so every first occurrence and every singleton retained its assignment.
+
+* The 29,968 fields without repeats were copied byte for byte. The 32,976 repeated fields changed at 44,059 later positions. A total of 23,028 fields have at least one adjacent repeat.
+* The changes affected 16,520 handwritten fields, 8,271 ASCII, 4,088 Latin and 4,097 symbol fields. The resulting set used 11,874 handwritten masks, 40 ASCII masks, 202 Latin masks and 48 symbol masks.
+* Only the edited slots and their blur footprints can differ. All 62,944 fields remained unique. The manifest version is `hand-distractors-repeat-v1`.
+
+### One intruder among handwritten digits
+
+[Single-slot intrusions](intruder_distractors.py) preserve the repeated-symbol arm on all 8,992 single-digit rows and 26,976 multiple-digit rows. The other 26,976 rows each start from their **positive** handwritten source masks. The generator replaces exactly one slot with that position's repeat-arm mask before the original resize, layout, blur and background operations. Every other source mask remains a handwritten digit. A printed ASCII digit is still a numeral, but its script lies outside the target alphabet. A script change can preserve value.
+
+Each cell of length × family × paper style contributes half its multiple-digit fields, rounded up or down by at most half a row. The sampler balances those rounding choices jointly. It samples rows without replacement with a separate seed per cell, then draws a position uniformly within each selected row.
+
+* Selected counts are 4,496 of length two and 5,620 each of lengths three through six. Every style supplies 3,372 intrusions.
+* The 13,488 handwritten letter, 6,744 ASCII, 3,372 Latin and 3,372 symbol intrusions use 8,076, 40, 201 and 48 distinct replacement masks respectively. In zero-based slot order the counts are 7,700, 7,560, 5,297, 3,411, 2,107 and 901. Shorter fields have fewer eligible positions.
+* The private ledger retains the paired mask keys in `glyphs`. A null `intruder` means all these masks were used. Otherwise only the key at that zero-based position was applied. Each changed field differs from the positive only within that slot and its blur footprint. The version is `hand-distractors-intruder-v1`.
+
+The two new stages each contain 62,944 distinct images. Independent readback checked the exact equality patterns, unchanged rows, changed regions and balanced selection. Each variant retained a minimum of 24 visible pixels per symbol. Comparing the intrusion arm with repeat matching changes both the task and the fraction of wholly unrelated fields. It does not isolate a single perceptual mechanism.
+
+```bash
+stage="$lab/hand-distractors49"
+python3 -B repeat_distractors.py "$lab/recheck10/train" "$RAW" \
+  "$lab/hand46/train" "$stage" "$stage-repeat" --verify
+python3 -B intruder_distractors.py "$lab/recheck10/train" "$RAW" \
+  "$lab/hand46/train" "$stage-repeat" "$stage-intruder" --verify
+```
+
+| SHA-256 | Repeat matching | One intruder |
+| --- | --- | --- |
+| Generator | `fa4b82026d4c4c1c556f1f226f1bb3cd271052e31c8d936b5b56072bdf7a4dcf` | `e0cae5cf47c4abe01a081e7311951d405a6ced61450bba4abf070785a2200dc4` |
+| `train/distractors.npy` | `097b1a678cf7c807044e6739a0d5ee244e67b66e2652e2d7aa67f76756671b4f` | `b8e7d406f248db370d67ad83f0052e5bd69a07b0f9fc8ffba44c83c8334cea53` |
+| `train/hashes.json` | `98a162aa34e9084087022010b9cdf793e07fc51e703f09c396a7e164ed6dd473` | `1b84badb17eacbaaf9da01ce12e4c68c807010151fbbc8aad15bf3c614bfe5da` |
+| `provenance.jsonl` | `a0676118e397eba407e39679a7be510dfc13df7dd9556e95f88ef7969b6a74ea` | `d8b9639545f2912401628dd780e293855613518ade06710b11da2ea753967f0a` |
+| `summary.json` | `0b37c3dabc86022083b0bbcee7fe469948cd77a56fe9dc119667afd0c64cb1d2` | `348be5c2ec14c603bf60805cffefb0dcff75e3f11e493ae0d46dc335eb77f3fa` |
