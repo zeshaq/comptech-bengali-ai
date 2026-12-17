@@ -77,8 +77,9 @@ makes the results developmental.
 
 ## Verified paired training
 
-**Full v1 recovered all 13 omitted positive fields, while three more
-blanks produced text.** The [printed-field recipe](../finetune/ocr_adapter/README.md#fixed-size-printed-field-comparison)
+**Full v1 read eight of 13 previously omitted fields exactly.**
+The other five, all small, received incorrect readings. Three additional
+blanks produced text. The [printed-field recipe](../finetune/ocr_adapter/README.md#fixed-size-printed-field-comparison)
 replaced 256 of the 512 blank training targets. The ordinary paired
 control kept all 512. Both used the corrected BPS set, identical image
 counts, canvas sizes, data order and optimization schedules within each

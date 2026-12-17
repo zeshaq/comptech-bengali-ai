@@ -60,3 +60,38 @@ in the [isolated benchmark](../docs/OCR-BENCH.md).
 # python3 -B scripts/bench_ocr.py --lab /lab --model "$MODEL" --input /data --out /out/run --batch-size 1
 "$CV_PYTHON" -B scan-service/eval/spotting_layout.py "$PAGES" "$STAGE" --score "$BASE_RUN" "$V1_RUN"
 ```
+
+## Stock model results
+
+The [frozen scorer](../scan-service/eval/spotting_layout.py) at `41fc3cb`
+checked every crop and prediction. **The printed base got every grid
+page's text right while losing all 36 cell boundaries.** A page text
+score by itself cannot verify the table. The [small-grid trial](OCR-SMALL-GRID.md)
+checks whether the words stay with their own cells.
+
+Both methods gave identical numbers in every row below. Text-line
+exactness requires the correct region, order matters for exact pages,
+and page edits concatenate the complete reading in detector order.
+Four additional blank pages produced zero regions. No reading was
+empty or capped.
+
+| Page type | Located | Base exact lines | v1 exact lines | Base exact pages | v1 exact pages | Base / v1 page edits |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Plain | 30/30 | 30 | 30 | 6 | 6 | 0 / 0 |
+| Mixed | 30/30 | 27 | 10 | 4 | 0 | 3 / 53 |
+| Tilted | 24/24 | 24 | 21 | 6 | 4 | 0 / 3 |
+| Grid | 0/36 | 0 | 0 | 0 | 0 | 0 / 6 |
+| Total | 84/120 | 81 | 61 | 16/24 | 10/24 | 3 / 62 |
+
+The 18 merged rows contributed 374 of the 1,842 reference graphemes.
+Pooled page GER was 0.163% for the base and 3.366% for v1. With the
+same parents, [native spotting](OCR-SPOTTING.md) located 106 and 82
+lines respectively. These results cover only this synthetic set.
+
+Each model received 204 calls on the same L40S. The second occurrence
+of every one of the 102 distinct inputs reproduced the complete raw
+answer, cap status and token counts. Each method per model used 18,120
+input tokens and 1,755 generated tokens including EOS. Elapsed warm
+seconds were 14.67 and 14.63 for base v3 and v5 and 15.00 and 14.97 for
+v1. Model loads took 2.30 seconds each. Peak allocated / reserved MiB
+were 1,776 / 1,834 and 1,777 / 1,854 respectively.

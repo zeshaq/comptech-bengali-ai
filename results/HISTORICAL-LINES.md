@@ -160,3 +160,25 @@ input pixels and batch order before interpreting the private results.
 Hardware, Torch, Transformers and supporting libraries changed together.
 Use the workstation controls for all paired private comparisons. Keep
 estimates from historical services and GPU development runs separate.
+
+## Development runtime checks
+
+Both controls used batch eight with the same image checksums, order,
+prompt, parent revision, BF16 format and token cap. The earlier GPU
+runs used PyTorch 2.8.0 and Transformers 5.14.1 on an L40S. Both
+workstation runs used the [CPU comparison](../eval/ocr_cpu.py) from
+`bbbfcc2` on a Xeon Gold 5420+. Their first warm batch reproduced exactly.
+All 627 prompt lengths agreed between runtimes. Neither runtime had
+an empty or capped response on either control.
+
+| Set | GPU → CPU exact | GPU → CPU grapheme edits | Changed raw / normalized lines | GPU → CPU warm seconds |
+| --- | ---: | ---: | ---: | ---: |
+| Base print, 128 lines | 113 → 113 | 17 → 17 of 2,596 | 2 / 2 | 5.12 → 135.52 |
+| v1 handwriting, 499 lines | 311 → 321 | 488 → 465 of 11,850 | 67 / 66 | 30.62 → 1,150.72 |
+
+CPU process peak RSS was 2,939 and 5,347 MiB respectively, rounded up.
+The two sets of normalized handwriting answers were **180 grapheme
+edits apart**, even though their reference error totals differed by
+only 23. Output token counts changed on 46 handwriting lines and one
+printed line. A change this large can obscure a small training effect.
+Do not transfer the workstation scores to an L40S service estimate.
