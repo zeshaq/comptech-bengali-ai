@@ -36,6 +36,9 @@ device before any new work.
   agreement at 0.99](../results/REVIEW81.md) missed 34 failed fields
   and 19 extra claims. Keep numeric verification independent of these
   scores and count the cost of referring a whole page.
+  Preserve source pixels when possible. [One JPEG pass at quality 78](../results/CAPTURES83.md)
+  cost 169 net exact amount readings out of 6,912. Punctuation alone
+  explained 293 of 334 errors on the compressed inputs.
   [Practicing alphanumeric codes](../results/PRINTED-ALPHA.md) improved
   multi-letter fields but lost three correct ordinary digit sequences
   per fit. Keep the original reader and the numeric controls.
