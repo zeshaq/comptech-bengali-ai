@@ -1,14 +1,16 @@
 """Verify matched schedules, ordered spatial maps and morphology without using handwriting."""
 from hashlib import sha256
+from importlib.util import find_spec
 import unittest
 
-import torch
+if find_spec("torch") and find_spec("safetensors"):
+    import torch
+    import fit_variation as trainer
+    import line_crnn as line
+    import writer_variation as variation
 
-import fit_variation as trainer
-import line_crnn as line
-import writer_variation as variation
 
-
+@unittest.skipUnless(find_spec("torch") and find_spec("safetensors"), "Training environment only")
 class WriterVariation(unittest.TestCase):
     def setUp(self):
         gen = torch.Generator().manual_seed(439)
