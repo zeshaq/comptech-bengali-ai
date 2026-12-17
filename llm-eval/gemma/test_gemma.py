@@ -40,6 +40,13 @@ class ReceiptTests(unittest.TestCase):
                 else:
                     self.assertEqual(case.source[slice(*location)], expected)
 
+    def test_prompt_trials_have_the_same_inputs_and_targets(self):
+        self.assertEqual(set(cases.SPLITS), set(INPUTS))
+        for variant in (cases.date_development(), cases.role_development()):
+            for original, trial in zip(cases.development(), variant, strict=True):
+                self.assertTrue(trial.prompt.endswith(original.prompt))
+                self.assertEqual(original, replace(trial, prompt=original.prompt))
+
     def test_strict_json(self):
         valid = gold(self.missing)
         for text in ("\x60\x60\x60json\n" + valid + "\n\x60\x60\x60", valid + " trailing", valid + valid,
