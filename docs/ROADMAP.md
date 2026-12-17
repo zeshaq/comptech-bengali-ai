@@ -21,7 +21,7 @@ current study qualifies as that test.
 
 ## Order of work
 
-| Stage | Demonstration that moves us forward | Status on 17 December 2026 |
+| Stage | Demonstration that moves us forward | Status on 18 December 2026 |
 | --- | --- | --- |
 | 1. Establish trustworthy baselines | Reconstruct source splits, count omissions and verify results independently. | Completed for the current comparisons. Some real handwriting labels remain disputed. |
 | 2. Read and locate printed words | Preserve whole identifiers, reading order and source coordinates across page formats. | Active. Script changes still slip past high scores. |
@@ -40,6 +40,7 @@ checks. Keep the original reading available to both callers.
 | [Word evidence](../results/PRINTED-SCRATCH.md) | Adding 60,000 new strings raised development accuracy from 4,480 to 4,700 of 4,736 located and correctly read words. | The [independent study](../results/PRINTED-EVIDENCE.md) yielded 61 of 64 clear lines and no correct faint lines. [Fitted line scores](../results/PRINTED-CONFIDENCE.md) still assigned ≥0.99 to a blank. |
 | [Mixed numerals](../results/PRINTED-NUMERALS.md) | Mixed-script practice improved exact mixed words by 15.82 percentage points over single-script practice across three paired seeds. | Every model split 1,432 of 4,096 numbers. [Extra Latin weight](../results/PRINTED-RETENTION.md) reduced Latin-to-digit losses from 11/13/17 to 0/3/3. It still misread letters inside numbers. |
 | [Identifiers with letters](../results/PRINTED-ALPHA.md) | Practicing one letter in a number raised exact readings of both multi-letter variants from 53.66% to 82.80% across three paired fits. | Each fit lost two to five ordinary lines and three digit sequences on the earlier panel. The new fields each contained one known identifier. |
+| [Font variation](../results/PRINTED-TYPOGRAPHY.md) | Changing the Latin face on half the new training codes increased source-weighted mixed-code accuracy from 88.09% to 95.56%. | Noto Sans and Serif both regressed. Most numeric gains were on Lato. The study supplied the field boundaries. |
 | [Reader code areas](../results/READER-FIELDS.md) | Suppressing internal cuts in known one-value rectangles raised exact mixed-trained reads from 3,019–3,028 to 4,083–4,091 of 4,096. | Every two-code control was merged. Agreement on all returned fragments still left 380 of 1,064 split fields per mixed model unresolved. |
 | [Spacing](../results/PRINTED-LINE-CONTEXT.md) | Measuring gaps relative to the line improved fully correct lines from 1,942 to 2,649 of 4,608 with the same recognizer. | Only 51 of 960 unevenly spaced lines were correct. Every method had [errors above a 0.99 score](../results/SPACING-CONFIDENCE.md). |
 | [Separating codes](../results/PRINT-TRACKING.md) | With context and varied digit spacing, joins fell from 55 to eight of 512 pairs. On [fresh ordinary lines](../results/PRINT-SPACING59-RESULTS.md), varying word spacing gained 238 correct partitions. | Compact layouts lost 61 of 1,024 correct partitions. Six genuine pairs merged after every reader had previously read both codes correctly. |
@@ -52,6 +53,7 @@ checks. Keep the original reading available to both callers.
 | [Bangla language model](../results/GEMMA-GPU-20261217.md) | In a [new 96-receipt comparison](../results/RECEIPT-CHAIN.md), Google and Comptech Gemma were exact on 81 and 77 original texts, then 77 and 74 OCR texts. | Even on clean text they filled 15 and 19 of 36 absent fields using unique quotations from the wrong roles. |
 | [Field roles](../results/GEMMA-ROLES.md) | On 96 receipt pairs, explicit roles improved Google from 36 to 48 correct pairs and Comptech from 36 to 45. | Every cited claim had a source, but both models filled absent fields and copied extra characters. Only one of 16 conflict pairs was fully correct for each cited run. |
 | [Selecting lines](../results/GEMMA-LINE-ROLES.md) | The deterministic parser got all four versions right for 46 of 60 receipts. Detailed instructions yielded 29 for Google and one for Comptech. | Comptech wrapped 196 of 240 detailed replies in Markdown. Even inside the replies, 139 of 360 unsupported decisions pointed to a real but ineligible line. |
+| [Native JSON](../results/GEMMA-GUARD.md) | All Comptech schema outputs parsed. On a [matched subset](../results/CLAUDE-SCHEMA.md) of 30 sources, local rules passed 18 groups, Sonnet 17, Google 11, Comptech eight and Haiku three. | In 200 cases requiring abstention, those methods asserted a line 22, 14, 47, 78 and 137 times respectively. Only invented text was used. |
 | [Reader and Gateway](../results/READER-BODY-PROBE.md) | Both caller identities passed the signed local exercise with scripted answers. The [response inventory](READER-NATIVE-SHAPES.md) separates envelope acceptance, usage and content validation. | No approved private vision release. Neither PaddleOCR checkpoint supplies the required scored word positions. |
 
 On [six Reader pages](../results/OCR-LAYOUT-AND-LOAD.md), the base
@@ -204,9 +206,10 @@ evidence contract disabled.
   distractor dates, names, prices, ambiguous labels and noisy text.
 * Report schema failures and false fills alongside exact documents.
   Compare with deterministic extraction and account for review volume.
-  Test a constrained JSON decoder on new source groups with the same
-  instructions. Check whether stricter syntax also changes how often
-  the model selects an ineligible line.
+  The [matched JSON study](../results/GEMMA-GUARD.md) found that
+  making a response parse can also expose unsupported claims. Test a
+  separate source-role check on independently written examples. Track
+  unique answers omitted as well as false claims prevented.
   Evaluate Bangladeshi phrasing separately with blind language review.
   Keep original text accessible whenever suggesting a correction.
 

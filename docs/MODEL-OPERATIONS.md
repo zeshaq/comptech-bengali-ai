@@ -4,7 +4,7 @@ The Bengali AI repository owns training recipes, model evaluation and versioned 
 
 The [Bengali AI roadmap](ROADMAP.md) connects the research queue to Reader milestones and release decisions. The [pilot acceptance proposal](ACCEPTANCE.md) distinguishes completed studies from evidence needed for a trial.
 
-## Decision on 17 December 2026
+## Decision on 18 December 2026
 
 Keep the published releases and current application routes unchanged.
 The [offline results](../results/README.md) cover the model comparisons
@@ -69,6 +69,14 @@ device before any new work.
   false claims even when every unique answer was present inside
   Comptech's responses. Keep strict parsing and count absent fields,
   repeated evidence, conflicts and supported fields separately.
+* The [typography experiment](../results/PRINTED-TYPOGRAPHY.md) is
+  limited to known fields. Keep the earlier control for ordinary text
+  and count wrong digits and compact-code failures on new sources.
+* [Structured Gemma](../results/GEMMA-GUARD.md) made unsupported
+  claims in valid JSON. The standalone [ordinary](../results/CLAUDE-ORDINARY.md)
+  and [schema](../results/CLAUDE-SCHEMA.md) comparisons used authored
+  text only. Keep their responses out of model training. These trials
+  are closed. They confer no Gateway eligibility or fallback authority.
 
 ## Gateway eligibility
 
