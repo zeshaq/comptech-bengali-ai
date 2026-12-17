@@ -45,11 +45,17 @@ def run(args):
     packages = ["torch", "transformers", "tokenizers", "compressed-tensors"]
     packages.append("vllm" if args.engine == "vllm" else "accelerate")
     repo, revision, file_digest = CHECKPOINTS[args.checkpoint]
+    engine_options = {}
+    if args.cuda_graphs:
+        engine_options["cuda_graphs"] = True
+    if args.memory_fraction != 0.90:
+        engine_options["memory_fraction"] = args.memory_fraction
     settings = {
         "started": datetime.now(timezone.utc).isoformat(), "code": args.commit,
         "repository": repo, "revision": revision, "file_digest": file_digest, "scorer": SCORER,
         "packages": {k: version(k) for k in packages}, "cuda": torch.version.cuda,
         "engine": args.engine, "batch_size": args.batch_size,
+        "engine_options": engine_options,
         "gpus": [torch.cuda.get_device_name(i) for i in range(devices)],
         "decoding": generation,
         "splits": {
@@ -61,7 +67,7 @@ def run(args):
     (out / "settings.json").write_text(json.dumps(settings, indent=2))
     print("verified", repo, revision, settings["packages"])
     start = time.monotonic()
-    engine = ENGINES[args.engine](args.snapshot, devices, args.batch_size)
+    engine = ENGINES[args.engine](args.snapshot, devices, args.batch_size, **engine_options)
     load_time = time.monotonic() - start
     # A separate prompt excludes lazy initialization from the first measured batch.
     start = time.monotonic()
@@ -104,7 +110,12 @@ def main():
     parser.add_argument("--batch-size", type=int, choices=BATCH_SIZES, default=1)
     parser.add_argument("--splits", nargs="+", choices=SPLITS, default=["smoke"])
     parser.add_argument("--guided", action="store_true", help="development-only vLLM JSON Schema trial")
+    parser.add_argument("--cuda-graphs", action="store_true", help="capture vLLM decode graphs")
+    parser.add_argument("--memory-fraction", type=float, choices=[0.82, 0.90], default=0.90,
+                        help="target vLLM GPU memory utilization")
     args = parser.parse_args()
+    if args.engine != "vllm" and (args.cuda_graphs or args.memory_fraction != 0.90):
+        parser.error("GPU memory fraction and graph options require --engine vllm")
     if args.guided and (args.engine != "vllm" or args.splits != ["dev"]):
         parser.error("--guided requires --engine vllm --splits dev")
     if not re.fullmatch("[0-9a-f]{40}", args.commit):

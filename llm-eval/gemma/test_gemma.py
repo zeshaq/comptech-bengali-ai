@@ -11,7 +11,7 @@ from unittest.mock import Mock, patch
 
 import cases
 import snapshot
-from inference import EOS, SCHEMA, decode
+from inference import EOS, SCHEMA, Vllm, decode
 from run import main, prompt_ids
 from score import (INPUTS, SCORER, case_fingerprint, decoding, fingerprint,
                    receipt_score, rescore, span, summarize, wording_score)
@@ -160,6 +160,23 @@ class ReceiptTests(unittest.TestCase):
 
 
 class LoaderTests(unittest.TestCase):
+    def test_vllm_engine_configuration(self):
+        runtime = Mock()
+        with patch.dict("sys.modules", {"vllm": runtime}):
+            Vllm("/model", 1, 4)
+            kwargs = runtime.LLM.call_args.kwargs
+            self.assertTrue(kwargs["enforce_eager"])
+            self.assertFalse(kwargs["trust_remote_code"])
+            self.assertEqual(kwargs["gpu_memory_utilization"], 0.90)
+            self.assertEqual(kwargs["max_num_seqs"], 4)
+            self.assertNotIn("compilation_config", kwargs)
+            Vllm("/model", 2, 8, cuda_graphs=True, memory_fraction=0.82)
+            kwargs = runtime.LLM.call_args.kwargs
+            self.assertFalse(kwargs["enforce_eager"])
+            self.assertEqual(kwargs["tensor_parallel_size"], 2)
+            self.assertEqual(kwargs["gpu_memory_utilization"], 0.82)
+            self.assertEqual(kwargs["compilation_config"]["cudagraph_mode"], "FULL_DECODE_ONLY")
+
     def test_guided_decoding_is_development_only(self):
         self.assertEqual(SCHEMA["required"], list(cases.FIELDS))
         self.assertFalse(SCHEMA["additionalProperties"])

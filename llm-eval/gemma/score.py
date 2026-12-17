@@ -131,6 +131,11 @@ def validate_settings(manifest):
     engine = manifest.get("engine")
     if engine not in ENGINES:
         raise ValueError("unrecognized engine")
+    options = manifest.get("engine_options", {})
+    if (options and engine != "vllm" or not options.keys() <= {"cuda_graphs", "memory_fraction"}
+            or "cuda_graphs" in options and options["cuda_graphs"] is not True
+            or "memory_fraction" in options and options["memory_fraction"] != 0.82):
+        raise ValueError("unexpected runtime options")
     deps = ["torch", "transformers", "tokenizers", "compressed-tensors",
             "accelerate" if engine == "transformers" else "vllm"]
     if not all(manifest.get("packages", {}).get(k) for k in deps):
@@ -229,7 +234,8 @@ if __name__ == "__main__":
     for directory in args.directories:
         manifest, summaries = rescore(directory)
         settings = (manifest["splits"], manifest["decoding"], manifest["batch_size"],
-                    manifest["engine"], manifest["packages"], manifest["cuda"], manifest["gpus"])
+                    manifest["engine"], manifest.get("engine_options", {}),
+                    manifest["packages"], manifest["cuda"], manifest["gpus"])
         if comparison is not None and settings != comparison:
             parser.error("different inputs, tokenization, decoding, batch size, runtime or GPUs")
         comparison = settings
