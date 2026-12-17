@@ -202,3 +202,91 @@ another forward pass, input worker or optimizer update. It does not
 establish that this operation is the sole variable in longer training.
 The math implementation changed the forward loss and is a different
 numerical control.
+
+## Did the training differences change OCR?
+
+**Strict serial and strict prefetch produced byte-identical prediction
+files on all five development sets.** With default Torch, 79 of 1,316
+raw readings changed between the two trained adapters. All 79 still
+differed after trimming and normalization. Generated token counts changed
+on 51 lines, including one additional BN line with identical text, for
+80 observable differences. Cap status never changed. There were five
+gains and three losses in exact positive readings. The other 71 changed
+answers were wrong both times.
+
+The [frozen comparison](../finetune/ocr_adapter/DEFAULT35.md) at
+`ffa5f80` used the four full fields adapters above. Each run merged
+the FP32 adapter update into a fresh BF16 printed base, then used greedy
+`OCR:` decoding on the same L40S with batch eight and a 256-token limit.
+Strictness applied during training only.
+The table counts uncapped, normalized whole-line matches. The two strict
+runs share a column.
+
+| Development input | Lines | Default serial | Default prefetch | Strict, either | Changed raw, default pair |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Verified BN handwriting | 499 | 153 | 153 | 149 | 49 |
+| BPS composites | 401 | 162 | 163 | 162 | 29 |
+| Printed lines | 128 | 105 | 106 | 106 | 1 |
+| Visible matched fields | 144 | 132 | 132 | 132 | 0 |
+| Blank matched fields | 48 | 41 | 41 | 41 | 0 |
+| Blank paper | 96 | 96 | 96 | 96 | 0 |
+
+For default serial, default prefetch and strict, exact readings on the
+1,172 nonblank inputs totaled 552, 554 and 549 respectively. Literal
+matches before normalization totaled 550, 552 and 547. BN had 1,902,
+1,891 and 1,913 edits per 11,850 reference graphemes. BPS had 717, 715
+and 734 per 6,591. The default prefetch minus serial BPS change was
+−0.030 percentage points. The descriptive 95%
+interval from 2,000 paired resamples of 41 whole sheets was −0.171 to
++0.104 points. This interval covers variation across sheets only.
+
+### Digit and blank checks
+
+The readers preserved the ordered values on 453, 457 and 456 of 609
+digit-bearing lines. Requiring the original script gave 451, 456 and 455.
+These checks ignore other characters. The default pair differed in digit
+strings on 16 lines, one script-only. Of the 15 value changes, four fixed
+a reading, ten changed one wrong sequence to another, and one changed
+invented digits on a digit-free BN line. Across all 563 positive lines
+without reference digits, the runs invented digits on four, four and
+three respectively.
+
+An additional check found that all runs preserved the complete sequence
+on only 29 of 48 leading-zero cases (15/30 BPS and 14/18 field views).
+No response dropped *only* the first zero. That narrow diagnostic misses
+other errors involving the first digit.
+
+Each run returned only EOS on all 96 paper controls. On matched fields,
+48/48 normal, 45/48 faint and 39/48 small readings were exact, with one
+small omission. Seven blank fields elicited text, five including digits,
+one of those hitting the cap. Only 34/48 groups passed all four views.
+Each group shares a background across views and a target across the
+three visible readings.
+
+### Attribution and independent audit
+
+Comparing default to strict at fixed input mode changed 222 raw readings
+in serial and 208 with prefetch. Serial gained nine correct readings and
+lost twelve. Prefetch gained six and lost eleven. One changed blank
+answer remained a false read in both comparisons. Ordered digit values
+changed on 43 and 40 inputs respectively, including inventions on
+digit-free lines. The two crossed comparisons repeat these results
+because the strict predictions match.
+
+There was only one training run per setting. We cannot attribute an
+individual change to CPU lookahead or to a specific backward kernel.
+Equal decoded output also leaves token IDs, logits and merged weight
+bytes unverified. Retain strict prefetch for reproducibility on this
+setup. Of the 499 BN lines, 54 share normalized wording with the full
+training set. These reused development probes cannot select a better
+checkpoint or justify release.
+
+CPU replay reproduced the private aggregate SHA-256
+`f34e6dd8e0e9a513aad78835dd45b3ce3cab56a6d53c327df84f575b904b5369`.
+All seven scorer tests passed. An independent recount checked the four
+training reports, two strict receipts, archived `5237448` sources, device
+and adapter pins, and all 60 inference files covering 664 measured
+batches and 5,264 image visits. Paired events, exact outcomes, grapheme
+edits and sheet intervals agreed. This local audit relied on the recorded
+adapter hashes and the earlier weight checks. It did not rehash the
+GPU-side weights or authenticate the originating host.
