@@ -13,6 +13,12 @@ check every word against its location. Handwriting, table extraction,
 Bangla language quality and GPU speed can improve in parallel. Existing
 models and application routes stay unchanged.
 
+**Proposed pilot test** · On at least 500 new printed pages, require
+99% of words correct and correctly placed, 95% of pages completely
+correct and zero unflagged numeric errors. The [acceptance proposal](ACCEPTANCE.md)
+defines the denominators, owner decisions and stopping rules. No
+current study qualifies as that test.
+
 ## Order of work
 
 | Stage | Demonstration that moves us forward | Status on 17 December 2026 |
