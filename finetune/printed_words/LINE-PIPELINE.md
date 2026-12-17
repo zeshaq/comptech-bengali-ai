@@ -88,3 +88,33 @@ python3 -B benchmark_lines.py verify "$DEV" "$REFERENCE" \
 Use the unchanged observer from the [boundary study](../../results/PRINTED-BOUNDARIES.md).
 This is a throughput measurement on a fixed development workload.
 A different number of emitted words changes the work per image.
+
+## L40S measurements · 17 December 2026
+
+The forward order was serial → prefetch → contexts. The second pass
+reversed that order. The primary measurement is total lines divided by
+elapsed wall time over the two runs per mode. Report the two observations
+separately to show run variation. All per-batch figures include time
+waiting for the next batch, with 108 batches per pass.
+
+| Mode | Seconds A / B | Lines/s A / B | Pooled lines/s | Median ms A / B | p95 ms A / B | Wait s A / B |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Serial | 9.81 / 9.70 | 352.2 / 356.2 | 354.2 | 88.9 / 88.0 | 104.5 / 102.8 | 5.05 / 4.97 |
+| Prefetch | 6.74 / 6.94 | 512.4 / 498.1 | 505.2 | 60.4 / 61.7 | 83.4 / 87.4 | 0.32 / 0.30 |
+| Contexts | 7.55 / 7.60 | 457.9 / 455.0 | 456.4 | 67.9 / 67.9 | 88.2 / 88.8 | 3.30 / 3.27 |
+
+**One image batch ahead improved throughput 42.6%** with the same
+409.30 MiB GPU allocation peak and 1,976 MiB reserved in every run.
+Maximum process RSS was 1,251 MiB for serial, 1,264 MiB for prefetch
+and 1,273 MiB for contexts. Preparing gap views in the worker increased
+time waiting on it. Every observation byte matched the independently
+scored reference, including empty readings and all 79,221 cut logits
+per run. Use prefetch for the [line context comparison](../../results/PRINTED-LINE-CONTEXT.md).
+Keep serial as the reference. This is one workload, batch size and host.
+The timing is completion cadence, with model loading and file writing
+excluded. It does not measure a request through Reader or Gateway.
+
+Observer and check at `0beec05`. Baseline observation SHA-256
+`c3a90cfe9748bb0e64148227ae73bab06bc9f1afc3e806714182e6e95cb79449`.
+Six-run verification report SHA-256
+`5c7880f158bb7cff4fbaa6dfe716be8dce630c0c7a516d58b7c1ea5f3892cd57`.
