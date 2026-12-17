@@ -200,6 +200,9 @@ and [training checks](../results/OCR-INPUT-PREFETCH.md).
 23.57% on 499 handwritten lines and 25.77% on 128 printed lines with
 identical outputs in two sweeps. Packing the vision computation changed
 two printed numbers. Preserve stock vision as the reference.
+[Graphing the entire greedy step](../results/OCR-GREEDY.md) added
+0.82% and 3.00% respectively with exact returned token parity.
+Delaying completion checks until every eighth step slowed both panels.
 Strict training with input prefetch preserved all 1,316 readings on the
 development probes. With a [separate fixed batch schedule](../results/OCR-PACKED-TRAINING.md),
 reusing frozen visual features improved training throughput by 30.6%
