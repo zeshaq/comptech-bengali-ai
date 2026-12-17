@@ -63,3 +63,26 @@ configuration, final state in Safetensors and a separate training report.
 Record timing, peak allocations and the exact artifact hash. Floating
 point training can vary between runs. Keep all images, labels, predictions
 and weights outside version control.
+
+## Additional Bengali examples
+
+The second comparison uses **60,000 extra word occurrences per epoch**
+on top of the original 75,776 and keeps the same 2,176 development lines.
+The control repeats original Bengali-letter occurrences without numerals.
+Shuffle all eligible indices with the fixed `word-replay-1217` seed, cycling
+only after a full pass. The training arm adds 60,000 distinct invented
+Bengali sequences with broader conjunct, vowel and typeface coverage.
+Check their spelling cores against the original training and development
+vocabularies. Neither arm modifies gap training. Check its final state
+independently. Use 20 epochs, 708 updates per epoch, batch 192 including
+the last short batch, identical initialization and the original learning
+rate settings. The endpoint is the final state. Compare joint words,
+positive lines, conjuncts, digit script and value errors, blanks and
+confidence errors. This comparison changes the distribution of spellings
+and styles together. Report training time separately.
+
+For the longer control add `--extension replay`. For the training arm add
+`--extension syllables --added /extra "$SUPPLEMENT_SHA"`, using only the
+reviewed synthetic training directory. Both use the [same training
+command](#offline-training) otherwise. Keep held-out labels and application
+data out of both processes.

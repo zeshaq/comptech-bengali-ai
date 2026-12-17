@@ -148,6 +148,14 @@ def run(args):
     model.cuts.features.to(memory_format=torch.channels_last)
     model.reader.stem.to(memory_format=torch.channels_last)
     train, dev, stats = data.load(args.root, summary, alphabet, "cuda")
+    if args.extension:
+        import supplement
+        require(args.expected == data.FULL and (args.epochs, args.boundary_epochs, args.batch, args.lr)
+                == (20, 6, 192, .0015), "Use matched full schedules for printed supplements")
+        scripts["supplement.py"] = digest(root / "supplement.py")
+        config["extension"] = supplement.extend(train, dev, alphabet, args.extension, args.added)
+    elif args.added:
+        raise ValueError("Supplement supplied without a training mode")
     config.update(training_parameters=sum(p.numel() for p in model.parameters()), data=stats,
                   staging_seconds=time.monotonic() - start)
     with (args.out / "config.json").open("x") as stream:
@@ -181,4 +189,6 @@ if __name__ == "__main__":
     parser.add_argument("--boundary-epochs", type=int, default=6)
     parser.add_argument("--batch", type=int, default=192)
     parser.add_argument("--lr", type=float, default=.0015)
+    parser.add_argument("--extension", choices=("replay", "syllables"))
+    parser.add_argument("--added", nargs=2, metavar=("DIRECTORY", "SHA256"))
     run(parser.parse_args())

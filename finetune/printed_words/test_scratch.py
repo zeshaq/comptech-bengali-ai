@@ -81,6 +81,18 @@ class SequenceTests(unittest.TestCase):
                     total += chance
             self.assertAlmostEqual(confidence, total, places=6)
 
+    def test_replay_only_bengali_letter_words(self):
+        import supplement
+        words = ["বাংলা", "চালান:", "English", "০৮", "word", "নগর", "সংখ্যা৫"]
+        chosen, count = supplement.select(words, 11)
+        self.assertEqual(count, 3)
+        self.assertEqual(chosen, supplement.select(words, 11)[0])
+        for i in (0, 3, 6):
+            self.assertEqual(set(chosen[i:i + 3]), {0, 1, 5})
+        self.assertEqual(supplement.core("(নগর)!"), "নগর")
+        with self.assertRaises(ValueError):
+            supplement.select(["English", "৮"])
+
     def test_all_empty_sequences(self):
         import torch
         from scratch_net import readings
