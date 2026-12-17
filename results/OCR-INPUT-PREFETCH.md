@@ -14,8 +14,8 @@ CPU input audit at `5237448`. The [deterministic entry point](../finetune/ocr_ad
 at `ea07a6c` required strict Torch algorithms with warnings disabled,
 deterministic cuDNN without benchmarking and
 `CUBLAS_WORKSPACE_CONFIG=:4096:8`. Only CPU lookahead changed between
-arms. Time includes 3,874 optimizer updates and 252 validation batches,
-excluding startup, model load and saving.
+arms. Time includes 3,874 optimizer updates, 252 validation batches and
+saving the adapter. It excludes startup and model loading.
 
 | Mode | Seconds | Training images/s | Training input wait, s | Validation input wait, s | Peak allocated / reserved MiB |
 | --- | ---: | ---: | ---: | ---: | ---: |

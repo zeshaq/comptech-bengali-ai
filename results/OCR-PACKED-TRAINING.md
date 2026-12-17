@@ -29,11 +29,19 @@ unique text substitutions in memory. Both training and CPU replay use
 Generated variants disable their standalone training entry points.
 Original code, receipt files and order pins are left alone.
 
-On the private workstation, set `ARCHIVE` to that source-only archive.
+On the private workstation, set `ARCHIVE` to a new path for this tree.
+Run the commands in Bash at the repository root.
 Use fresh output directories under owner-only storage outside Git.
 
 ```sh
 umask 077
+mkdir "$ARCHIVE"
+STRICT=ea07a6c9c95d87aba0295e7bfb4365861484e347
+FIELDS=5237448d37fd78159b37f1141d74162005fbe8b6
+git archive "$STRICT" scripts/bench_ocr.py \
+  finetune/ocr_adapter/{train_inputs,projection_reuse,strict_training,compare_reuse}.py | tar -x -C "$ARCHIVE"
+git archive "$FIELDS" finetune/ocr_adapter/{adapter,train,compare_inputs}.py | tar -x -C "$ARCHIVE"
+printf '%s\n' "$STRICT" > "$ARCHIVE/commit"
 PACKED_SOURCE24="$ARCHIVE" python3 -B -m unittest discover \
   -s finetune/ocr_adapter -p 'test_packed*.py' -v
 python3 -B finetune/ocr_adapter/packed_build.py "$ARCHIVE" "$CPU_CODE"
@@ -171,3 +179,28 @@ reuse time for a single new run. The projection audit timer starts
 after model loading. Repeat the comparison in reverse order when
 possible. Record the exact bundle and review digests. These tests say
 nothing about accuracy on a held-out corpus.
+
+## Audit results · 17 December 2026
+
+Both gates passed. Independent reconstructions from the two source
+revisions reproduced every file of each generated bundle. The CPU
+audit took 321.24 seconds. Serial and prefetched inputs agreed in
+order, RNG states and tensor bytes on all 30,984 training and 1,992
+development visits. Replaying vision on one L40S took another
+587.65 seconds. Every BF16 slice matched. That is 1,937 eligible
+training batches and 126 development batches. The 5,045,841 visual
+tokens need 10,333,882,368 bytes (9.62 GiB) for storage. Peak allocated
+and reserved memory during the audit were 2,500.95 and 4,584 MiB.
+
+An independent shuffle of the earlier audit's **first-pass** batch
+identities reproduced the entire new second pass, including its
+three short batches. Neither timing includes GPU training. The
+908.89 seconds of measured audit work exclude part of process setup.
+
+| Evidence | SHA-256 |
+| --- | --- |
+| CPU result | `fb722910ace86507db98977a68f59638271a76e0986ce5dcb0fe04fde81db0e8` |
+| Order | `429e66cbdd40741a6e85e339cb4b7fbe1c4c69c31b35df179d94d548fab9a37c` |
+| Serial and prefetch tensor stream | `5f090e4b582277b26fee0c3b61f020d94baeadfb8331cfee993cbeb3e5c09538` |
+| GPU bundle | `88ecb35716f7308f99b9e0027a147ee541b58bf37222df97f9ac0941421b3f3d` |
+| Projection audit | `23070621c9423a20d684276d7b159c2753c5a069eca34a5bd3aaed0b8fcf4bf0` |
