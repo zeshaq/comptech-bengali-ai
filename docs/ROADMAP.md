@@ -32,6 +32,7 @@ checks. Keep the original reading available to both callers.
 | --- | --- | --- |
 | [Printed lines](../results/OCR-GPU-TRIALS.md) | The printed base matched 245 of 256 lines after normalization (64 strings, four renderings) at 44.64 lines/s on one L40S at batch 16. | All 11 errors involved mixed scripts. Nine changed the digit sequence even after script conversion. |
 | [Word evidence](../results/PRINTED-SCRATCH.md) | Adding 60,000 new strings raised development accuracy from 4,480 to 4,700 of 4,736 located and correctly read words. | The [independent study](../results/PRINTED-EVIDENCE.md) yielded 61 of 64 clear lines and no correct faint lines. [Fitted line scores](../results/PRINTED-CONFIDENCE.md) still assigned ≥0.99 to a blank. |
+| [Mixed numerals](../results/PRINTED-NUMERALS.md) | Mixed-script practice improved exact mixed words by 15.82 percentage points over single-script practice across three paired seeds. | Every model split 1,432 of 4,096 numbers. Mixed training turned a Latin letter into a Bengali digit in 11, 13 and 17 formerly correct development words. |
 | [Spacing](../results/PRINTED-LINE-CONTEXT.md) | Measuring gaps relative to the line improved fully correct lines from 1,942 to 2,649 of 4,608 with the same recognizer. | Only 51 of 960 unevenly spaced lines were correct. Every method had [errors above a 0.99 score](../results/SPACING-CONFIDENCE.md). |
 | [Reader page placement](../results/READER-RECEIPT-PAGES.md) | On 96 synthetic receipts with known rotations, Reader found 768 of 768 lines. The scratch model read and placed 2,930 of 2,976 words correctly. | Only 58 receipts were fully correct. Versions and JSON came from an offline harness. No native service or usage receipt. |
 | [Reader file formats](../results/READER-FORMATS.md) | Across 32 invented pages, 29 were fully correct from PNG, JPEG and TIFF and 30 from PDF. | Eleven of 384 numbers were wrong. Eight had word and line scores of at least 0.99. The same 32 pages were encoded four ways. |
@@ -88,9 +89,13 @@ cells. The [scorecard and protocols](../results/README.md) retain both.
   against matched words and account for missed words outside those bins.
   The [numeral study](../results/PRINTED-NUMERALS.md) holds digit values,
   punctuation and training exposure fixed while changing script switches.
-  Check for losses on ordinary words and single-script numbers. Reader
-  has a separate plan to compare printed glyphs with source pixels.
-  Keep suggestions separate from the original evidence.
+  Reader independently reproduced the splits. Comparing glyphs with
+  source pixels suggested a correct answer for 138 of 403 located
+  mixed-word errors on the parent and none of the remaining mixed-word
+  errors after mixed training. Keep suggestions separate from the
+  original evidence. Compare [explicit one-value fields](../finetune/printed_words/READ-FIELDS.md)
+  against unchanged lines on new images. Include two-code rectangles
+  to detect unintended merges. Test ordinary Latin words for regressions.
 * Start with printed pages. Reader now supports offline rendering of
   PDF, JPEG and TIFF samples. The four-format study verified the
   coordinate path but missed edited digits on two of eight script-switch
@@ -141,13 +146,18 @@ evidence contract disabled.
   detection failures. Keep the original models as rollback controls.
   The [branch comparison](../results/OCR-VISION-ABLATION.md) found
   that visual updates helped the printed parent read handwriting.
-  Joint adaptation lost six printed lines. Compare the same strategy
-  on v1. [Adding margins](../results/BN-DEVELOPMENT-LAYOUT.md) cost
+  Joint adaptation lost six printed lines.
+  [On v1](../results/OCR-V1-VISION.md), adapting vision also cost three
+  printed lines and four BN lines while recovering three BPS composites. [Adding margins](../results/BN-DEVELOPMENT-LAYOUT.md) cost
   three position matches, and [batch order](../results/BN-ORDER-CONTROLS.md)
   changed 13 readings with identical input pixels.
 * Test whether handwritten numeral examples improve the same short
   fields with matched examples and updates. Measure GPU time separately.
-  Check digit value and script independently.
+  Check digit value and script independently. Train a [digit-only recognizer](../finetune/hand_numbers/MODEL.md)
+  from scratch and count every missed number, invented blank reading
+  and nonempty answer on unrelated ink. Use the [570 additional forms](../results/HAND-NUMBER-PROTOCOL.md)
+  for evaluation only. In a separate [line study](../finetune/hand_lines/DATA.md)
+  reserve eight training folders and distinguish familiar wording.
   [Token probabilities](../results/OCR-TOKEN-DIAGNOSTIC.md) missed
   wrong values even at 0.99. Report risk at each coverage level by
   document type before deciding whether to propose a review rule.
@@ -177,8 +187,12 @@ retry and referral. Test accelerated inference against the ordinary
 cache and training against the serial reference. Document output
 differences even when aggregate error is unchanged. See the
 [GPU trials](../results/OCR-GPU-TRIALS.md), [handwriting batches](../results/BN-GPU-SCHEDULING.md)
-and [training checks](../results/OCR-INPUT-PREFETCH.md). Strict
-training with input prefetch preserved all 1,316 readings on the
+and [training checks](../results/OCR-INPUT-PREFETCH.md).
+[Graph decoding](../results/OCR-VARLEN.md) increased throughput by
+23.57% on 499 handwritten lines and 25.77% on 128 printed lines with
+identical outputs in two sweeps. Packing the vision computation changed
+two printed numbers. Preserve stock vision as the reference.
+Strict training with input prefetch preserved all 1,316 readings on the
 development probes. With a [separate fixed batch schedule](../results/OCR-PACKED-TRAINING.md),
 reusing frozen visual features improved training throughput by 30.6%
 with identical learned tensors. Budget another 9.6 GiB of GPU memory.
@@ -193,7 +207,8 @@ approval is implied by these benchmarks.
 
 ## Coordination references
 
-This plan follows Document Reader's `docs/roadmap.md` at `0912773`, its `docs/plan-8.md` at `a600ef3`,
+This plan follows Document Reader's `docs/roadmap.md` at `0912773`, its `docs/plan-9.md` at `df1a91b`,
+its `docs/plan-10.md` at `9f8c7c6`,
 and AI Gateway's `docs/comptech/plan-document-reader.md` at
 `f97f66f533`. Those repositories own the application and transport
 contracts. This repository owns the model comparisons and release evidence.

@@ -318,3 +318,23 @@ adds no new independent groups. The probe uses clean, isolated words
 with one digit switched per mixed spelling. Results do not establish
 performance on natural layouts, multiple switches, degraded scans,
 real document frequencies or a Reader or Gateway service.
+
+### Document Reader replay
+
+Reader froze its glyph comparison before replay. At Reader `df1a91b`,
+`bench/digits/numerals.md` and `docs/plan-9.md` report a second check of
+all ten runs. The same 2,664 intact words met the location criterion in
+each run. In 760 of the 1,432 split cases, one fragment overlapped the
+reference by at least 0.5 IoU. Treating that fragment as a whole word
+would conceal the extra output.
+
+On the 1,355 located mixed inputs, Reader's pixel comparison proposed
+a correct replacement for 138 of the 403 parent errors. Across the three
+mixed-trained fits it recovered zero of 15, zero of 20 and zero of 25.
+It found four useful single-script suggestions on each mixed-trained
+fit. No located suggestion replaced a correct value with an error.
+No suggestion on a split earned credit, and no model output was changed.
+The Reader comparison at `3f09fa1` produced decision SHA-256
+`683d917fac9833e33138fc141ed77087fc10965093dfb0c7f0b775cf67769b3b`
+under both Pillow versions. Use [fresh supplied fields](../finetune/printed_words/READ-FIELDS.md)
+to test the one-word assumption separately.
