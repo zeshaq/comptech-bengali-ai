@@ -39,6 +39,8 @@ finetune/       Prepare BN-HTRd / BPS / printed line data and run an ERNIEKit
 llm-eval/       Bangla LLM bake-off: public benchmarks plus Dhaka-Bangla probes
 gemma-ft/       Data prep, LoRA fine-tune and evaluation for the Gemma Bangla model
 deploy/         Example Kubernetes manifests (placeholders, no cluster specifics)
+results/        Metric tables from the evaluations
+docs/           Local GPU server setup
 ```
 
 Speech (TTS / ASR) is part of the same project but has no scripts in this tree yet.
@@ -135,6 +137,15 @@ Custom Dhaka-Bangla probes are in `llm-eval/scripts/custom_prompts.json`. Data-p
 ## Data paths
 
 Scripts read optional `DATA_ROOT` (default: `./data` at the repo root) for datasets and outputs. They never assume a private machine layout.
+
+## Running on local GPU servers
+
+See [docs/LOCAL-SETUP.md](docs/LOCAL-SETUP.md) for running the scan service, evaluations and fine-tunes
+on plain Linux GPU servers over SSH, without Kubernetes.
+
+## Results
+
+Metric tables are in [results/](results/README.md).
 
 ## Licence
 

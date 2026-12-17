@@ -61,3 +61,8 @@ secrets.yaml
 Thumbs.db
 .idea/
 .vscode/
+
+# Result summaries (markdown only) are tracked
+!results/
+results/*
+!results/*.md

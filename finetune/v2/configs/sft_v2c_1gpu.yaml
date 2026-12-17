@@ -1,0 +1,97 @@
+# sft_v2c_1gpu: ERNIEKit SFT config. Init from the v2 HF export. Image paths in the jsonl (e.g. bnhtrd/lines/...) are relative to data/train; run erniekit from data/train with the jsonl copied there, or use absolute paths.
+# ERNIEKit SFT for PaddleOCR-VL-1.6-Bangla on BN-HTRd train lines.
+# Start from the weights named above, not the generic official VL checkpoint.
+# Official recipe: https://github.com/PaddlePaddle/ERNIE/blob/release/v1.5/docs/paddleocr_vl_sft.md
+# On 48 GiB GPUs use packing_size 4 (the official example used 8 on an 80 GiB GPU).
+# 2-GPU effective sample_num = 2 * 4 * 1 * 8 = 64 (same as official 1-GPU * packing 8 * gas 8).
+# Keep learning_rate at 5e-6. max_steps = ceil(train_lines * epochs / 64).
+
+### data
+train_dataset_type: "erniekit"
+eval_dataset_type: "erniekit"
+train_dataset_path: "data/train/ernie/sft_train_v2c.ernie.jsonl"
+train_dataset_prob: "1.0"
+eval_dataset_path: "data/train/ernie/sft_val_v2.ernie.jsonl"
+eval_dataset_prob: "1.0"
+max_seq_len: 8192
+num_samples_each_epoch: 6000000
+use_pic_id: False
+sft_replace_ids: True
+sft_image_normalize: True
+sft_image_rescale: True
+image_dtype: "float32"
+
+### model
+# Override at launch if the converted Paddle dir is used instead of HF:
+#   or override at launch: model_name_or_path=models/hw-ft-v2
+model_name_or_path: models/hw-ft-v2
+fine_tuning: Full
+multimodal: True
+use_flash_attention: True
+use_sparse_flash_attn: True
+
+### finetuning
+stage: OCR-VL-SFT
+seed: 20261205
+do_train: True
+distributed_dataloader: False
+dataloader_num_workers: 8
+prefetch_factor: 10
+batch_size: 1
+packing_size: 4
+packing: True
+padding: False
+num_train_epochs: 1
+# 12,008 train lines (stats.json) * 3 epochs / 64 samples/step = 563 -> 564 steps.
+max_steps: 125
+save_steps: 200
+save_total_limit: 2
+save_strategy: steps
+logging_steps: 1
+release_grads: True
+gradient_accumulation_steps: 16
+logging_dir: outputs/PaddleOCR-VL-Bangla-HW-v2c/tensorboard_logs/
+output_dir: outputs/PaddleOCR-VL-Bangla-HW-v2c
+disable_tqdm: True
+
+warmup_steps: 8
+learning_rate: 3.0e-6
+lr_scheduler_type: cosine
+min_lr: 5.0e-7
+layerwise_lr_decay_bound: 1.0
+from_scratch: 0
+
+weight_decay: 0.1
+adam_epsilon: 1.0e-8
+adam_beta1: 0.9
+adam_beta2: 0.95
+
+tensor_parallel_degree: 1
+pipeline_parallel_degree: 1
+sharding_parallel_degree: 1
+sharding: stage1
+sequence_parallel: False
+pipeline_parallel_config: enable_delay_scale_loss enable_release_grads disable_partial_send_recv
+recompute: True
+recompute_granularity: "full"
+recompute_use_reentrant: True
+compute_type: bf16
+fp16_opt_level: O2
+disable_ckpt_quant: True
+amp_custom_white_list:
+ - lookup_table
+ - lookup_table_v2
+ - flash_attn
+ - matmul
+ - matmul_v2
+ - fused_gemm_epilogue
+amp_custom_black_list:
+ - reduce_sum
+ - softmax_with_cross_entropy
+ - c_softmax_with_cross_entropy
+ - elementwise_div
+ - sin
+ - cos
+unified_checkpoint: True
+convert_from_hf: True
+save_to_hf: True
