@@ -36,7 +36,11 @@ at `614b730` checked both example callers. The dedicated parser can accept
 the six pages and 28 crops for each caller under explicit fixture grants.
 It requires the synthetic model name, valid identities and trace fields.
 A page approval does not cover a line image. The example counters stop
-every tested page at the fourth line request. The default configuration
+every tested page at the fourth line request. A later
+[signed synthetic drill](../results/READER-BODY-PROBE.md#signed-synthetic-follow-up)
+at Reader `6471416` passed 12 checks each on both Gateway revisions,
+including `b4fc4563b1`. Reader can reject an impossible page budget
+before sending the first crop. The default configuration
 enables no Reader policy. No direct application-to-model path, hosted
 fallback or grant was added.
 
@@ -59,11 +63,16 @@ in all four lab snapshots.
 Before any future trial, deliver the exact repository revision, per-file
 SHA-256 and sizes, processor and template digests, licence and notices,
 image and lock digests, served identity and revision, selected GPU UUID,
-memory headroom, limits and rollback target to Gateway. Keep repository
+memory headroom, limits and rollback target to Gateway. Document native
+model-list, chat and usage field names, types, nesting and nullable fields
+without payload values. Extra fields can prevent readiness or completion
+even when null. Keep repository
 code disabled. Verify the approved model offline with an invented page,
 native JSON, real word and line coordinates and scores, the echoed
 crop version, bounded token usage, and paired records for each identity.
-Reader must reject incomplete evidence. A text-only replay or a successful
+Reader must reject incomplete evidence. The [native line prompt](../results/OCR-SPOTTING.md)
+emits raw text and line corners without the required scored word positions.
+A text-only replay or a successful
 scripted control cannot satisfy this requirement.
 
 ## Parallel changes

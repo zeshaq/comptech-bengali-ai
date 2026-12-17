@@ -36,7 +36,7 @@ network connectivity, authenticated trace or record retention.
 * The separate original-page control matched Gateway's pinned test request
   after replacing its model and both trace IDs. Restoring either short
   example ID failed the body check (400). The missing absolute deadline
-  separately failed the header check (400). Reader's loopback client also
+  separately failed the header check (400). At that revision Reader's loopback client also
   lacks the signed access and verified receipt headers for this route.
 
 The two projects' scripted evidence agreed and passed Reader's line and
@@ -61,3 +61,66 @@ credentials, external service or GPU is required.
 "$py" -IB eval/reader_body_probe.py --ocr-replay "$work/replay.json"
 "$py" -B -m unittest discover -s eval -p test_reader_body_probe.py
 ```
+
+## Signed synthetic follow-up
+
+Reader `6471416ae4fb9a033a67359c4661687c2c1f12f3` added a separate signed
+trial. We replayed its 12 checks on both Gateway `de75435d9a` and
+`b4fc4563b12417a0f1df924b0258ebd1a78219e0`. Both passed with zero
+off-loopback attempts. The Reader harness verifies the Gateway Python
+export, uses short-lived synthetic credentials, pins two TLS connections,
+and observes per-issuer accounting in memory. It bypasses normal startup,
+durable storage and external ingress.
+
+* With five available calls both issuers completed 28 crops each.
+  The 56 receipts covered 56 lines and 220 scripted word positions.
+  The labels, fixed scores and 12-token usage came from a stand-in.
+  Neither OCR checkpoint supplied any of this evidence.
+* A three-call allowance blocked every page locally before dispatch.
+  When the remaining server allowance ran out during a page the fourth
+  request failed without partial page text. Cancellation during the
+  fourth model call retained its 4,659-token reservation plus the 36
+  confirmed tokens on the previous three calls.
+* On an unreachable model before dispatch, both revisions gave 502
+  and zero daily usage. The newer route also returned the 4,912-token
+  minute allowance. The earlier route kept it.
+
+To repeat with the disposable Python environment above, include
+httpx 0.28.1 and Starlette 1.3.1. Export only committed Reader files
+into a fresh private directory. `py` and the two repository paths should
+be absolute.
+
+```sh
+umask 077
+trial=$(mktemp -d)
+git -C "$READER_REPO" --no-replace-objects archive \
+  6471416ae4fb9a033a67359c4661687c2c1f12f3 reader bench tests/fixtures |
+  tar -xf - -C "$trial"
+(cd "$trial" && "$py" -B -m bench.bridge.drill "$GATEWAY_REPO")
+(cd "$trial" && "$py" -B -m bench.bridge.drill "$GATEWAY_REPO" --baseline)
+```
+
+### Native response fields
+
+We separately replayed 11 invented records in memory through
+`ReaderBackend.ready` with a mock transport and `_completion` from
+Gateway `b4fc4563b1`. The minimal model list, minimal completion and
+completion with documented optional nulls passed. Eight controls failed.
+
+| Location | Rejected change in isolation |
+| --- | --- |
+| Single model entry | Any one of `created`, `owned_by` or null `parent` added to `object` and `id` |
+| Completion | Additional null `prompt_logprobs` |
+| Choice | Additional null `token_ids` |
+| Message | Additional null `annotations` |
+| Usage | Additional null `prompt_tokens_details`, or a total unequal to input plus completion |
+
+The successful optional-null control combined `system_fingerprint`,
+`service_tier`, choice `logprobs`, `stop_reason` and message
+`reasoning_content`. This describes a pinned parser. It cannot
+establish what an actual serving image emits. Gateway's local review
+also flagged its step 6 vLLM image. For a future approved trial retain
+the native model-list, completion and usage field names, types, nesting
+and nullability. Omit credentials, identifiers, prompt text, pixels and
+output content from the field inventory. Keep the original release and
+routes until both envelope and content checks pass.
