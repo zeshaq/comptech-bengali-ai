@@ -1,7 +1,7 @@
 """Distinct source identities and order checks independent of recognized text."""
 import unittest
 
-from eval.layout_trial import coverage, page
+from eval.layout_trial import coverage, page, segment_v5
 
 
 def box(x0, x1):
@@ -31,10 +31,16 @@ class CoverageTests(unittest.TestCase):
         self.assertEqual(counts["inversions"], 2)
 
     def test_grid_repeated_values_and_merged_cells(self):
-        _, regions = page("grid", "NotoSansBengali")
+        image, regions = page("grid", "NotoSansBengali")
         self.assertEqual(len(regions), 30)
         self.assertEqual(sum(r["text"] == "বিশেষ শাখা" for r in regions), 2)
         self.assertEqual(len({r["box"] for r in regions}), 30)
+        lines = segment_v5.segment_lines_v5(image)["lines"]
+        counts = coverage(lines, regions)
+        self.assertEqual(counts["single"], 30)
+        self.assertEqual(counts["tagged"], 30)
+        self.assertEqual(counts["inversions"], 0)
+        self.assertEqual([line["cell"] for line in lines], sorted(line["cell"] for line in lines))
 
 
 if __name__ == "__main__":

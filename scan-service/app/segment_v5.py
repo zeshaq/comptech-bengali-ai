@@ -506,7 +506,10 @@ def _segment_v5(img_bgr: np.ndarray, pad_frac: float = 0.25, opts=None):
         final = []
         for r, (cy, its) in enumerate(rows):
             for c, it in enumerate(sorted(its, key=lambda t: t[1][0])):
-                L = it[1]; final.append(((L[1] + L[3]) / 2, L[0], (L[0], L[1], L[2], L[3]), (r, c)))
+                # Share the row centre for ordering only. A per-word centre
+                # would sort shorter glyphs ahead of their left neighbours.
+                L = it[1]
+                final.append((cy, L[0], (L[0], L[1], L[2], L[3]), (r, c)))
         for L in out_lines:
             final.append(((L[1] + L[3]) / 2, L[0], (L[0], L[1], L[2], L[3]), None))
         final.sort(key=lambda t: (t[0], t[1]))
