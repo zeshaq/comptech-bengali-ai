@@ -119,3 +119,68 @@ silently omit a tail. Report observed crop counts and overflow independently.
    surroundings change separately at each tilt state. Show their
    difference of differences. Use whole source groups for any resampling.
    These 32 groups cannot establish real document accuracy or service cost.
+
+## Frozen stage and checks · 17 December 2026
+
+The plan was committed at `0c2f730` before rendering. Use
+[the generator and verifier](../eval/grid62.py) from `7892b4b`.
+The first stage succeeded and a separate process regenerated all
+200 files byte for byte. The source uses Python 3.12.3, Pillow 10.2.0,
+RAQM 0.10.1, FreeType 2.13.2 and HarfBuzz 8.3.0 via GI. The imported
+guard helpers require NumPy. The render used NumPy 2.5.5. Fonts and
+their OFL package notice are checked locally.
+
+```sh
+umask 077
+L="$HOME/bengali-lab-1217"
+P=10397f401b162eea328595458ebdae8be8e6a239b8aded5b40e1fdd9347d97fb
+python3 -B -m unittest discover -s eval -p test_grid62.py
+python3 -B eval/grid62.py verify "$L/grid62" --lab "$L" --pin "$P"
+```
+
+For a fresh replay substitute a new unoccupied directory under the same
+owner-only parent and run `stage` without `--pin` first. The Python API
+`grid62.verify(root, pin, lab)` takes two paths and the intervening summary
+digest. It returns verified page dictionaries in blind order. The
+`box` and `word_boxes` fields describe unrotated source edges. Use
+`quad` and `words` for matching on the supplied page. The two-row
+`affine` maps source edges to those page edges. On blank controls
+`surface` distinguishes `ruled` from `unmarked`.
+
+| Views | Pages | Cell lines | Other lines | Words |
+| --- | ---: | ---: | ---: | ---: |
+| Grid | 32 | 296 | 0 | 592 |
+| Tilt | 32 | 296 | 0 | 592 |
+| Surround | 32 | 296 | 64 | 720 |
+| Both | 32 | 296 | 64 | 720 |
+| Non-table, flat | 32 | 0 | 120 | 240 |
+| Non-table, tilted | 32 | 0 | 120 | 240 |
+
+The 128 tables contain 1,184 physical cells, including 64 empty,
+64 spanning and 64 wrapped. Of 512 numeric word occurrences, 256
+mix scripts, 128 use Bengali digits and 128 use ASCII. There are 128
+leading-zero targets. These include repeated occurrences. Across all
+192 pages, 328 distinct line strings use 656 distinct word types
+including 96 numeric codes. No page has more than 15 reference lines.
+Controls contribute 48 ruled lines, 96 aligned-column items and 96
+items with detached rules. The 16 text-free surfaces have no references.
+
+All five unit tests passed. A separate CPU check verified the 192 blind
+identities and dimensions, all flat word bounds and visible ink in each
+of the 1,552 rotated word regions. Inverse OpenCV rotation of all 2,920
+tilted word, line and cell quads recovered source corners within
+0.000001 pixel. Minimum word clearance from a cell edge was 16 pixels.
+Differences between each bare and surrounded pair were confined to the
+outer bands on all 64 comparisons. The 64 empty cells remained unfilled
+in the source designs. No detector or recognizer result informed this check.
+
+| Artifact | SHA-256 |
+| --- | --- |
+| Summary | `10397f401b162eea328595458ebdae8be8e6a239b8aded5b40e1fdd9347d97fb` |
+| Blind manifest | `d0be4ac913a862d65039070f1032f0f2003bd6aab686eb47f6dbd97260fe187d` |
+| Local references | `47a3bf88ffd205f1afc11f53b377539e9d4ab498ff25a221c903a5b7d094deb5` |
+| Families | `2983f7913a28917471a10b71480df3fabc863a76e905a3810a7d0508a2ceb58e` |
+| Images | `426eb37545450bfd4f52622ec7919e3525fc5dd126b44f59cd683c9ca0bc87fd` |
+| Lines | `8a71386b86216ead0dd8666864a80b1d6eeddd5519529c98e03bcedb02aa5f12` |
+| Decimal keys | `2f3d412db3455514c02f3aec8b23a827335102f4a39884e27d7f6b7f652af78e` |
+| Words | `81e1bd5a819bf91aa3cce629808dd8a9a47fcda7bb78ade607d086bd0738f8a5` |
