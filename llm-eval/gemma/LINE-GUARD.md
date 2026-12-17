@@ -50,13 +50,27 @@ the same literal does not disqualify a unique current claim.
   in two groups and separated by at least two intervening lines in two.
   Reverse order balances earlier and later candidates. Balance Bengali,
   ASCII and mixed-digit scripts in the occurrence inventory.
+* Restrict date swaps and equal-valued date controls to unrelated
+  receipts and bills. When a unique issue date and a distinct date
+  appear, require equal numbers of pages with earlier and later issue
+  dates. Exclude ties from this comparison and report their count.
+  A reprint, cancellation request, warranty end or ledger entry must
+  follow the printed issue date. A previous receipt or purchase order
+  must precede it. Use separate purchases for swapped or equal total
+  amounts. Keep taxes, installments and other components below the
+  corresponding total whenever both are present. These are consistency
+  checks only. The role always follows the printed wording.
+* Two pre-generation reviews clarified the wording for full price,
+  ledger entry, assigned receipt number and first issue, and scoped
+  date and amount distractors to avoid impossible swaps. This linguistic
+  review does not measure how often a phrase occurs in real receipts.
 * Construct new values, headings, notes and labels under a new version.
   Compare canonical keys, line strings, labels, pages and groups to both
   earlier synthetic revisions reconstructed solely from pinned sources.
   Exclude literal, decimal-family and semantic value overlaps across
   packs. Preserve no prior records in the new stage. Recurrent role
-  terms and short phrases are necessary. These are separate cases of
-  the same task, not evidence of generalization to unrelated documents.
+  terms and short phrases are necessary. Transfer to unrelated
+  documents remains untested.
 
 ## Planned measurements
 
