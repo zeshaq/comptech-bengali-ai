@@ -222,3 +222,76 @@ true ink rectangle would exceed the 248 px nominal content width on
 1,024 separated code words. Count segmentation and subsequent recognition
 errors separately. Horizontal compression could damage perfectly located
 single codes even when the minimum required CTC frames are available.
+
+## Frozen development measurement
+
+For this development replay keep the above pack and three earlier mixed
+readers (1217, 1218 and 1219) fixed. Evaluate these five boundary paths.
+
+| Method | Foreground | Cuts |
+| --- | --- | --- |
+| original | Original | Parent |
+| parent | Robust | Parent |
+| relative | Robust | Existing two-head rule |
+| compact | Robust | Contextual head with compact replay |
+| expanded | Robust | Matched head with expanded tracking practice |
+
+The **primary contrast** is expanded minus compact, in percentage
+points of exact placed words. Compare expanded with each of original,
+parent and relative descriptively. For each seed, score all **14,848**
+reference placements, including undetected or empty readings. Each
+target band occurs once, each ordinary or negative band four times.
+Also count the 7,168 unique word occurrences and measure performance on
+the 4,608 target and 2,560 ordinary words separately. Pool the three
+seeds by summing numerators and denominators. One input processed by
+three readers is still one geometry observation. Report the seed
+breakdown and resample the 256 source groups 2,000 times with replacement
+using NumPy PCG64 seed 5201. Preserve all four variants, ordinary bands,
+seed repetitions and paired methods on each draw. Use 2.5 and 97.5
+percentiles of the paired rate differences as descriptive intervals.
+
+**Evidence checks.** Score the exact files bound to independently checked
+inference receipts. Require one valid ordered prediction row per blind
+key, including a word list for empty results. Reconstruct the correct
+foreground and every selected region from the unscaled PNG and its
+candidate gaps. Each method must produce identical boxes across all
+three readers. A malformed file, incomplete run or impossible partition
+invalidates the measurement. Retain every legitimate foreground miss,
+rule activation, no-gap case and empty CTC word. Verify original page
+offsets and word order. The runner owns model and runtime verification.
+An output digest alone cannot establish which model produced it.
+
+**Location and reading.** Use the [existing geometry-only assignment](../eval/printed_evidence.py)
+at box IoU ≥ 0.5, maximizing matches then total IoU with deterministic
+ties. Count NFC exact words including all punctuation, case, script and
+zeroes. Also count literal matches before NFC. Require every matched word
+correct in order with no extras for full positive lines. Complete pages
+require all four positive lines and no region on the negative band.
+Distinguish pages with every gold word recovered despite extras. Count
+all unmatched emissions, missed words, empty strings and false blanks
+or readings on negatives. A repeated negative band affects four pages.
+Count wide crops at reference and emitted widths, digit-only decimal
+value errors, exact script changes at preserved values, leading zero
+losses, and ordinary Bengali and Latin word gains and regressions.
+Report same-box transcription and raw CTC score changes. Raw scores
+of at least 0.99 are descriptive only. Never accept or reject on scores.
+
+**Adjacent codes.** Count positive-area intersections with each gold box
+separately from contact with at least one true word-ink pixel. Use changed
+pixels relative to the known paper, including faint ink, independent of
+foreground. A touching edge alone has zero area. A split involves multiple
+regions touching one code's ink. A join is one region touching both
+adjacent codes' ink, even when an IoU match survives. Separately count
+boxes crossing between a code and a neighboring word. Preserve both
+reference indices for repeated values. Require one unique isolated
+region per code and its own geometry match for structural success.
+Code success additionally requires the complete exact spelling. Charge
+new joins on previously separate pairs and losses of individual correct
+words even when offset by gains elsewhere. Report one-code and two-code
+outcomes, compact and expanded views, script patterns and page results.
+
+Observe shape only on the 32 separate ambiguity rasters. Count whether
+their layout fits one isolated word, two isolated words, or neither.
+Do not credit an intent, alter text or combine scores. No model selection,
+field linking, calibration, routing or service decision is part of this
+development measurement.
