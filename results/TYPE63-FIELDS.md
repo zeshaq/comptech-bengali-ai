@@ -88,3 +88,75 @@ reasons and retain the private requested and realized plans. No
 prediction can influence these checks. Report coverage by active
 typeface and original group. Preserve all variants and readers together
 when resampling. Use the pinned development inputs only after review.
+
+## Frozen development panel
+
+The pre-render plan at `a77cea2` used 105,678 candidate draws to obtain
+480 eligible four-label groups. For block layouts, a focal position is
+eligible only when a same-script remote slot remains outside the prefix
+and both immediate neighbors. Every planned group rendered successfully
+on its first attempt. The rejection ledger is empty, including **zero
+width exclusions**. Both requested and realized plan files have SHA-256
+`eee92bcd9c7b1b9dd74cef408b8c6229abababa97ed3638207f640d4fb531feb`.
+
+* Across the 5,760 original digit positions, each value occurs 553–641
+  times. Each value is protected in 12 groups per script pattern.
+  The four-letter plans use all 52 case-sensitive letters, each 36–38
+  times. Each two-letter field contains both cases.
+* There are 5,280 numeric images and 6,720 in each of the adjacent,
+  remote and four-letter views. Each Latin face and weight is active
+  in 3,120 images. Each Bengali face and weight is active in 5,400.
+  Latin is absent from 480 images and Bengali from 3,840.
+  Underlying groups are balanced, but pooling images gives greater
+  weight to groups with more active fonts. In particular, the two-letter
+  views each have 3,840 Bengali and 2,880 ASCII focal digits.
+* Each of the 12,720 matched pairs had distinct normalized crops.
+  Natural effective widths span 153–248 pixels. Of these 7,241 exceeded
+  the 248-pixel cap before normalization and another 121 hit it exactly.
+  Condensed widths span 128–226, with at least 34 frames. Relative
+  effective width reduction ranges from 8.87% to 48.39%, median 18.14%.
+  Only 5,948 condensed images hit the requested width exactly.
+  Deviations range from −5 to +15 pixels. Use measured widths to
+  describe this intervention. Condensing the raster and subsequently
+  detecting ink can change the measured height.
+* An additional pass decoded every PNG, checked the full grayscale
+  bounding rectangle, reapplied `ink.Line` to its pixels and matched
+  each normalized crop digest. The 25,440 PNG, raw grayscale and crop
+  digests were each unique. The history comparison is limited to the
+  types of digest that each earlier panel retained.
+
+### Reproduction
+
+Use the workstation Python 3.12.3 with Pillow 10.2.0, RAQM 0.10.1,
+FreeType 2.13.2, HarfBuzz 8.3.0 and NumPy 2.5.5. The stage records all
+font, notice and implementation digests. The development renderer at
+`0b3dc45` passed eight synthetic tests and full byte-for-byte replay.
+
+```sh
+umask 077
+export PYTHONPATH="/usr/lib/python3/dist-packages:$HOME/comptech-document-reader/.benchmark-env/lib/python3.12/site-packages"
+LAB="$HOME/bengali-lab-1217"
+python3 -B -m unittest eval.test_type63_fields
+python3 -B eval/type63_fields.py "$LAB" "$LAB/type63-dev" \
+  --verify 36175306e4e73f48d1ac49a5ca0805b18b1c4ce1237c89524ec4d1f3363570b0
+```
+
+To generate a separate copy use a fresh, private destination and omit
+`--verify`. The summary pin above covers the complete stage. Its
+`lists` map binds eight sorted SHA-256 inventories for independent
+training exclusion, including 1,920 labels, 1,920 families, 2,400
+literal and stripped decimal keys, 29,280 padded aliases and 16,782
+spelling variants.
+
+| Manifest | SHA-256 |
+| --- | --- |
+| Blind `inputs/manifest.jsonl` | `7bf8de58bac34057a355185e99036f9fd57670bbd6ad2650c68d5197c41bd1a1` |
+| Local `manifest.jsonl` | `314ef159463e100556ea6ab3c27ff2faca25c4a349949e281141f8562563f08e` |
+
+Keep only the blind `inputs/` directory in scope for inference. It
+contains five-key records in PNG digest order and grayscale images.
+The local manifest preserves zero-based focal and neighbor indices,
+edited positions and actual font runs. Its `natural_width` is the
+pre-cap width of that image at 28-pixel ink height, even on a condensed
+row. `normalized_width` is the width after clamping. These quantities
+and the references stay outside the inference inputs.
