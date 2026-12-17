@@ -94,6 +94,17 @@ class Scoring(unittest.TestCase):
         self.assertTrue(math.isfinite(report["log_loss"]))
         self.assertIsNone(pc.reliability([], 2)["ece"])
 
+    def test_wrong_split_refused_before_observations_read(self):
+        with TemporaryDirectory() as tmp:
+            path = Path(tmp)
+            (path / "summary.json").write_bytes(pc.pack(dict(input_sha256=pc.VALIDATION)))
+            with self.assertRaisesRegex(ValueError, "sealed"):
+                pc.load_run(path, path, "different")
+            (path / "summary.json").write_bytes(pc.pack(dict(input_sha256="different")))
+            (path / "manifest.jsonl").write_bytes(b"")
+            with self.assertRaisesRegex(ValueError, "blind manifest"):
+                pc.load_run(path, path, pc.digest(b""))
+
     def test_seal_requires_same_device_later_time_and_single_submission(self):
         with TemporaryDirectory() as tmp:
             parent = Path(tmp)

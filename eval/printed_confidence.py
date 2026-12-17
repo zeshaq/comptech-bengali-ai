@@ -45,18 +45,18 @@ def load_run(run, inputs, expected, reviewed=None):
     private(run)
     private(inputs)
     meta = read(run / "summary.json")
-    if expected == VALIDATION:
-        require(reviewed == digest(meta), "Use a sealed validation submission")
     info = parse(meta)
     require(pack(info) == meta, "Expected canonical collector summary")
+    if info["input_sha256"] == VALIDATION:
+        require(reviewed == digest(meta), "Use a sealed validation submission")
     blind = read(inputs / "manifest.jsonl")
+    require(digest(blind) == expected == info["input_sha256"], "Changed or unexpected blind manifest")
     raw = read(run / "observations.jsonl")
     records = [parse(r) for r in raw.splitlines()]
     require(b"".join(pack(r) for r in records) == raw, "Lossy or noncanonical observation")
     settings = dict(cudnn_benchmark=False, cudnn_tf32=True, cut_threshold=0, gap_batch=1024,
                     matmul_tf32=False, seed=1217, word_batch=192)
-    require(digest(blind) == expected and records and info["input_sha256"] == expected
-            and info["model_sha256"] == CHECKPOINT and info["batch"] == 32
+    require(records and info["model_sha256"] == CHECKPOINT and info["batch"] == 32
             and info["script_sha256"] == INPUT_SCRIPTS["observe_confidence.py"]
             and info["config_sha256"] == CONFIG and info["training_sha256"] == TRAINING
             and info["score_kind"] == "ctc" and info["tag"] == "syllable-27"
