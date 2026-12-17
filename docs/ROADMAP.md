@@ -44,6 +44,7 @@ checks. Keep the original reading available to both callers.
 | [Tables](../results/OCR-GRID-RECOGNITION.md) | On 28 synthetic tables the alternate crops improved exact lines from 32 to 138 of 241 and complete tables from zero to 11. | Calls rose from 119 to 201. Eight tilted or surrounded tables remained unresolved and nine correctly structured tables had reading errors. |
 | [Bangla language model](../results/GEMMA-GPU-20261217.md) | In a [new 96-receipt comparison](../results/RECEIPT-CHAIN.md), Google and Comptech Gemma were exact on 81 and 77 original texts, then 77 and 74 OCR texts. | Even on clean text they filled 15 and 19 of 36 absent fields using unique quotations from the wrong roles. |
 | [Field roles](../results/GEMMA-ROLES.md) | On 96 receipt pairs, explicit roles improved Google from 36 to 48 correct pairs and Comptech from 36 to 45. | Every cited claim had a source, but both models filled absent fields and copied extra characters. Only one of 16 conflict pairs was fully correct for each cited run. |
+| [Selecting lines](../results/GEMMA-LINE-ROLES.md) | The deterministic parser got all four versions right for 46 of 60 receipts. Detailed instructions yielded 29 for Google and one for Comptech. | Comptech wrapped 196 of 240 detailed replies in Markdown. Even inside the replies, 139 of 360 unsupported decisions pointed to a real but ineligible line. |
 | [Reader and Gateway](../results/READER-BODY-PROBE.md) | Both caller identities passed the signed local exercise with scripted answers. The [response inventory](READER-NATIVE-SHAPES.md) separates envelope acceptance, usage and content validation. | No approved private vision release. Neither PaddleOCR checkpoint supplies the required scored word positions. |
 
 On [six Reader pages](../results/OCR-LAYOUT-AND-LOAD.md), the base
@@ -190,6 +191,9 @@ evidence contract disabled.
   distractor dates, names, prices, ambiguous labels and noisy text.
 * Report schema failures and false fills alongside exact documents.
   Compare with deterministic extraction and account for review volume.
+  Test a constrained JSON decoder on new source groups with the same
+  instructions. Check whether stricter syntax also changes how often
+  the model selects an ineligible line.
   Evaluate Bangladeshi phrasing separately with blind language review.
   Keep original text accessible whenever suggesting a correction.
 

@@ -58,6 +58,10 @@ device before any new work.
   receipt checker is a production acceptance rule. The
   [paired role comparison](../results/GEMMA-ROLES.md) distinguishes an
   extra punctuation mark from selection of a competing literal.
+  The [line selection study](../results/GEMMA-LINE-ROLES.md) found
+  false claims even when every unique answer was present inside
+  Comptech's responses. Keep strict parsing and count absent fields,
+  repeated evidence, conflicts and supported fields separately.
 
 ## Gateway eligibility
 
