@@ -46,7 +46,10 @@ device before any new work.
 * Keep the [digit-only reader](../results/HAND-NUMBERS.md) off general
   inputs. It can confidently turn unrelated letters into Bengali digits.
   Its transfer check uses prelocated synthetic fields composed from real
-  handwriting. For [original line model tests](../finetune/hand_lines/PILOT.md)
+  handwriting. [Centering on detected ink](../results/HAND-PADDING.md)
+  helped small fields, but three readers and their filters still agreed
+  at high scores on 17 wrong answers. Preserve the unmodified inputs.
+  For [original line model tests](../finetune/hand_lines/PILOT.md)
   use the reserved training-internal folders and label-overlap analysis.
   Keep [logical character order](../results/HAND-LINES.md) for the
   next decoding study. All six fits remain offline.

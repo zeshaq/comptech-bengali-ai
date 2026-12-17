@@ -105,11 +105,12 @@ The [position-level follow-up](../eval/alpha_shape_analysis.py) traced
 the 714 affected one-letter-trained readings to 269 distinct fields
 from 103 sources. All three readers made script changes on 200 of those
 fields. In 101 of the 714 readings the raw score reached 0.99.
-Of 958 changed digit positions, 903 went from ASCII 8 to Bengali ৪
+Of 958 digit positions that changed script, 903 went from ASCII 8 to Bengali ৪
 (four), 54 in the reverse direction and one from ASCII 6 to Bengali
 zero. The 8 → ৪ substitution was the only difference on 453 readings.
 It occurred 897 times on Lato inputs. For the 1,713 comparable Lato
-8 positions with equal-length answers in both arms, 93 such errors
+8 observations across readers and views with equal-length answers in
+both arms, 93 such errors
 appeared and 93 disappeared. Neither the original assignment nor this
 retrospective analysis separates typeface from neighboring glyphs,
 digit context or effective width. The [next development design](TYPE63-FIELDS.md)

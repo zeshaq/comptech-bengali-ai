@@ -172,7 +172,11 @@ evidence contract disabled.
   and nonempty answer on unrelated ink. Use the [570 additional forms](../results/HAND-NUMBER-PROTOCOL.md)
   for evaluation only. Measure [referrals and false readings](../finetune/hand_numbers/ROUTING.md)
   on matched positives and distractors, including a single letter mixed
-  into a number. In a separate [line study](../finetune/hand_lines/DATA.md)
+  into a number. [Ink-centered resizing with paper-colored padding](../results/HAND-PADDING.md)
+  raised exact readings of small fields from 763 to 1,679 of 1,722,
+  while the intruder classifier at 0.99 passed 24 mixed fields,
+  up from four. Check both outcomes on new sheets before any change.
+  In a separate [line study](../finetune/hand_lines/DATA.md)
   reserve eight training folders and distinguish familiar wording.
   [Reordering left vowels](../results/HAND-LINES.md) reduced conjunct
   recall by 1.55 points on 564 less familiar lines. Keep logical order

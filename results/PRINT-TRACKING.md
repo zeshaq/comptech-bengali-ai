@@ -26,8 +26,8 @@ negative band are provided as separate crops. Each ordinary line and
 negative occurs on four pages, each target once. One reading per
 distinct input was reused for each model. Three fixed mixed-script
 readers shared the same geometry. All metrics include missing regions
-and every legitimate empty reading. No test, service, OCR hint or
-field boundary informed the fits.
+and every legitimate empty reading. Only training arrays supplied
+supervision. No development field boundary informed the fits.
 
 A correct placed word requires a one-to-one box match at IoU ≥ 0.5
 and NFC exact spelling. The matching ignores text. Complete pages
@@ -104,8 +104,9 @@ numeric families overlap between the two new stages.
 
 ## Ordinary lines and score changes
 
-A [separate analysis](../eval/print_tracking_ordinary.py) used only
-observed boxes and outputs. Expanded got 620 of 768 ordinary partitions
+A [separate analysis](../eval/print_tracking_ordinary.py) compared
+existing predictions with reference text and required boxes at the true
+spaces. Expanded got 620 of 768 ordinary partitions
 right. It changed 86 relative to Compact, with 37 newly exact and 27
 newly broken. The 161 extra cuts were all inside 6,008 candidate gaps
 in compounds. None occurred in the 3,882 heading interiors. English
@@ -122,8 +123,9 @@ testing ordinary spacing directly.
 
 Across all 21,117 identical boxes on distinct inputs no text changed,
 but 1,819 raw scores changed. At a raw CTC score ≥ 0.99, Expanded still
-had 3,842 erroneous placements among 45,429 emitted regions, including
-2,578 extras. Compact had 4,153 among 45,204. Counting each input once
+had 3,842 erroneous placements among 45,429 emitted regions. A separate
+audit attributed 2,578 to extras. Compact had 4,153 among 45,204.
+Counting each input once
 per reader, Expanded had 942 errors among 7,962 such ordinary regions
 and 74 among 13,581 target regions. The score alone cannot establish
 completeness or position.
@@ -134,7 +136,7 @@ Both fits used one offline L40S, seed 1217, 14 epochs, 3,920 updates,
 1,246,285 valid candidates and 194,560 positives per epoch. Training
 took 32.185 and 32.300 seconds and peaked at 2,428 MiB allocated and
 3,442 MiB reserved. Inference processed all five methods together on
-both panels in 18.765, 18.879 and 18.940 seconds by reader, including
+both panels in 18.765, 18.879 and 18.939 seconds by reader, including
 CPU preparation inside the batches. Peak allocated and reserved memory
 were 447 and 2,792 MiB. These are combined offline costs.
 
