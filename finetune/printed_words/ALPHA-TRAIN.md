@@ -118,3 +118,50 @@ font companions. The four face and weight conditions remain fixed.
 | Noto Sans Bold | `e83493c945848ecd4a9ad0f6d19164541a0d3e23a9c952304a00a46e00272ac5` |
 | Noto Serif Regular | `9d7583b7dc9e812afd32a14280c5cac3160012efe50c8d08938f4fea266ff67f` |
 | Noto Serif Bold | `0af0ff2be8f84910fb21ec5fe1b6b7395e3073250502a334baf6ca2f860c88fe` |
+
+## Frozen training stage
+
+The design was committed at `2575a8a` and the letter font preflight at
+`39d566b`, both before rendering. Use the generator and imports from
+`ddda07a` to reproduce the stage. The order digest hashes one lowercase
+hex pair digest per line, including LF. Each pair digest hashes the
+concatenated lowercase hex SHA-256 digests of the UTF-8 number label
+and then its edited label. Inventory entries hash the exact NFC label,
+the encoded PNG, each literal and stripped ASCII numeric sequence, or
+the stripped sequence with a leading `#` for families.
+
+A separate CPU pass rerendered every pair, checked the changed pixels
+against the designated cell, independently reconstructed normalization,
+frame counts and target strings, and verified the private file hashes.
+All 24,576 labels, families, PNGs, source rasters and normalized crops
+were distinct. The four inventories had no exact collisions with the
+corresponding entries in the 30 pinned guard lists. The value inventory
+includes 24,576 literal keys and 6,144 additional stripped keys.
+
+| Training coverage | Number | Alpha |
+| --- | ---: | ---: |
+| Fields | 12,288 | 12,288 |
+| Target characters | 110,589 | 110,589 |
+| Leading zeros in the digit sequence | 3,072 | 3,072 |
+| Adjacent equal values in the digit sequence | 8,089 | 7,582 |
+| Natural resized width above 248 px | 1,172 | 585 |
+| All 64 frames used | 1,442 | 814 |
+| Minimum frames before augmentation | 35 | 27 |
+| Minimum spare steps after maximum shrink | 23 | 16 |
+
+The edited letter was uppercase in 6,146 fields. It replaced an ASCII
+digit in 6,101 pairs and a Bengali digit in 6,187. The edit changes
+the normalized frame count in 7,350 pairs. The standard preprocessing
+compresses wide ink horizontally to 248 px. It keeps the complete
+extent. Repeat counts omit the letter and can therefore join two
+same-valued digits that were separated on paper.
+
+| Private artifact | SHA-256 |
+| --- | --- |
+| Summary | `9f8c193be63246acc3a4c075ff0b93fdcf9ebb752d17bc7fae070d8b9a49e963` |
+| Pair order | `77d5758493c6834da31b61a275feadf83ed7d2ab9a9924113348d79bc06eba60` |
+| Pair ledger | `7135b582219ebe7fb5e2ddb9bd9349baea7bb95fc88e923b0abf926e8559b24a` |
+| Values | `fae7a552dc13ce02da090080e89fa788bd1ea728258a837f56a05fc59c01c1c5` |
+| Families | `28a8f02dd8a8977891eb118128b26c5796553934e0ca602c1f5331c4ef5e82c1` |
+| Labels | `fd314c9048bc30177a7263f0c5e4af4b89bb8b9d3e5f78287716ab8f2b0cf8bb` |
+| PNGs | `db5d7d1cc3311bccf72d19fe756c3fcd4fc3762f9825894a94039b8f3874d782` |
