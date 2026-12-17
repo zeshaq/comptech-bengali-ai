@@ -73,6 +73,11 @@ device before any new work.
   false claims even when every unique answer was present inside
   Comptech's responses. Keep strict parsing and count absent fields,
   repeated evidence, conflicts and supported fields separately.
+  The [independent wording comparison](../results/ROLE71.md) found
+  that learned labels reduced claims on absent fields but increased
+  them on conflicting and duplicate fields. Count newly introduced
+  errors alongside removals. Do not use selection agreement or strict
+  schema validity as sufficient evidence for automatic extraction.
 * Keep [closed cell boundaries](../results/GRID62.md) and repeated
   readings separate. [Mixed-digit training](../results/GRID69.md)
   reduced errors, but two copies still agreed on a truncated prefix.

@@ -53,6 +53,7 @@ The [roadmap](../docs/ROADMAP.md) links these findings to product decisions.
 | Can a model select the right line and abstain on ambiguity? | [Four versions of each receipt](GEMMA-LINE-ROLES.md) gave 46 of 60 complete groups for the deterministic parser, 29 for Google and one for Comptech with detailed instructions. The report separates JSON failures from mistaken selections. |
 | Does a JSON schema fix wrong-role claims? | [Constrained Gemma](GEMMA-GUARD.md) made all Comptech answers parse, exposing 117 new unsupported choices under the detailed instruction. |
 | Does Claude help on the same invented text? | [Ordinary replies](CLAUDE-ORDINARY.md) failed mainly on format and token limits. [Native JSON](CLAUDE-SCHEMA.md) improved Sonnet from 25 to 96 exact pages of 120. It still made 14 false claims. |
+| Do learned selectors transfer to new receipt wording? | [Cross-author study](ROLE71.md) passed 13/96 groups for the small ensemble and 3/96 for the rules. Google led at 22. All three made unsupported assertions. |
 | What was loaded? | [Snapshot evidence](SNAPSHOT-EVIDENCE.md) verifies all 62 files and records remaining package issues. |
 | Can Reader call the models? | [Gateway drill](reader-gateway.md) reproduces request rejection, attribution, request budgets, outages and scripted rollback. The [opt-in synthetic route](READER-BODY-PROBE.md) accepts matched inputs but still lacks model evidence. The [response inventory](../docs/READER-NATIVE-SHAPES.md) preserves structure without values. |
 
