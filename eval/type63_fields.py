@@ -22,6 +22,7 @@ else:
 old = prior.prior.fields
 ink, check, key, encode = old.ink, old.CHECK, old.key, old.encode
 VERSION = "type63-dev-1"
+PLAN = "eee92bcd9c7b1b9dd74cef408b8c6229abababa97ed3638207f640d4fb531feb"
 BANDS = dict(train=range(112), dev=range(128, 240))
 LATIN = ("NotoSans", "NotoSerif", "Lato", "LiberationSerif")
 BENGALI = ("NotoSansBengali", "NotoSerifBengali")
@@ -55,6 +56,8 @@ GUARD = key(encode(dict(prior.PINS, **EXTRA)))
 
 def history(lab):
     """Read only SHA-256 inventories. No previous plan or earlier rendering is required."""
+    check(GUARD == "0ed50dc8258acc8a389edcf7b121128e22a877a16eed94d56f36804ce77929fd",
+          "Changed historical inventories")
     lab = Path(lab)
     pool = prior.guards(lab)
     for name, pin in EXTRA.items():
@@ -89,3 +92,123 @@ def admissible(label, pool, split):
     spellings = text["words"] | text["aliases"]
     spellings.update(key(v.translate(old.BENGALI)) for v in prior.aliases(old.numeric(label)))
     return not any(spellings & pool[k] for k in ("words", "labels"))
+
+
+def inventory():
+    return {k: set() for k in ("values", "aliases", "families", "words", "labels", "images", "pixels", "crops")}
+
+
+def merge(dest, source):
+    for name, values in source.items():
+        dest[name].update(values)
+
+
+def letters(rng):
+    """A complete mixed-case alphabet each cycle, offset for each distinct edit."""
+    pool = "".join("".join(pair) for pair in zip(*[rng.sample(ascii_letters[i:i+26], 26) for i in (0, 26)]))
+    return ["".join(pool[(i+d) % 52] for d in (0, 7, 16, 35)) for i in range(480)]
+
+
+def layout(rng, script, n, role, bn_focus):
+    """Return the protected position, the four edited slots and per-position script."""
+    flags = old.scripts(script, n, False)
+    step = -1 if role == "left" else 1
+    # Near a block boundary the preserved prefix may consume all same-script
+    # remote slots. Sample only from positions permitting the paired edit.
+    focus = rng.choice([p for p in range(3, n-1)
+                        if any(abs(i-p) > 1 and flags[i] == flags[p+step] for i in range(2, n))])
+    adjacent = focus + step
+    if script in ("alternating", "block") and flags[focus] != bn_focus:
+        flags = [not v for v in flags]
+    eligible = [i for i in range(2, n) if abs(i-focus) > 1]
+    remote = rng.choice([i for i in eligible if flags[i] == flags[adjacent]])
+    common, extra = rng.sample([i for i in eligible if i != remote], 2)
+    slots = [common, adjacent, remote, extra]
+    check({v for j, v in enumerate(flags) if j not in slots} == set(flags), "Lost a numeric script")
+    return focus, slots, flags
+
+
+def design():
+    rng = Random(VERSION+"/factors")
+    deck = letters(rng)
+    rng.shuffle(deck)
+    rows = []
+    for script, value, n in product(old.SCRIPTS, range(10), (11, 12, 13)):
+        styles = list(product((25, 39), (24, 120)))
+        leading = [True, False, False, False]
+        sides = ["left", "right"]*2
+        retained = ["adjacent", "remote"]*2
+        focus_scripts = [True, False]*2
+        for factors in (styles, leading, sides, retained, focus_scripts):
+            rng.shuffle(factors)
+        for latin, bengali in product(WEIGHTS, repeat=2):
+            role = sides.pop()
+            focus, slots, flags = layout(rng, script, n, role, focus_scripts.pop())
+            size, tone = styles.pop()
+            rows.append(dict(script=script, role=role, length=n, leading=leading.pop(), focus=focus,
+                             protected=value, slots=slots, bengali=flags, letters=deck.pop(), size=size,
+                             ink=tone, latin_weight=latin, bengali_weight=bengali, retained=retained.pop()))
+    rng.shuffle(rows)
+    return [dict(row, group=key(f"{VERSION}/{i}")) for i, row in enumerate(rows)]
+
+
+def edits(row):
+    common, near, far, extra = row["slots"]
+    a, b, c, d = row["letters"]
+    left, right = (b, c) if row["retained"] == "adjacent" else (c, b)
+    return dict(number={}, adjacent={common: a, near: b}, remote={common: a, far: b},
+                four={common: a, near: left, far: right, extra: d})
+
+
+def variants(row, raw):
+    original = [c.translate(old.BENGALI) if flag else c for c, flag in zip(raw, row["bengali"], strict=True)]
+    return {view: "".join(changes.get(i, c) for i, c in enumerate(original))
+            for view, changes in edits(row).items()}
+
+
+def sample(row, pool, used, attempt=0):
+    """Draw whole four-label groups. Test cheap decimal bands before checking aliases."""
+    rng = Random(row["group"]+"/source/"+str(attempt))
+    n = row["length"]
+    omitted = list(edits(row).values())
+    for trial in range(1, 100001):
+        raw = list(("0" if row["leading"] else "") +
+                   str(rng.randrange(10**(n-int(row["leading"])-1), 10**(n-int(row["leading"])))))
+        raw[row["focus"]] = str(row["protected"])
+        seen = set()
+        for slots in omitted:
+            seq = "".join(c for i, c in enumerate(raw) if i not in slots)
+            nums = {key(seq), key(seq.lstrip("0"))}
+            if (not all(int(d[:2], 16) in BANDS["dev"] for d in nums)
+                    or nums & used["values"] or nums & seen):
+                break
+            seen.update(nums)
+        else:
+            labels = variants(row, raw)
+            if all(admissible(s, pool, "dev") for s in labels.values()):
+                for text in labels.values():
+                    merge(used, keys(text))
+                return dict(row, labels=labels, trial=trial, attempt=attempt)
+    raise ValueError("Decimal sampling exhausted")
+
+
+def plan(pool):
+    used = inventory()
+    rows = [sample(spec, pool, used) for spec in design()]
+    check(len(rows) == 480 and len(used["labels"]) == len(used["families"]) == 1920
+          and len(used["values"]) == 2400, "Unexpected group or numeric key counts")
+    check(sha256(packed(rows)).hexdigest() == PLAN, "Development plan changed")
+    return rows, used
+
+
+def packed(rows):
+    return "".join(encode(row)+"\n" for row in rows).encode()
+
+
+def summary(rows):
+    counts = Counter(groups=len(rows), proposals=sum(r["trial"] for r in rows))
+    for r in rows:
+        counts.update((r["script"], r["role"], "retained_"+r["retained"], "length_"+str(r["length"]),
+                       "size_"+str(r["size"]), "ink_"+str(r["ink"]), "focal_"+str(r["protected"])))
+        counts.update(leading=int(r["leading"]), bengali_focus=int(r["bengali"][r["focus"]]))
+    return dict(counts)
