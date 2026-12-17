@@ -247,7 +247,9 @@ these timings. This option cannot be used while updating vision weights.
 [Compiled search](../results/HAND-BEAM-TIMING.md) reproduced all
 151,632 returned paths in 18 CPU passes. [Bounding the search](../results/ENSEMBLE68.md)
 for the ensemble alone matched all 16 ranks and saved time in 11 of
-12 four-thread rounds. Check the combined GPU and CPU workload next.
+12 four-thread rounds. [CUDA graph replay](../results/CRNN70.md) saved
+54 ms per 702 lines for a single model in a separate GPU comparison.
+Check the combined workload before estimating end-to-end speed.
 
 **Next decision for the owner** is which eligible vision package, if
 any, to authorize for offline evaluation. Production error tolerances,
