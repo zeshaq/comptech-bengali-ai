@@ -1,0 +1,166 @@
+# Offline Gemma 4 comparison
+
+This lab harness compares the published 31B Bangla checkpoint with the
+Google 31B instruction model named on the fine-tune card. It does not open
+an endpoint. Application traffic goes through AI Gateway. Document Reader
+still checks the evidence and owns its own acceptance policy.
+
+## Inputs and scoring
+
+- `smoke` replays the two handoff prompts including the original wording.
+- `dev` includes those two receipts with an explicit JSON-only instruction,
+  plus fourteen other invented examples. Use this split for tuning.
+- `date-dev` and `role-dev` repeat those 16 sources and targets. They add
+  explicit instructions distinguishing issue dates from other dates and,
+  in the second variant, totals from amounts tendered and returned.
+- `load` repeats `dev` twenty times to measure throughput and batch latency.
+  Run it immediately after `dev` to warm up the same shapes. Its 320 requests
+  contain only 16 distinct examples and do not expand the accuracy sample.
+- `receipts` is a frozen test of 48 invented text receipts. It covers all eight
+  field-presence masks in two layouts each, plus format changes, competing
+  values, noisy readings and embedded instructions. The synthetic templates
+  are correlated. No OCR, private scans or Reader holdouts are involved.
+- `wording` uses the existing 45 register probes once each with greedy decoding.
+  It counts responses containing selected terms from two lists in `score.py`.
+  Both lists may match, including copied text. These counts describe lexical
+  choices only. Do not compare directly to the older four-sample probe rate.
+
+Keep both test sets out of training, selection and prompt design. Only
+`Case.prompt` reaches the tokenizer. The full case and tokenized prompt lists
+are hashed separately. Choose model, settings and prompt on development data
+before examining either test set.
+
+`receipts-1` parses the entire response, rejecting fences, duplicate keys,
+trailing text and nonstandard numeric constants. It requires exactly
+`নম্বর`, `মোট` and `তারিখ`, each either a nonblank string or JSON null.
+For every string the scorer finds a unique verbatim source quote and stores
+the original reading with half-open Unicode code point offsets. There is
+no punctuation, digit, Unicode or whitespace normalization. Ambiguous
+quotes lack a span. Null always lacks a span. An exact receipt must end with
+a stop token and match every reference including absent values. A grounded
+substring can be the wrong field or only part of the right value.
+`grounded` means all nonnull strings have unique spans. An all-null
+answer meets this criterion even if it misses every field. Inspect
+`exact_value`, `correct_null`, `false_fill`, `missing_value` and `wrong_value`
+as well as `grounded`. Invalid responses score zero exact fields and still
+contribute to all denominators. Never turn a correction into a new source.
+
+## Reproduction
+
+Run CPU-only tests with Python 3.11 or later from the repository root.
+
+```sh
+python3 -B -m unittest discover -s llm-eval/gemma -v
+```
+
+[Snapshot pins](snapshot.py) identify both revisions and expected digests.
+Stage each model in its own clean directory outside Git. Save the Hub response
+from `https://huggingface.co/api/models/$REPO/revision/$REVISION?blobs=true`
+as a separate manifest. The handoff downloader verifies the downloaded files.
+Use only root-level JSON, safetensors and Jinja files plus optional README,
+LICENSE and NOTICE. Before loading, the harness checks every model file using
+the pinned manifest, SHA-256 for LFS objects and Git blob IDs otherwise.
+Model repository Python and network access are disabled.
+
+To stage fresh copies on an authorized download host, run this Bash snippet
+from the repository root with about 100 GB free. Set `STAGING` to a new
+absolute directory outside Git. It only reads public, pinned Hub files and
+does not require credentials. Preserve the full attribution files.
+
+```bash
+set -euo pipefail
+umask 077
+mkdir "${STAGING:?}"
+export PYTHONPATH="$PWD/llm-eval/gemma"
+for checkpoint in base bangla; do
+    read -r repo rev < <(python3 -c 'import sys, snapshot
+print(*snapshot.CHECKPOINTS[sys.argv[1]][:2])' "$checkpoint")
+    dir="$STAGING/${repo#*/}/$rev"
+    manifest="$STAGING/$checkpoint.json"
+    mkdir -p "$dir"
+    curl -fsSL --proto '=https' --retry 5 -o "$manifest" \
+        "https://huggingface.co/api/models/$repo/revision/$rev?blobs=true"
+    count=2
+    files=(README.md chat_template.jinja config.json generation_config.json
+           model.safetensors.index.json processor_config.json tokenizer.json tokenizer_config.json)
+    if [[ $checkpoint == bangla ]]; then
+        count=13
+        files+=(LICENSE NOTICE)
+    fi
+    for ((i=1; i<=count; i++)); do
+        files+=("$(printf 'model-%05d-of-%05d.safetensors' "$i" "$count")")
+    done
+    for name in "${files[@]}"; do
+        curl -fsSL --proto '=https' --retry 5 -o "$dir/$name" \
+            "https://huggingface.co/$repo/resolve/$rev/$name"
+    done
+    python3 -c 'import sys, snapshot
+from pathlib import Path
+snapshot.verify(sys.argv[1], Path(sys.argv[2]), Path(sys.argv[3]))' \
+        "$checkpoint" "$manifest" "$dir"
+    (cd "$dir" && export LC_ALL=C && sha256sum -- *) > "$STAGING/$checkpoint.sha256"
+done
+```
+
+On the GPU host use the pinned images in [lab.sh](lab.sh) and a clean archive
+of one commit containing `llm-eval/gemma` and `gemma-ft/scripts/probe_prompts.json`.
+For Transformers mount the existing PyTorch 2.8.0 lab environment at `/deps`
+(Transformers 5.14.1, compressed-tensors 0.15.0, Accelerate 1.13.0).
+The vLLM image contains its own dependencies. Check reservations, free memory
+and compute jobs before assigning UUIDs. The launcher also takes nonblocking
+per-device locks in a shared directory and refuses occupied cards. Use
+absolute paths outside Git for all writes. Set `BENCHMARK_COMMIT` to the
+full hash of the archived commit and set `FIRST_UUID` and `SECOND_UUID`
+to the two reserved devices.
+
+```sh
+export LOCK_DIR="$HOME/bangla-eval-20261217"
+export DEPS="$LOCK_DIR/deps"
+export RUN_ROOT="$HOME/gemma-compare-20261217/runs"
+mkdir -p -m700 "$RUN_ROOT"
+export COMMIT="$BENCHMARK_COMMIT"
+export MODEL_DIR="$LOCK_DIR/comptech-gemma-bangla/85e877da0194d48041fcdf91292fa55c21cb1b30"
+export MANIFEST="$LOCK_DIR/0.json"
+export GPU_UUIDS="$FIRST_UUID,$SECOND_UUID"
+bash llm-eval/gemma/lab.sh bangla transformers 1 smoke dev
+export GPU_UUIDS="$FIRST_UUID"
+bash llm-eval/gemma/lab.sh bangla vllm 1 dev
+# Only after measuring memory headroom
+bash llm-eval/gemma/lab.sh bangla vllm 4 dev date-dev role-dev
+bash llm-eval/gemma/lab.sh bangla vllm 4 dev --guided
+bash llm-eval/gemma/lab.sh bangla vllm 4 dev --cuda-graphs --memory-fraction 0.82
+bash llm-eval/gemma/lab.sh bangla vllm 8 dev load
+```
+
+Use `base` instead of `bangla` after switching both model paths and reserving
+two GPUs for the full BF16 base model. For the paired test use identical
+engine, device count, batch size and split order (`receipts wording`) on both models.
+vLLM uses all exposed cards for tensor parallelism, eager generation by
+default and a 0.90 memory target. `--cuda-graphs` requests graph capture
+for uniform decode batches. `--memory-fraction 0.82` reduces the cache
+budget. These options do not change the model files or enable network
+access. A private executable tmpfs allows Triton to load compiled kernels.
+The development-only `--guided` flag constrains vLLM decoding to the three
+keys. It cannot attest that values are supported by the source.
+
+Each invocation makes a private run directory with a device inventory,
+200 ms GPU samples and log. The `run/` child contains immutable settings,
+raw batch outputs, evidence and a completion summary. Keep all these files
+outside Git. For a CPU replay, supply one or more completed `run/` directories.
+
+```sh
+python3 -B llm-eval/gemma/score.py "$BASE_RUN/run" "$BANGLA_RUN/run"
+```
+
+Replay checks the current split, completeness, batch boundaries and recorded
+scores. A paired replay also checks case and token hashes, decoding settings
+and batch size, engine options and versions, GPU model and count. Check
+the adjacent device inventory for driver and physical identity.
+Generation timing includes batched inference from token IDs to generated IDs,
+synchronization and host transfer. It excludes model loading, the separate
+eight-token warmup, tokenization, decoding text and scoring. Rates count
+generated tokens including the stop token, excluding any batch padding.
+Batch latency is wall time for all inputs in that batch. Static batches
+cannot predict concurrent user latency. The peak of sampled GPU memory
+includes caches and runtime overhead and can miss short spikes. Transformers
+also reports peak PyTorch allocation per device.

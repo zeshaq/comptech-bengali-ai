@@ -21,6 +21,8 @@ INPUTS = {
     "smoke": "6fd346fdc3aadf4d5a1acb80943c8901a0271d5e4d428d5c79b06f2d76bc59a9",
     "dev": "425c32c73d43c33d16ca4a4bbd150e8198d7b82cbe7682f23c635daf7060189b",
     "date-dev": "fdf14c3ee4282572979450510a0c140d185d13bf29ecdef21f6bae310f027426",
+    "role-dev": "b2c60dc0050f8203ba27a7f77f18c015795cf139685d5da785538a0cafc8edbd",
+    "load": "69907d11849cc75045636ffc544610a42304fc2a3d8294c51bcbd0789bc4eea1",
     "receipts": "db41f005b7f1040e646f383296d417e1b314391dbc46696c5bd67e798f52362b",
     "wording": "1ea4366fe419310c1313ef86705796d2f801104cb95996b825b1159542cce38d",
 }
@@ -130,6 +132,11 @@ def validate_settings(manifest):
     engine = manifest.get("engine")
     if engine not in ENGINES:
         raise ValueError("unrecognized engine")
+    options = manifest.get("engine_options", {})
+    if (options and engine != "vllm" or not options.keys() <= {"cuda_graphs", "memory_fraction"}
+            or "cuda_graphs" in options and options["cuda_graphs"] is not True
+            or "memory_fraction" in options and options["memory_fraction"] != 0.82):
+        raise ValueError("unexpected runtime options")
     deps = ["torch", "transformers", "tokenizers", "compressed-tensors",
             "accelerate" if engine == "transformers" else "vllm"]
     if not all(manifest.get("packages", {}).get(k) for k in deps):
@@ -228,8 +235,9 @@ if __name__ == "__main__":
     for directory in args.directories:
         manifest, summaries = rescore(directory)
         settings = (manifest["splits"], manifest["decoding"], manifest["batch_size"],
-                    manifest["engine"], manifest["packages"], manifest["cuda"])
+                    manifest["engine"], manifest.get("engine_options", {}),
+                    manifest["packages"], manifest["cuda"], manifest["gpus"])
         if comparison is not None and settings != comparison:
-            parser.error("different inputs, tokenization, decoding, batch size or runtime")
+            parser.error("different inputs, tokenization, decoding, batch size, runtime or GPUs")
         comparison = settings
         print(directory, json.dumps(summaries, indent=2))

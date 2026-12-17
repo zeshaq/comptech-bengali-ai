@@ -18,6 +18,10 @@ DATE_RULE = (
     "রসিদের তারিখ বলতে রসিদ ইস্যুর তারিখ বোঝায়। "
     "শুধু অন্য কোনো ঘটনার তারিখ থাকলে রসিদের তারিখের মান null দাও। "
 )
+ROLE_RULE = DATE_RULE + (
+    "রসিদের মোট মূল্য লেখা না থাকলে মোটের মান null দাও। "
+    "ক্রেতার দেওয়া নগদ টাকা বা ফেরত দেওয়া টাকা মোট মূল্য নয়। "
+)
 
 
 @dataclass(frozen=True)
@@ -70,6 +74,15 @@ def development():
 
 def date_development():
     return [replace(case, prompt=DATE_RULE + case.prompt) for case in development()]
+
+
+def role_development():
+    return [replace(case, prompt=ROLE_RULE + case.prompt) for case in development()]
+
+
+def load_test():
+    """Repeat development prompts for timing, never as additional accuracy samples."""
+    return [replace(case, key=f"{i:02}-{case.key}") for i in range(20) for case in development()]
 
 
 def evaluation():
@@ -143,4 +156,5 @@ def wording():
 
 
 SPLITS = {"smoke": smoke, "dev": development, "date-dev": date_development,
+          "role-dev": role_development, "load": load_test,
           "receipts": evaluation, "wording": wording}

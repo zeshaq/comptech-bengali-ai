@@ -69,16 +69,20 @@ class Transformers:
 class Vllm:
     guided = False
 
-    def __init__(self, folder, devices, batch_size):
+    def __init__(self, folder, devices, batch_size, *, cuda_graphs=False, memory_fraction=0.90):
         from vllm import LLM, SamplingParams
 
         self.sampling = SamplingParams
+        options = {}
+        if cuda_graphs:
+            # Capture uniform decode only, leaving prefill eager and torch.compile off.
+            options["compilation_config"] = {"mode": 0, "cudagraph_mode": "FULL_DECODE_ONLY"}
         self.model = LLM(
             model=str(folder), trust_remote_code=False, load_format="safetensors", dtype="bfloat16",
             tensor_parallel_size=devices, max_model_len=1024, max_num_seqs=batch_size,
-            max_num_batched_tokens=1024, gpu_memory_utilization=0.90, seed=SEED,
+            max_num_batched_tokens=1024, gpu_memory_utilization=memory_fraction, seed=SEED,
             limit_mm_per_prompt={"image": 0, "video": 0, "audio": 0},
-            enable_prefix_caching=False, enforce_eager=True, generation_config="vllm",
+            enable_prefix_caching=False, enforce_eager=not cuda_graphs, generation_config="vllm", **options,
         )
 
     def peaks(self):
