@@ -79,3 +79,37 @@ Measure nonempty and high-score outputs on separate invented controls
 outside the target alphabet and report mixed digit scripts separately.
 No pretraining, tuning or model selection on any of these evaluation
 panels. No native word positions, new serving identity or release.
+
+## Frozen blind run
+
+The [reader](read_hand.py) at `3cb3ac4` pins all three anonymous
+manifests. Retain the six paired training reports and weight files in
+their own tag directories under `$LAB/hand46`. From each remote run
+directory record `sha256sum field.safetensors training.json` in a
+separate `TAG.hashes`. Run [the verifier](../../eval/hand_numbers.py)
+with Python 3.12 to make the lock. Preserve its digest separately.
+
+```sh
+python3 -B eval/hand_numbers.py seal "$LAB"
+# One new offline container per TAG, in the original training order.
+python3 -B "$CODE/read_hand.py" --checkpoint "$STATE" --inputs "$BLIND" \
+  --lock "$LOCK" --pin "$LOCK_SHA" --tag "$TAG" --out "$NEW_OUTPUT"
+# After all six runs, on the private workstation only
+python3 -B eval/hand_numbers.py score "$LAB" --pin "$LOCK_SHA"
+```
+
+Mount only the three blind folders as `transfer`, `bps` and `negative`
+under the input root. The last is a separate [diagnostic panel](../../eval/hand_negative.py)
+at `f187440` with 16 unrelated strings or backgrounds per condition
+at two sizes. It contains 224 examples with no Bengali digits, including
+ASCII numbers, plus 32 mixed-script controls. The latter cannot be
+transcribed literally by this model. Check preservation of decimal
+values separately, even when the script is wrong.
+
+For each tag store the results under `$LAB/hand46/reads/TAG` and its host
+digest list as `TAG.hashes` alongside that folder. Use the file order
+`summary.json transfer.jsonl bps.jsonl negative.jsonl`. Keep labels in
+`$LAB/{hand46-transfer,bps-fields20,hand46-negative}` on the workstation.
+Scoring checks the full label and input hashes, equal fitted-image
+digests across all six runs and every ordered prediction ID. The
+resampling interval uses nearest ranks at 2.5 and 97.5 percent.
