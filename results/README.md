@@ -16,6 +16,7 @@ requirements and the [runtime guide](../docs/OCR-BENCH.md) for reproduction.
 | Does batching change handwriting? | [Handwriting scheduling](BN-GPU-SCHEDULING.md) compares CUDA graphs and geometry sorting, measuring changed answers separately. |
 | Do page crops retain meaning? | [Reader holdout, layout diagnostics and concurrent load](OCR-LAYOUT-AND-LOAD.md) compare full pages with ordered lines and verify cell identity. |
 | Is Gemma reliable for extraction? | [Matched Gemma trials](GEMMA-GPU-20261217.md) separate strict JSON, source spans, absent fields, Bangla wording and GPU load. |
+| What was loaded? | [Snapshot evidence](SNAPSHOT-EVIDENCE.md) verifies all 62 files and records remaining package issues. |
 | Can Reader call the models? | [Gateway drill](reader-gateway.md) reproduces request rejection, attribution, request budgets, outages and scripted rollback. |
 
 ## Historical evaluations

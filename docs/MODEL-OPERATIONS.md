@@ -47,8 +47,9 @@ Gateway's reference file hashes to
 `cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30`.
 The pinned model omits “text” after NOTICE and “attribution” before
 notices. These are observations about the lock checker. Retain the
-original files without rewriting them. The allowlist also excludes
-`processor_config.json`, which all four lab snapshots contain.
+original files without rewriting them. The [full snapshot check](../results/SNAPSHOT-EVIDENCE.md) found
+13 filenames outside the allowlist, including `processor_config.json`
+in all four lab snapshots.
 
 Before any future trial, deliver the exact repository revision, per-file
 SHA-256 and sizes, processor and template digests, licence and notices,

@@ -18,8 +18,11 @@ revisions and digests. The digest covers a compact JSON array of
 `[filename, byte count, lowercase SHA-256]` triples sorted by filename.
 Keep detailed JSON private. The audit checked names, regular-file status
 and sizes on both hosts. All 45 non-weight files matched earlier SHA-256
-records on a fresh read. The 17 weight files use the original checksums.
-A new deployment would require a fresh full read.
+records on a fresh read. The initial inventory reused the 17 recorded weight checksums.
+A subsequent full read with `--snapshot` at `f443d9b` hashed all 62 files,
+including the 17 weights, directly on the two hosts. The four resulting
+JSON files matched the archived inventories byte for byte. Recheck the
+exact candidate at staging before any deployment.
 
 The processor config, tokenizer JSON, tokenizer config and chat template
 match byte for byte **within each model pair**. The two OCR preprocessor
