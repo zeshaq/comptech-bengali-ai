@@ -128,3 +128,41 @@ warmup, across all eight processes per panel. Check source, model,
 device, input and schedule identity before comparison. Report any
 divergence and retain failed controls. A faster run alone does not
 establish equivalence outside these development inputs.
+
+## Independent CPU replay
+
+Keep the transferred runs in `RESULTS/greedy51-PANEL-SWEEP-MODE/`
+with panels `bn` and `print`, sweeps 1 and 2 and modes `graph`, `p1`,
+`p4`, `p8`. The smoke pair is `smoke-1-graph` and `smoke-1-p4` under
+the same prefix. Keep each adjacent `.hashes` transfer receipt in
+`RESULTS`, in the order `predictions.jsonl`, `summary.json`,
+`batches.jsonl`, `gpu.csv`, `inventory`. The last two files come from
+the independent GPU monitor. Inventory uses the selected device's
+standard `nvidia-smi` display. CSV uses 200 ms samples, UTC and no
+header or units for timestamp, UUID, memory used, memory free, GPU
+utilization and power draw in that order.
+
+```bash
+umask 077
+python3 -B -m unittest discover -s eval -p test_ocr_greedy.py
+python3 -B eval/ocr_greedy.py "$RESULTS" --bn "$BN_VAL" --smoke
+python3 -B eval/ocr_greedy.py "$RESULTS" --bn "$BN_VAL" --print "$PRINT_DEV"
+```
+
+Use the verified full validation directory for `BN_VAL` and the original
+printed line development directory for `PRINT_DEV`. The verifier rebuilds
+the blind BN order locally, checks transfer receipts, both software and
+model identities, the ordered schedule, timing totals and graph counts.
+It reconstructs cache replacements and padded work from the batch
+widths and individual lengths. It compares ID hashes produced by
+the runner, since decoded text cannot reconstruct every token.
+
+Each panel compares every process with its first graph control.
+`all_exact` requires prediction byte equality and matching warmup and
+ordered measured ID hashes. Ratios remain null on any divergence or
+in the smoke check. A ratio above one indicates higher throughput
+for the named arm versus its comparator. The verifier reports both
+whole-run and measured-window memory. Power means average samples
+within UTC windows, pooled by sample count. These device readings
+include all work on the card and can smooth rapid changes. Inspect
+sample counts and maximum gaps before interpreting them.
