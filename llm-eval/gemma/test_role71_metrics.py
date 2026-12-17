@@ -61,6 +61,14 @@ class Metrics(unittest.TestCase):
         self.assertEqual(d["by_reason"]["unique"]["wrong_role"],1)
         self.assertEqual(d["order"]["unusable"],3)
 
+    def test_mislabeled_edit(self):
+        pages, answers = sample("withdraw")
+        for wrong in ("reinstate", "create_conflict", "resolve_duplicate", "other"):
+            for _, ref in pages:
+                ref["change"] = wrong
+            with self.assertRaises(ValueError):
+                m.summarize(pages, answers)
+
     def test_no_credit_for_malformed_or_capped(self):
         obj = json.dumps(dict.fromkeys(m.FIELDS))
         values, bad = m.choices([dict(text=t, stopped=stopped) for t,stopped in

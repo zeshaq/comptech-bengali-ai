@@ -7,6 +7,13 @@ from random import Random
 from line_roles_metrics import FIELDS, OUTCOMES, REASONS, SLOTS, assess, literal, parse, breakouts
 from receipt_run import require
 
+TRANSITIONS = {
+    "swap_roles": ("unique", "unique"), "swap_values": ("unique", "unique"),
+    "withdraw": ("unique", "absent"), "reinstate": ("absent", "unique"),
+    "create_conflict": ("unique", "conflict"), "resolve_conflict": ("conflict", "unique"),
+    "create_duplicate": ("unique", "duplicate"), "resolve_duplicate": ("duplicate", "unique"),
+}
+
 
 @dataclass(frozen=True)
 class Status:
@@ -93,7 +100,9 @@ def edit(a, b):
     f = a.target
     same = [j for j in FIELDS if j != f]
     require((a.target, a.change) == (b.target, b.change)
-            and all(a.truth[j] == b.truth[j] for j in same), "Different change or unstable reference")
+            and TRANSITIONS.get(a.change) == (a.reasons[f], b.reasons[f])
+            and all(a.truth[j] == b.truth[j] and a.reasons[j] == b.reasons[j] for j in same),
+            "Different change or unstable reference")
     exact = a.correct(f) and b.correct(f)
     other = [a.correct(j) and b.correct(j) for j in same]
     valid = a.answer is not None and b.answer is not None
