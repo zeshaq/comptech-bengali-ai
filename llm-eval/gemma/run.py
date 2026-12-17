@@ -9,8 +9,9 @@ from importlib.metadata import version
 from pathlib import Path
 
 from cases import SPLITS
-from inference import ENGINES, EOS, SCHEMA, SEED, decode
-from score import SCORER, case_fingerprint, fingerprint, summarize
+from inference import ENGINES, decode
+from score import (BATCH_SIZES, SCORER, case_fingerprint, decoding, fingerprint,
+                   summarize, validate_settings)
 from snapshot import CHECKPOINTS, verify
 
 
@@ -37,7 +38,8 @@ def run(args):
         raise ValueError("expected Gemma padding token")
     cases = {name: SPLITS[name]() for name in args.splits}
     tokens = {name: [prompt_ids(tokenizer, case.prompt) for case in rows] for name, rows in cases.items()}
-    limits = {name: 800 if name == "wording" else 128 for name in cases}
+    generation = decoding(cases, args.guided)
+    limits = generation["max_new_tokens"]
     if any(max(map(len, batch)) + limits[name] > 1024 for name, batch in tokens.items()):
         raise ValueError("prompt and generation budget exceed model context in this benchmark")
     packages = ["torch", "transformers", "tokenizers", "compressed-tensors"]
@@ -49,15 +51,13 @@ def run(args):
         "packages": {k: version(k) for k in packages}, "cuda": torch.version.cuda,
         "engine": args.engine, "batch_size": args.batch_size,
         "gpus": [torch.cuda.get_device_name(i) for i in range(devices)],
-        "decoding": {"thinking": False, "greedy": True, "seed": SEED,
-                     "eos": EOS, "max_new_tokens": limits},
+        "decoding": generation,
         "splits": {
             name: {"cases": case_fingerprint(rows), "input_ids": fingerprint(tokens[name])}
             for name, rows in cases.items()
         },
     }
-    if args.guided:
-        settings["decoding"]["json_schema"] = SCHEMA
+    validate_settings(settings)
     (out / "settings.json").write_text(json.dumps(settings, indent=2))
     print("verified", repo, revision, settings["packages"])
     start = time.monotonic()
@@ -101,7 +101,7 @@ def main():
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--commit", required=True, help="full benchmark Git revision")
     parser.add_argument("--engine", choices=ENGINES, default="transformers")
-    parser.add_argument("--batch-size", type=int, choices=[1, 2, 4, 8, 16], default=1)
+    parser.add_argument("--batch-size", type=int, choices=BATCH_SIZES, default=1)
     parser.add_argument("--splits", nargs="+", choices=SPLITS, default=["smoke"])
     parser.add_argument("--guided", action="store_true", help="development-only vLLM JSON Schema trial")
     args = parser.parse_args()

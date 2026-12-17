@@ -7,11 +7,36 @@ import math
 import re
 import statistics
 from collections import Counter, defaultdict
+from datetime import datetime
 from pathlib import Path
 
 from cases import FIELDS, SPLITS
+from inference import ENGINES, EOS, SCHEMA, SEED
+from snapshot import CHECKPOINTS
 
 SCORER = "receipts-1"
+# SHA-256 of the complete lists of input IDs from the pinned Gemma tokenizer
+# and chat template, thinking disabled. Both snapshots ship identical files.
+INPUTS = {
+    "smoke": "6fd346fdc3aadf4d5a1acb80943c8901a0271d5e4d428d5c79b06f2d76bc59a9",
+    "dev": "425c32c73d43c33d16ca4a4bbd150e8198d7b82cbe7682f23c635daf7060189b",
+    "date-dev": "fdf14c3ee4282572979450510a0c140d185d13bf29ecdef21f6bae310f027426",
+    "receipts": "db41f005b7f1040e646f383296d417e1b314391dbc46696c5bd67e798f52362b",
+    "wording": "1ea4366fe419310c1313ef86705796d2f801104cb95996b825b1159542cce38d",
+}
+BATCH_SIZES = (1, 2, 4, 8, 16)
+
+
+def limit(split):
+    return 800 if split == "wording" else 128
+
+
+def decoding(splits, guided=False):
+    settings = {"thinking": False, "greedy": True, "seed": SEED, "eos": EOS,
+                "max_new_tokens": {name: limit(name) for name in splits}}
+    if guided:
+        settings["json_schema"] = SCHEMA
+    return settings
 
 
 def reject_constant(value):
@@ -94,6 +119,39 @@ def case_fingerprint(cases):
     } for c in cases])
 
 
+def validate_settings(manifest):
+    pin = tuple(manifest.get(k) for k in ("repository", "revision", "file_digest"))
+    if pin not in CHECKPOINTS.values() or not re.fullmatch("[0-9a-f]{40}", manifest.get("code", "")):
+        raise ValueError("missing or unrecognized checkpoint or code revision")
+    if manifest.get("scorer") != SCORER:
+        raise ValueError("scorer version mismatch")
+    if type(manifest.get("batch_size")) is not int or manifest["batch_size"] not in BATCH_SIZES:
+        raise ValueError("invalid batch size")
+    engine = manifest.get("engine")
+    if engine not in ENGINES:
+        raise ValueError("unrecognized engine")
+    deps = ["torch", "transformers", "tokenizers", "compressed-tensors",
+            "accelerate" if engine == "transformers" else "vllm"]
+    if not all(manifest.get("packages", {}).get(k) for k in deps):
+        raise ValueError("missing engine or package version")
+    splits = manifest.get("splits")
+    if not splits or not splits.keys() <= SPLITS.keys():
+        raise ValueError("missing or unrecognized evaluation split")
+    guided = "json_schema" in manifest["decoding"]
+    if (guided and (engine != "vllm" or list(splits) != ["dev"])) or (
+            fingerprint(manifest["decoding"]) != fingerprint(decoding(splits, guided))):
+        raise ValueError("unexpected decoding settings")
+    for split, hashes in splits.items():
+        if hashes.get("cases") != case_fingerprint(SPLITS[split]()):
+            raise ValueError("evaluation split has changed")
+        if hashes.get("input_ids") != INPUTS[split]:
+            raise ValueError("missing or unexpected prompt token fingerprint")
+
+
+def duration(value):
+    return type(value) in (int, float) and math.isfinite(value) and value > 0
+
+
 def summarize(split, batches, evidence_file=None):
     """Score every case exactly once in fixed order. Incomplete runs never qualify."""
     cases = SPLITS[split]()
@@ -102,14 +160,16 @@ def summarize(split, batches, evidence_file=None):
     durations = []
     rows = []
     for batch in batches:
-        if not math.isfinite(batch["seconds"]) or batch["seconds"] <= 0 or not batch["rows"]:
+        if not duration(batch["seconds"]) or not batch["rows"]:
             raise ValueError("invalid batch timing or empty batch")
         durations.append(batch["seconds"])
         rows.extend(batch["rows"])
     if [row["key"] for row in rows] != [case.key for case in cases]:
         raise ValueError("missing, duplicated or out-of-order predictions")
     for case, row in zip(cases, rows):
-        if not isinstance(row["stopped"], bool) or type(row["tokens"]) is not int or row["tokens"] <= 0:
+        if (not isinstance(row["stopped"], bool) or not isinstance(row["text"], str)
+                or type(row["tokens"]) is not int or not 0 < row["tokens"] <= limit(split)
+                or not row["stopped"] and row["tokens"] != limit(split)):
             raise ValueError("invalid generation metadata")
         stats["tokens"] += row["tokens"]
         stats["length_limited"] += int(not row["stopped"])
@@ -134,26 +194,28 @@ def summarize(split, batches, evidence_file=None):
 
 
 def rescore(directory):
-    manifest = json.loads((directory / "settings.json").read_text("utf-8"))
-    completed = json.loads((directory / "summary.json").read_text("utf-8"))
-    if manifest["scorer"] != SCORER:
-        raise ValueError("scorer version mismatch")
-    if not (manifest["splits"] and completed.get("ended")
-            and completed["splits"].keys() == manifest["splits"].keys()):
+    def read_json(text):
+        return json.loads(text, object_pairs_hook=unique_object, parse_constant=reject_constant)
+
+    manifest = read_json((directory / "settings.json").read_text("utf-8"))
+    completed = read_json((directory / "summary.json").read_text("utf-8"))
+    validate_settings(manifest)
+    if not (completed.get("ended") and duration(completed.get("load_seconds"))
+            and duration(completed.get("warmup_seconds"))
+            and completed.get("splits", {}).keys() == manifest["splits"].keys()
+            and datetime.fromisoformat(completed["ended"]) > datetime.fromisoformat(manifest["started"])):
         raise ValueError("run is incomplete")
     summaries = {}
-    for split, hashes in manifest["splits"].items():
+    for split in manifest["splits"]:
         cases = SPLITS[split]()
-        if hashes["cases"] != case_fingerprint(cases):
-            raise ValueError("evaluation split has changed")
         with (directory / f"{split}.jsonl").open(encoding="utf-8") as stream:
-            batches = [json.loads(line) for line in stream]
+            batches = [read_json(line) for line in stream]
         size = manifest["batch_size"]
         sizes = [min(size, len(cases) - i) for i in range(0, len(cases), size)]
         if [len(b["rows"]) for b in batches] != sizes:
             raise ValueError("batch boundaries differ from run settings")
         summaries[split] = summarize(split, batches)
-        if summaries[split] != completed["splits"][split]:
+        if fingerprint(summaries[split]) != fingerprint(completed["splits"][split]):
             raise ValueError("recomputed scores differ from recorded summary")
     return manifest, summaries
 
@@ -165,8 +227,9 @@ if __name__ == "__main__":
     comparison = None
     for directory in args.directories:
         manifest, summaries = rescore(directory)
-        settings = (manifest["splits"], manifest["decoding"], manifest["batch_size"])
+        settings = (manifest["splits"], manifest["decoding"], manifest["batch_size"],
+                    manifest["engine"], manifest["packages"], manifest["cuda"])
         if comparison is not None and settings != comparison:
-            parser.error("different inputs, tokenization, decoding or batch size")
+            parser.error("different inputs, tokenization, decoding, batch size or runtime")
         comparison = settings
         print(directory, json.dumps(summaries, indent=2))

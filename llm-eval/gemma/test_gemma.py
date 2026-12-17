@@ -13,7 +13,8 @@ import cases
 import snapshot
 from inference import EOS, SCHEMA, decode
 from run import main, prompt_ids
-from score import SCORER, case_fingerprint, fingerprint, receipt_score, rescore, span, summarize, wording_score
+from score import (INPUTS, SCORER, case_fingerprint, decoding, fingerprint,
+                   receipt_score, rescore, span, summarize, wording_score)
 
 
 def gold(case):
@@ -99,9 +100,18 @@ class ReceiptTests(unittest.TestCase):
         items = cases.smoke()
         batch = {"seconds": 0.5, "rows": [
             {"key": c.key, "text": gold(c), "tokens": 10, "stopped": True} for c in items]}
-        manifest = {"scorer": SCORER, "batch_size": 2,
-                    "splits": {"smoke": {"cases": case_fingerprint(items)}}}
-        summary = {"ended": "ok", "splits": {"smoke": summarize("smoke", [batch])}}
+        repo, revision, digest = snapshot.CHECKPOINTS["bangla"]
+        manifest = {
+            "started": "2026-12-17T00:00:00+00:00", "code": "a" * 40,
+            "repository": repo, "revision": revision, "file_digest": digest,
+            "scorer": SCORER, "batch_size": 2, "engine": "transformers", "cuda": "12.8",
+            "packages": dict.fromkeys(("torch", "tokenizers", "transformers",
+                                      "compressed-tensors", "accelerate"), "1.0"),
+            "decoding": decoding(["smoke"]),
+            "splits": {"smoke": {"cases": case_fingerprint(items), "input_ids": INPUTS["smoke"]}},
+        }
+        summary = {"ended": "2026-12-17T00:01:00+00:00", "load_seconds": 1, "warmup_seconds": 2,
+                   "splits": {"smoke": summarize("smoke", [batch])}}
         with tempfile.TemporaryDirectory() as temp:
             root = Path(temp)
             (root / "settings.json").write_text(json.dumps(manifest))
@@ -110,6 +120,14 @@ class ReceiptTests(unittest.TestCase):
                 rescore(root)
             (root / "summary.json").write_text(json.dumps(summary))
             self.assertEqual(rescore(root)[1], summary["splits"])
+            for change in ({"batch_size": 1}, {"batch_size": True}, {"revision": "x" * 40},
+                           {"engine": "different"}, {"packages": {}}, {"file_digest": None},
+                           {"splits": {"smoke": {"cases": case_fingerprint(items)}}},
+                           {"decoding": decoding(["dev"])}):
+                (root / "settings.json").write_text(json.dumps(manifest | change))
+                with self.assertRaises(ValueError):
+                    rescore(root)
+            (root / "settings.json").write_text(json.dumps(manifest))
             modified = [replace(self.full, prompt="different"), self.missing]
             with patch.dict(cases.SPLITS, {"smoke": lambda: modified}):
                 with self.assertRaisesRegex(ValueError, "split has changed"):
@@ -122,6 +140,16 @@ class ReceiptTests(unittest.TestCase):
             (root / "summary.json").write_text(json.dumps(summary))
             with self.assertRaisesRegex(ValueError, "incomplete"):
                 rescore(root)
+
+    def test_invalid_measurements(self):
+        rows = [{"key": c.key, "text": gold(c), "tokens": 10, "stopped": True} for c in cases.smoke()]
+        for seconds in (False, True, 0, -1, float("nan"), float("inf")):
+            with self.assertRaises(ValueError):
+                summarize("smoke", [{"seconds": seconds, "rows": rows}])
+        for bad in (True, 0, -1, 10.5, 129, 9999):
+            rows[0]["tokens"] = bad
+            with self.assertRaises(ValueError):
+                summarize("smoke", [{"seconds": 1, "rows": rows}])
 
 
 class LoaderTests(unittest.TestCase):
