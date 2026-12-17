@@ -5,11 +5,13 @@ import io
 import json
 import tempfile
 import unittest
+from argparse import Namespace
 from dataclasses import replace
 from pathlib import Path
 from unittest.mock import Mock, patch
 
 import cases
+import run
 import snapshot
 from inference import EOS, SCHEMA, Vllm, decode
 from run import main, prompt_ids
@@ -196,6 +198,43 @@ class ReceiptTests(unittest.TestCase):
 
 
 class LoaderTests(unittest.TestCase):
+    def test_offline_runner_preserves_original_outputs_and_round_trips(self):
+        items = cases.smoke()
+        tokenizer = Mock(pad_token_id=0)
+        tokenizer.apply_chat_template.side_effect = [
+            {"input_ids": [10]}, {"input_ids": [11]}, {"input_ids": [12]}]
+        tokenizer.decode.side_effect = [gold(case) for case in items]
+        transformers = Mock()
+        transformers.AutoTokenizer.from_pretrained.return_value = tokenizer
+        torch = Mock()
+        torch.cuda.device_count.return_value = 2
+        torch.cuda.get_device_name.return_value = "L40S"
+        torch.version.cuda = "12.8"
+        engine = Mock()
+        engine.generate.side_effect = [[[20, 1]], [[21, 1], [22, 106]]]
+        engine.peaks.return_value = [100, 120]
+        with (
+            tempfile.TemporaryDirectory() as temp,
+            patch.dict("sys.modules", {"torch": torch, "transformers": transformers}),
+            patch.dict(run.ENGINES, {"transformers": Mock(return_value=engine)}),
+            patch.dict(INPUTS, {"smoke": fingerprint([[10], [11]])}),
+            patch("run.verify"),
+            patch("run.version", return_value="1.0"),
+            patch("sys.stdout", io.StringIO()),
+        ):
+            out = Path(temp) / "fresh"
+            args = Namespace(checkpoint="bangla", engine="transformers", splits=["smoke"],
+                             commit="a" * 40, manifest=Path("meta"), snapshot=Path("model"),
+                             batch_size=2, output=out, guided=False, cuda_graphs=False, memory_fraction=0.90)
+            run.run(args)
+            self.assertEqual(rescore(out)[1]["smoke"]["counts"]["exact"], 2)
+            self.assertEqual(engine.generate.call_args_list[0].args, ([[12]], 8))
+            self.assertEqual(engine.generate.call_args_list[1].args, ([[10], [11]], 128))
+            original = (out / "smoke.jsonl").read_bytes()
+            with self.assertRaises(FileExistsError):
+                run.run(args)
+            self.assertEqual((out / "smoke.jsonl").read_bytes(), original)
+
     def test_vllm_engine_configuration(self):
         runtime = Mock()
         with patch.dict("sys.modules", {"vllm": runtime}):
