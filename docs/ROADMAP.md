@@ -2,8 +2,7 @@
 
 **First product goal** is a verifiable reading of a printed Bangla and
 English page through Document Reader. In both digidoc and DataMesh a
-user should be able to select a word,
-see the source ink and distinguish the original text from a suggested
+user should be able to select a word, see the source ink and distinguish the original text from a suggested
 correction. Preserve Bengali and ASCII digits, leading zeroes, punctuation
 and reading order. Reader reports incomplete or uncertain readings.
 Only digidoc sets quality thresholds, flags pages and decides verdicts.
@@ -18,11 +17,12 @@ experiments can run in parallel with work on printed reading.
 | Area | Measured result | What still goes wrong |
 | --- | --- | --- |
 | [Printed lines](../results/OCR-GPU-TRIALS.md) | The printed base matched 245 of 256 lines after normalization (64 strings, four renderings) at 44.64 lines/s on one L40S at batch 16. | All 11 errors involved mixed scripts. Nine changed the digit sequence even after script conversion. |
-| [Handwriting](../results/OCR-VERIFIED-TRAINING.md) | On 499 prepared development lines, v1 improved from 488 to 447 grapheme edits after rehearsal. | One writer folder explains 39 of 41 fewer edits. On [111 real pages](../results/BONGABDO-PAGES.md), the best earlier combination still had 32.48% grapheme error. |
+| [Word evidence](../results/PRINTED-SCRATCH.md) | A new model trained from scratch located and read 4,480 of 4,736 words correctly on invented development lines. | 203 of 806 words containing conjuncts failed. The model lacks a line score, page support and a Gateway release. |
+| [Handwriting](../results/OCR-VERIFIED-TRAINING.md) | On 499 prepared development lines, v1 improved from 488 to 447 grapheme edits after rehearsal. | One folder explains 39 of 41 fewer edits. On [75 lines with less wording overlap](../results/BN-UNUSED-PAGES.md), the same adapter made 88 edits against v1’s 83. On [111 real pages](../results/BONGABDO-PAGES.md), the best earlier combination still had 32.48% grapheme error. |
 | [Short fields](../results/OCR-FIELD-CONTRAST.md) | Replacing 256 blank controls with printed fields in full v1 training turned eight of 13 omissions into exact answers. | Five small readings were wrong. Three more blank inputs produced text. The effect of reducing blanks is unresolved. |
 | [Tables](../results/OCR-SMALL-GRID.md) | An offline detector raised geometrically matched lines from 43 to 173 of 241 on synthetic tables. | Eight tilted or surrounded tables remained unresolved. Proposed calls rose from 119 to 201. Recognition on those crops is untested. |
 | [Bangla language model](../results/GEMMA-GPU-20261217.md) | Google Gemma and Comptech Gemma returned all fields exactly on 46 and 44 of 48 invented receipts. | Both could copy a real date into the wrong field. Preferred Bangladeshi wording does not establish factual accuracy. |
-| [Reader and Gateway](../results/READER-BODY-PROBE.md) | Both caller identities passed the signed local exercise with scripted answers. | No approved private vision release. Neither OCR model supplies the required scored word positions. |
+| [Reader and Gateway](../results/READER-BODY-PROBE.md) | Both caller identities passed the signed local exercise with scripted answers. | No approved private vision release. Neither PaddleOCR checkpoint supplies the required scored word positions. |
 
 On [six Reader pages](../results/OCR-LAYOUT-AND-LOAD.md), the base
 model made eight mixed-line edits across ten lines with whole-page input.
@@ -63,6 +63,11 @@ cells. The [scorecard and protocols](../results/README.md) retain both.
   receipt. Test blanks, omissions, repeats and wrong versions.
   [Plain text and line polygons](../results/OCR-SPOTTING.md) remain
   useful benchmarks. Never infer missing word positions or invent scores.
+* **Research now** · Test the scratch reader with unfamiliar conjuncts,
+  type weights and confusable digits. Measure location and reading errors
+  together. Keep the [independent line test](../results/PRINTED-EVIDENCE.md)
+  separate from the page-level release set. Compare raw confidence
+  against matched words and account for missed words outside those bins.
 * Start with printed pages. Reader's next coverage includes photos, TIFF
   and PDF, mixed scripts and mapped boxes after rotation. Keep actual
   model results separate from scripted integration checks. Change one
@@ -85,6 +90,11 @@ evidence contract disabled.
   weights. Both OCR checkpoints and their derivatives remain offline.
   The staged Gemma packages have separate release issues. The verified
   Qwen text control has no approval for vision use or transfer.
+  Reader proposes Qwen3.5-4B as one possible comparison and
+  Tesseract `tessdata_best` with `ben+eng` as an independent baseline.
+  Each needs its own eligibility and approval checks. Keep each
+  engine’s original scores, word positions and text together. Never
+  assign one engine’s scores or boxes to another engine’s suggestions.
 * **Gateway and Reader** can exercise signed calls, per-page budgets,
   cancellations, receipts and independent revocation with synthetic data.
   Preserve durable records of these checks. In parallel, **Bengali AI
@@ -109,9 +119,9 @@ evidence contract disabled.
 * Test whether handwritten numeral examples improve the same short
   fields with matched examples and updates. Measure GPU time separately.
   Check digit value and script independently.
-  [Token probabilities](../results/OCR-TOKEN-DIAGNOSTIC.md) may help
-  identify risky readings. Measure wrong answers at each coverage level
-  before proposing any review rule.
+  [Token probabilities](../results/OCR-TOKEN-DIAGNOSTIC.md) missed
+  wrong values even at 0.99. Report risk at each coverage level by
+  document type before deciding whether to propose a review rule.
 * Verify cell ownership, spans, repeated values and empty cells. Measure
   added calls per page. Give Reader reproducible geometry findings for
   tilted grids and surrounding text before proposing any service change.
@@ -147,7 +157,7 @@ approval is implied by these benchmarks.
 
 ## Coordination references
 
-This plan follows Document Reader's `docs/roadmap.md` at `16af5ef`
+This plan follows Document Reader's `docs/roadmap.md` at `79ae03c`
 and AI Gateway's `docs/comptech/plan-document-reader.md` at
-`554a7ce6ce`. Those repositories own the application and transport
+`836d5dc2eb`. Those repositories own the application and transport
 contracts. This repository owns the model comparisons and release evidence.

@@ -43,9 +43,9 @@ order, no extras and no omissions. NFC changed no prediction.
 | All | 1,810 / 2,048 | 4,480 / 4,736 | 6 | 2 |
 | Single word | 1,200 / 1,280 | 1,200 / 1,280 | 0 | 0 |
 | Two to seven words | 610 / 768 | 3,280 / 3,456 | 6 | 2 |
-| Bengali script only | 949 / 1,110 | 1,843 / 2,017 | 1 | 0 |
-| Latin or ASCII digits only | 559 / 569 | 1,013 / 1,022 | 2 | 1 |
-| Both scripts | 302 / 369 | 1,624 / 1,691 | 3 | 1 |
+| Bengali script only | 949 / 1,110 | 1,843 / 2,018 | 1 | 0 |
+| Latin or ASCII digits only | 559 / 569 | 1,013 / 1,024 | 2 | 1 |
+| Both scripts | 302 / 369 | 1,624 / 1,694 | 3 | 1 |
 
 All 128 blanks correctly yielded no regions. Of 4,730 matched words,
 250 were misread, with 313 grapheme edits on 24,695 matched reference
