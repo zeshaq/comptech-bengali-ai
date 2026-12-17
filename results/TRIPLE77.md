@@ -80,8 +80,8 @@ MiB allocated and 2,250 MiB reserved on the GPU. Including setup
 and eager execution, peak allocation reached 732.29 MiB. The
 minimum free memory among 58 whole-device observations was
 42,241.38 MiB. A sample minimum cannot establish the instantaneous
-minimum. The [next test](../finetune/hand_lines/STREAMS84.md)
-measures scheduling across two streams independently.
+minimum. The [next test](STREAMS84.md)
+measured scheduling across two streams independently.
 
 The [workstation verifier](../eval/combined77_verify.py) rebuilt
 the expectation digests from the original arrays and archived raw

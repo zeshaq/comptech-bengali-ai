@@ -259,7 +259,10 @@ for the ensemble alone matched all 16 ranks and saved time in 11 of
 In a [combined three-reader trial](../results/TRIPLE77.md) starting
 CPU decoding at each completed GPU batch lifted throughput from 610
 to 858 prepared lines/s across 702 inputs. All 12 pairs favored
-overlap. This excludes file handling, layout and service costs.
+overlap. In the next [matched comparison](../results/STREAMS84.md),
+alternating batches across two streams on the same card raised
+throughput from 856 to 1,000 lines/s with identical model outputs.
+Both studies exclude file handling, layout and service costs.
 
 **Next decision for the owner** is which eligible vision package, if
 any, to authorize for offline evaluation. Production error tolerances,

@@ -63,11 +63,17 @@ device before any new work.
   For repeated three-reader sweeps on the same L40S workload, [start
   CPU decoding](../results/TRIPLE77.md) at each completed transfer,
   consume the batches in order and verify all logits and paths. Keep
-  the initial device barrier as a control. Recheck other schedules.
+  the initial device barrier as a control. [Use two alternating
+  streams](../results/STREAMS84.md) for this fixed queue when memory
+  allows. Keep inputs and graph outputs separate on each stream.
+  The two-stream process reserved 4,408 MiB. Retain a one-stream
+  fallback and recheck other schedules.
   [Reranking the same 16 options](../results/RERANK82.md) with a
   recurrent character model did not improve the primary comparison.
   On 298 of 564 lines no candidate was exactly correct. Measure search
-  coverage and selection errors separately.
+  coverage and selection errors separately. Test [learned vertical
+  weighting](../finetune/hand_lines/HEIGHT85.md) with fresh fits and a
+  verified identity control before changing the architecture.
   The [learned detector](../results/HAND74.md) recovered missed lines
   but introduced errors where both layouts found the same lines.
   Keep v3, v5 and known-box controls and evaluate changed boundaries
