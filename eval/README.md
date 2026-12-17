@@ -9,3 +9,6 @@
 - `audit_seed_words.py`, `suspect_seed_words.md` — review helpers for the seed-word list.
 
 Fonts and their licences are in `fonts/`. Siyam Rupali is GPL; the others are SIL OFL.
+
+[Offline PaddleOCR benchmark](../docs/OCR-BENCH.md) covers verified snapshot
+loading, batch timings, reproducible synthetic line sets and text-free controls.
