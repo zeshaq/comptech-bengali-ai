@@ -18,7 +18,7 @@ class Blind(unittest.TestCase):
         self.enterContext(patch.object(r.ink,"load_image",lambda p,k:self.x))
 
     def test_effect(self):
-        baseline = r.robust_ink.RobustLine.observe(self.x)
+        baseline = r.ink.Line.observe(self.x)
         self.assertEqual(len(baseline.gaps),1)
         new = r.field(self.x)
         self.assertFalse(new.gaps)
@@ -43,7 +43,8 @@ class Blind(unittest.TestCase):
         self.assertEqual(len(r.FITS),len(set(r.FITS)))
         self.assertEqual(len(r.FITS),12)
         self.assertEqual(r.digest(Path(r.__file__).with_name("train_amounts86.py")),r.TRAIN)
-        self.assertIn("robust_ink.py",r.sources())
+        self.assertNotIn("robust_ink.py",r.sources())
+        self.assertIn("ink.py",r.sources())
 
     def test_seal(self):
         root = Path(self.enterContext(TemporaryDirectory()))

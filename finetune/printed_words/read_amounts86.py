@@ -1,6 +1,5 @@
 """One sealed printed reader over every blind study 86 rectangle. No corrections or thresholding."""
 import argparse
-from dataclasses import replace
 from datetime import datetime, timezone
 from hashlib import sha256
 import json
@@ -12,7 +11,6 @@ import time
 import numpy as np
 
 import ink
-import robust_ink
 import read_retention as old
 from read_retention import observer, GPU, FILES
 from ink import digest, require
@@ -20,18 +18,17 @@ from ink import digest, require
 FITS = ("digits-1217","marks-1217","joint-1217","jpeg-1217",
         "marks-1218","jpeg-1218","digits-1218","joint-1218",
         "jpeg-1219","joint-1219","marks-1219","digits-1219")
-TRAIN = "ef42d228686ebfdf11cdd9aeddeb5f51617546ed328cdb3b6f98a7b11e95f7af"
+TRAIN = "5e331b1774a5be86e0aaea312babb7de1d2ca109c823ad495df7f4b7df60f2c3"
 COUNT, BATCH = 8064, 32
 
 
 def sources():
     files = dict(observer.PINS, **{"read_fields.py":old.OBSERVER,
                 "read_retention.py":"d339c86bec4ef34dec82d17dfff88c5de2c80b5588a3cee0f289a2c0631a87db",
-                "robust_ink.py":"ed06e637b7c98d6bbf55ecf4dea2fc2633446ecf54bf2e34d346f8fe7d85f43b",
                 "read_amounts86.py":digest(Path(__file__))})
     root = Path(__file__).resolve().parent
     require(all((root/k).is_file() and not (root/k).is_symlink() and digest(root/k) == v for k,v in files.items())
-            and all(Path(m.__file__).resolve().parent == root for m in (ink,robust_ink,old,observer)),
+            and all(Path(m.__file__).resolve().parent == root for m in (ink,old,observer)),
             "Wrong observer sources")
     return files
 
@@ -65,7 +62,7 @@ def verify(path,pin,tag,model):
 
 
 def field(pixels):
-    return replace(robust_ink.RobustLine.observe(pixels),gaps=[])
+    return observer.observe(pixels,"field")
 
 
 def collect(folder,items,predict,sync):

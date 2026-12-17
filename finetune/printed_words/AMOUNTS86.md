@@ -131,3 +131,41 @@ and no increase in three-way high-score wrong agreement across single
 amount captures. Report other arms without promoting them. The
 existing reader remains the control. No result qualifies a service
 or authorizes automatic numeric acceptance.
+
+## Pre-fit amendment for foreground feasibility
+
+The first training draft at `53d8b96` is withdrawn. Its specified
+robust estimator frequently covered the paper texture. In one
+18-pixel, low-contrast, seven-digit training slot, 209 of 256 proposals
+were ineligible by the existing exclusions. All 47 eligible
+proposals failed the joint location check. Each clean view had just
+three valid boxes and neither JPEG view had any. Keep the private
+failure receipt
+`d53e126ae8baea2ee3a93fd8625ca7462b07c0f0e34ee7dcdca2964a081b39eb`.
+The failed attempt produced no training package or fitted weights.
+
+A separate [invented check](../../eval/print_amounts86_preflight.py)
+crossed eight sizes, four styles, both contrasts and four script
+patterns with a fixed eight-digit length. It tested each rectangle
+with and without amount marks, clean and after one JPEG pass. The
+table counts boxes at IoU ≥ 0.50 out of 256 per column.
+
+| Estimator | Low clean | Low 52 | Low 82 | High clean | High 52 | High 82 |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Robust | 204 | 98 | 89 | 208 | 124 | 109 |
+| Original | 256 | 256 | 256 | 256 | 256 | 256 |
+
+For **both training and observation** use the original
+[Line.observe and Line.word](ink.py) on the uncorrected image, with
+all cuts suppressed. One occupied extent is allowed. Preserve a
+missed region as missing. All four training arms and their corresponding
+observers must follow this version. Use fresh digit and paper seeds in
+`amount86-train-2` with the same factor assignment digest
+`0b784be808d57ff8b7d73f10738197718729d012fdd4c927850b5f784f854610`.
+Retain the 116 historical exclusion lists. Replace an entire invalid
+training source, including placement and paper, preserving the fixed
+experimental factors. All other frozen choices, new development
+inputs, denominators and advancement criteria stand. No observed
+outputs or development localization results motivated this change.
+This preflight supports construction only. It gives no estimate of
+OCR accuracy or of field detection in natural documents.

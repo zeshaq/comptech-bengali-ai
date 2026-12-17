@@ -76,7 +76,7 @@ def supplement(path,arm,alphabet,device,pin,order):
             and re.fullmatch("[a-f0-9]{64}",order),"Use frozen training inputs")
     meta = json.loads(meta_path.read_bytes())
     names = {f"{a}.{k}.npy" for a in ARMS for k in SCHEMA}
-    require(meta["count"] == COUNT and meta["alphabet"] == alphabet and meta["version"] == "amount86-train-1"
+    require(meta["count"] == COUNT and meta["alphabet"] == alphabet and meta["version"] == "amount86-train-2"
             and meta["order_sha256"] == order and meta["alias_limit"] == 24 and meta["guard"] == GUARD
             and {p.name for p in path.iterdir()} == {"summary.json",*names},"Unexpected supplement")
     options = {}
