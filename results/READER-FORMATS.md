@@ -134,3 +134,102 @@ The 16 pairs share eight topics and repeated content. This is a descriptive
 format comparison with no release threshold. It does not measure camera
 capture, automatic orientation detection, scans of handwriting, native
 structured model replies, full service limits, deadlines or billing.
+
+## Results and independent audit
+
+**Every format read six of the eight edited digit-script positions
+correctly.** PDF gained one complete page against PNG by fixing errors
+elsewhere in the same number. The two failures at the edited position
+passed both the word and line confidence checks at 0.99 in every format.
+
+### Accuracy and location
+
+| Format | Exact pages | Exact lines | Exact words | Exact numbers | Exact leading-zero strings |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| PNG | 29/32 | 189/192 | 669/672 | 93/96 | 61/64 |
+| Scan PDF | 30/32 | 190/192 | 670/672 | 94/96 | 62/64 |
+| EXIF JPEG | 29/32 | 189/192 | 669/672 | 93/96 | 61/64 |
+| TIFF | 29/32 | 189/192 | 669/672 | 93/96 | 61/64 |
+
+Across all encodings, each of 768 lines and 2,688 words had exactly one
+candidate at IoU ≥ 0.5 after mapping to the source frame. All matched in
+order. No extra, missing or empty regions occurred. Reader accepted all
+128 pages and all 768 crops in the local content exercise, so the table
+applies to both raw and accepted readings. The checks preserved locations
+and text even when a digit was wrong.
+
+Against PNG, PDF gained one page, one line, one word and one number with
+zero losses. JPEG and TIFF had zero gains and losses on all four measures.
+Exact pages split 14/16 and 15/16 across JPEG orientations 6 and 8, and
+14/16 and 15/16 across TIFF BlackIsZero and WhiteIsZero. TIFF frame one
+scored 16/16 and frame two 13/16. The frame index identifies the edit
+member, and TIFF reused the PNG observations. Those counts cannot
+separate a frame effect from content differences.
+
+### Edited numbers
+
+All 16 pairs in each format had both edited words located, and the output
+changed in every pair. All eight **value** pairs had both words and both
+whole pages correct. For the eight **script** pairs, the following
+character audit distinguishes the deliberately edited position from
+other positions in the five-character word.
+
+| Format | Edited position exact in B | Both full identifiers exact | Both pages exact |
+| --- | ---: | ---: | ---: |
+| PNG | 6/8 | 5/8 | 5/8 |
+| Scan PDF | 6/8 | 6/8 | 6/8 |
+| EXIF JPEG | 6/8 | 5/8 | 5/8 |
+| TIFF | 6/8 | 5/8 | 5/8 |
+
+In the same two B identifiers across all formats, OCR used the surrounding
+digit script and substituted a different value at the edited position.
+The other four characters were correct. In a third B identifier, PNG,
+JPEG and TIFF read the edited position correctly but substituted a letter
+for one unchanged digit and changed both script and value at another.
+PDF read that whole word correctly. Every failure retained the initial
+zero. None was a script-only error. Comparing decimal values alone gave
+the same exact counts as comparing digit strings.
+
+### Confidence on emitted occurrences
+
+Each format contributes 672 words and 192 lines. At 0.90 the estimates
+retained 668 words and 186 lines per format, with two errors in each
+set. At 0.99 the estimated word score retained 666 words per format,
+again with two errors. Raw CTC retained 668 and 664 words respectively,
+also with two errors at each threshold.
+
+| Format | Raw CTC word Brier | Estimated word Brier | Estimated line Brier | Line errors / retained at 0.99 | Mixed number errors / retained at both 0.99 |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| PNG | 0.004021 | 0.004512 | 0.019358 | 2/170 | 2/5 |
+| Scan PDF | 0.004381 | 0.005128 | 0.020787 | 2/174 | 2/6 |
+| EXIF JPEG | 0.004052 | 0.004536 | 0.019469 | 2/170 | 2/5 |
+| TIFF | 0.004021 | 0.004512 | 0.019358 | 2/170 | 2/5 |
+
+Lower Brier scores are better. The word estimate had higher Brier loss
+than CTC in all four encodings. Among the eight mixed-script numbers
+per format, six reached 0.99 on word confidence alone, including both
+recurring errors. The last column additionally requires the enclosing
+line to reach 0.99. This descriptive subset is small and repeated.
+Within each format the two word errors among 666 retained words were
+concentrated in just six retained mixed-script numbers. These identifiers
+still need verification even when the content and confidence checks pass.
+
+### Audit evidence
+
+The CPU replay at `1cc8710` reproduced the full report byte for byte.
+Independent checks covered PDF scan extraction and rendering, TIFF strip
+polarity and frame order, EXIF rotation, prepared pixels, crop membership,
+source coordinates, paired edits and aggregate counts. Recomputing the
+frozen estimators from recorded observations reproduced every score.
+Reliability bins, Brier and log loss, expected calibration error and
+threshold counts agreed. No new model inference entered this audit.
+
+| Evidence | SHA-256 |
+| --- | --- |
+| Observer summary | `a816e942285ca91fbfd95bbc437762063d2e45817d32655c1a306b7c06335c48` |
+| Observations | `05e1ecb5be982db46a471ff887f96d0aed264bbc3050213ac5ab1cb715190f1b` |
+| Prediction projection | `0409435509e117b7bd006a1162bf6601461540abcdc71792ba285542081854a5` |
+| Confidence scores | `0bc379a4c89b5ccf72ad7420305051b12db770290c7e64faf190315549e2aac5` |
+| Calibration receipt | `50e0b0f5157d5288bf88419b378c65a22d53d8201ca38b5911aefbdcbf65b7e6` |
+| Raw report | `17b80d31a45f786f8989295f8acf9a87bfec233428f967e56929de78dd5be320` |
+| Full report | `a2af35cded79d0b0bd55079569dc20384c899e01b164c4b2e826a136492363fe` |
