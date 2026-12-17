@@ -86,3 +86,75 @@ static-cache decode. Benchmark time includes the encoder layout checks.
 Run CPU tests with NumPy available via
 `python3 -B -m unittest discover -s scripts -p 'test_bench_ocr_varlen.py'`.
 Dispatch tests use stand-ins and never execute a CUDA kernel.
+
+## Development comparison protocol
+
+Use runner `afcfcd6`, which permits the null video placeholder forwarded
+during still-image generation, and only the `varlen43b-` runs. The
+scorer binds the five-image smoke audit by SHA-256 and checks its runtime
+and GPU against both complete audits. Use the original anonymous order
+of all 499 verified BN-HTRd development lines with v1 and batch size 8
+(including the final three lines), and all 128 printed development images
+with base and batch size 16. Use the same reserved L40S throughout.
+Measure each split in two separate sweeps of fresh processes.
+
+| Mode | Vision | Decoder |
+| --- | --- | --- |
+| dynamic | Stock | Dynamic |
+| fused | Packed | Dynamic |
+| graph | Stock | Existing graph |
+| fgraph | Packed | Existing graph |
+
+Use the table order for sweep 1 and its reverse for sweep 2. Validate
+order within each split independently. Under `$RESULTS`, name audits
+`varlen43b-{bn,print}-audit`, the smoke `varlen43b-smoke-audit`, and
+runs `varlen43b-{bn,print}-{1,2}-{mode}`. Score locally with no model
+loaded. Use `--audit-only` to check both full audits before scoring.
+
+```sh
+python3 -B eval/ocr_varlen.py "$VERIFIED_BN/val" "$PRINT_DEV" "$RESULTS" --audit-only
+python3 -B eval/ocr_varlen.py "$VERIFIED_BN/val" "$PRINT_DEV" "$RESULTS"
+```
+
+Compare fused against dynamic and fgraph against graph within sweep.
+Also compare graph against dynamic and fgraph against fused to check
+whether the decoder changes observed answers. Report repeat differences
+within mode. Include every line. Preserve decimal scripts and leading
+zeroes. Score BN using `hw_score.hn` and print using `gcer.norm`, with
+grapheme and whitespace-word edits, exact gains and losses, changes to
+raw, stripped and normalized text, output lengths, caps, blanks and
+decimal sequences. Compare decimal values digit by digit and count
+script-only changes separately. Use raw text for the digit checks to
+retain evidence the handwriting normalizer might remove. In the two
+same-decoder comparisons, also count output changes by whether that
+image's audited BF16 projection changed. This is a descriptive
+cross-tabulation since the feature audit runs in its own process.
+Decode lengths on other images can also change the number of padded
+generation steps in a shared batch. This comparison cannot isolate a
+causal effect of an individual image's feature changes.
+
+Treat repeat predictions as repeated measurements of the same examples.
+For each within-sweep quality comparison, calculate paired percentile
+ranges for the change in aggregate GER, WER and exact percentage.
+Resample complete clusters with replacement and recompute the denominators
+in every draw. Enumerate all 256 draws of four BN writer folders and
+report the range after omitting each folder in turn. For print take
+10,000 seeded draws of 32 reference strings, keeping each string's
+four renderings together. Use nearest ranks at 2.5% and 97.5%. These
+ranges describe sensitivity within the development inputs. Four folders
+and four repeating print templates offer little support for broader
+inference. Equal results on the observed examples cannot prove equivalence.
+
+Pool throughput as total measured images divided by total wall seconds.
+Report individual sweep ratios and token/decode workload even if text
+changes. Call a speed ratio output-matched only when all four prediction
+files in the two-arm comparison are byte-identical. Two sweeps cannot
+establish a timing confidence interval. Record allocator peaks separately
+from device headroom. Keep diagnostics offline and exclude all development
+references, images and predictions from the repository.
+
+The CPU scorer pins the revised smoke and both full audits, checks each
+image's prompt count against its projected length plus the common prompt
+overhead, and reconstructs graph captures and replays including warmup.
+Run its synthetic tests with
+`python3 -B -m unittest discover -s eval -p 'test_ocr_varlen.py'`.
