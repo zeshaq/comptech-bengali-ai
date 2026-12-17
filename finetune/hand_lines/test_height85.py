@@ -7,6 +7,7 @@ if READY:
     import torch
     import check_height85 as probe
     import height85 as h
+    import fit_height85 as fit
 
 
 @unittest.skipUnless(READY,"Requires Torch and safetensors")
@@ -42,6 +43,21 @@ class Tests(unittest.TestCase):
             self.assertTrue(torch.isfinite(grad).all())
             opt.step()
             self.assertEqual(bool(net.vision.height.weight.count_nonzero()),mode=="adaptive")
+
+    def test_training_receipt(self):
+        self.assertEqual(set(fit.sources()),{"fit_variation.py","writer_variation.py","fit_line.py",
+                         "line_crnn.py","order.py","height85.py","check_height85.py","fit_height85.py"})
+        state = {h.GATE:torch.zeros((8,128,1,1))}
+        self.assertEqual(fit.final_norm(state,"uniform"),0.)
+        with self.assertRaises(ValueError):
+            fit.final_norm(state,"adaptive")
+        state[h.GATE][7,66] = 2.
+        self.assertEqual(fit.final_norm(state,"adaptive"),2.)
+        with self.assertRaises(ValueError):
+            fit.final_norm(state,"uniform")
+        state[h.GATE][1,10] = float("nan")
+        with self.assertRaises(ValueError):
+            fit.final_norm(state,"adaptive")
 
     def test_guards(self):
         with self.assertRaises(ValueError):
