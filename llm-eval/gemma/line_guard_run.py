@@ -10,9 +10,9 @@ import line_roles_run as prior
 from line_roles_run import prompts, runner
 from receipt_run import canonical, digest, require
 
-PAGES = "a48efe00a43b2c8176a67534e9f4239fb1146121a5b8ce9e7d9ec80ed8088ef7"
-ORIGINAL = "16e27a572c3a23728808984b8d6d0973fdb1820252c3712d34911c63cb89d14b"
-TEXTS = "ada8eba82fe52563cbb1db6b116f2544f6e849dd460bf6c4ffd9a986871525fa"
+PAGES = "e091c0da6e62b0cf645aecfbdbaceb2af54b5ed10b5c418f799dfff73b23d96d"
+ORIGINAL = "4517964a47eba7feb09579fdc79f9f852321f9f0521cf7653b3a828e3f1f2e87"
+TEXTS = "a03266e7ac7ede308b03cd8d25ecf7ccada04ea75b5cffff1d9dc00c089aedb6"
 DECODERS = ("free", "schema")
 MODES = tuple((prompt, decoder) for prompt in prompts.CONDITIONS for decoder in DECODERS)
 ORDERS = ((0, 1, 3, 2), (1, 2, 0, 3), (2, 3, 1, 0), (3, 0, 2, 1))

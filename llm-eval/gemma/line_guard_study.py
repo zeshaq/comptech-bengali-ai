@@ -8,14 +8,14 @@ import os
 from pathlib import Path
 
 import line_guard_run as run
-import line_guard_set as fixture
+import line_guard_b_set as fixture
 import line_roles_metrics as metrics
 from line_roles_study import FILES
 from receipt_run import canonical, digest, require
 from role_study import IMAGE, MODELS, SOFTWARE, memory, private, read, strict
 
-DATA = "558fd2e1b5bedf37a7bff91755239b511e7330f2b9805d902ed12f3874ff8d07"
-ENCODED = "71e2b08a30342c5feda356a978704f51162624a877719da3b5b743f16ad79d56"
+DATA = "3166bbdaacffe7bd3d4370c09abe83e4d6fd73138c2a75ed37cf87d1df2fbeb1"
+ENCODED = "1fc702632d50ebd101b529d6b4f5793c4dccc668f04c19c155233ea80c7a8fc5"
 LIMITS = (348, 478, 394824)
 
 
@@ -26,9 +26,9 @@ def plan(stage, folder):
     stream = run.blind(read(stage/"inputs/pages.jsonl"), run.PAGES)
     check = " ".join(map(str, (len(stream), run.TEXTS, ENCODED, *LIMITS))) + "\n"
     require(all(read(folder/(m+".preflight")) == check.encode() for m in MODELS), "Prompt token drift")
-    files = ("score.py", "line_guard_set.py", "line_guard_study.py", "line_guard_lab.sh",
+    files = ("score.py", "line_guard_b_set.py", "line_guard_study.py", "line_guard_lab.sh",
              "line_guard_token_check.py", "line_roles_study.py", "role_study.py", "LINE-GUARD.md",
-             "LINE-GUARD-RUN.md", *fixture.PINS)
+             "LINE-GUARD-RUN.md", "LINE-GUARD-B.md", *fixture.PINS)
     return dict(data=DATA, inputs=run.PAGES, paired_prompts=run.ORIGINAL, stream=run.TEXTS,
                 tokens=ENCODED, sources=run.sources(), rules=run.rules(), snapshots=run.runner.snapshot.CHECKPOINTS,
                 env=run.runner.ENV, image=IMAGE, software=SOFTWARE, bootstrap=metrics.BOOTSTRAP,

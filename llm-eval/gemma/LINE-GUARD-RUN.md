@@ -1,6 +1,6 @@
 # Receipt selection under a JSON constraint
 
-Freeze this comparison before either checkpoint sees the [new texts](LINE-GUARD.md).
+Freeze this comparison before either checkpoint sees the [rebalanced source pages](LINE-GUARD-B.md).
 Both prompts, both models and both decoders run on every page. Use the
 same eight numbered lines, role and withholding instructions and
 [scoring rules](line_roles_metrics.py) throughout. This is a development
@@ -64,9 +64,9 @@ one can verify the plan, then score the two sealed directories.
 cd llm-eval/gemma
 umask 077
 python3 -B -m unittest discover -p 'test_line_guard*.py'
-python3 -B line_guard_study.py seal "$LAB/guard64" "$LAB/text64"
+python3 -B line_guard_study.py seal "$LAB/guard64b" "$LAB/text64b"
 # Supply the printed digest only after both GPU and CPU runs.
-python3 -B line_guard_study.py score "$LAB/guard64" "$LAB/text64" --pin "$PIN"
+python3 -B line_guard_study.py score "$LAB/guard64b" "$LAB/text64b" --pin "$PIN"
 ```
 
 Use the [launcher](line_guard_lab.sh) with the checkpoint key and
