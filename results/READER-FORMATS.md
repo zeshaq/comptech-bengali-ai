@@ -77,8 +77,8 @@ can be inferred from duplicate occurrences.
 | Artifact | SHA-256 |
 | --- | --- |
 | Anonymous input manifest | `44488a1b01f0254495177a2d0887954db623816d51f28571312ea48c37972854` |
-| Private page ledger | `6ef1324fbf8f2051e5e739753c10e8e42368257436e365942b08615ce2fc5593` |
-| Metadata lock | `61ea13fbab34f68013f45f0bba6a3e01a6c4c08c6561ca3a1ee24d3f5c4556bf` |
+| Private page ledger | `8e3ee7d577f05116cc33dceb3555c27ba21a8bda964ce1a08393312367c8d266` |
+| Metadata lock | `1b1d9309df2ccc84498b6a6d12274c46557c60c9cfc230bac49fee81f6684c18` |
 | Recognizer | `ec1743266c538b05aeac95ae9a987f253d3c0415a6c6c490efc39d79027448f2` |
 | Prior confidence estimator | `e3c2ee9a15fab3e56ed5069ce9210aec49faa99189798b4c6d651838336e1d61` |
 
