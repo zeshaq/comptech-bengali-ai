@@ -7,6 +7,13 @@ tuning, checkpoint selection and release decisions. Do not transfer
 crops, private manifests, hashes or predictions to any other machine,
 service, repository or log. Anonymous filenames do not redact pixels.
 
+**Workstation result.** Stock handwriting v1 made the fewest grapheme
+edits across both rounds, 602 against 4,299 reference graphemes.
+Only 51 of 170 lines were exact. It changed digits on 30 of the 44
+lines containing digits. [Full results](#completed-workstation-study)
+include all failures, both normalization rules and a separate check
+of the effect of capped answers.
+
 ## Scope and integrity
 
 The [historical builder](../finetune/v2/build_real_test.py) selected
@@ -182,3 +189,199 @@ edits apart**, even though their reference error totals differed by
 only 23. Output token counts changed on 46 handwriting lines and one
 printed line. A change this large can obscure a small training effect.
 Do not transfer the workstation scores to an L40S service estimate.
+
+## Completed workstation study
+
+The seven runs on 17 December 2026 used `dceb788`. The launcher
+restarted after an interruption with the original lock. The final
+scorer checked all seven completed runs, their order, software, inputs,
+adapters and prompt lengths under that same lock. The measured times
+below sum the warm batches for each completed run. They exclude the
+interruption, model load and warmup. Peak RSS is per process, rounded
+up to MiB.
+
+Base and v1 are the stock controls. Paired, Fields and Vision denote
+the full `paired10`, `fields11` and `vision12` adapters respectively.
+**Every capped answer counts in full.** A cap means the model reached
+256 generated tokens without an end token. An end token in the last
+slot counts as a normal stop.
+
+| Model | Script exact / 170 | Script GER | Legacy exact / 170 | Legacy GER | Caps | Seconds | Peak RSS MiB |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Base | 18 | 44.62% | 20 | 35.69% | 2 | 445.24 | 4,633 |
+| v1 | 51 | 14.00% | 62 | 12.71% | 0 | 517.95 | 4,884 |
+| Paired base | 22 | 38.45% | 22 | 32.96% | 1 | 448.78 | 4,772 |
+| Paired v1 | 36 | 28.38% | 43 | 27.74% | 2 | 551.77 | 4,797 |
+| Fields base | 22 | 48.17% | 22 | 48.90% | 3 | 413.65 | 4,681 |
+| Fields v1 | 40 | 29.08% | 47 | 28.46% | 2 | 444.86 | 4,757 |
+| Vision base | 24 | 38.24% | 24 | 38.22% | 2 | 373.73 | 4,821 |
+
+Removing all six conflicting labels together left v1 at **539 edits
+in 4,232 graphemes**, with 50 of 164 lines exact. With only the 129
+high-confidence labels in that subset, v1 had 360 edits in 3,489
+graphemes and 42 exact lines. Stock v1 and Paired base each returned
+different normalized readings on one of the three identical-image
+pairs under both scoring rules. All other runs agreed within every pair.
+Repeating the first batch checks that batch alone. Identical pixels
+elsewhere can have different batch companions.
+
+### Error counts on all 170 lines
+
+Cells with a slash show **script / legacy** counts. Code point denominators
+are 6,582 / 6,461. Both rules found 413 reference conjuncts and the
+same number correct per model. A raw answer counts as empty if it
+contains only whitespace or no characters. Normalization can also
+remove every character in a nonempty answer.
+
+| Model | Code point edits | Correct conjuncts | Raw empty | Empty | Low overlap | Digit value changed | Script alone | Digits introduced |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Base | 2548/2120 | 232 | 0 | 0/2 | 12/9 | 20/13 | 6 | 3/9 |
+| v1 | 844/775 | 336 | 0 | 0/0 | 6/6 | 18/14 | 12 | 0/0 |
+| Paired base | 2159/1884 | 239 | 1 | 1/2 | 11/9 | 18/13 | 10 | 7/8 |
+| Paired v1 | 1514/1452 | 330 | 0 | 0/1 | 9/8 | 17/14 | 16 | 8/10 |
+| Fields base | 2642/2613 | 240 | 0 | 0/2 | 15/13 | 18/12 | 10 | 6/8 |
+| Fields v1 | 1573/1510 | 329 | 0 | 0/0 | 9/9 | 19/15 | 14 | 6/9 |
+| Vision base | 2324/2278 | 261 | 1 | 1/4 | 14/10 | 17/12 | 12 | 6/7 |
+
+Value changes and changes of script alone count lines among the
+44 / 24 digit-bearing references. Introduced digits count lines among
+the other 126 / 146. The legacy rule recorded zero script-only changes
+for every model. For example, v1 changed decimal values on 18 of 44
+script-preserving references and changed only the digit script on 12
+more. The legacy view reports 14 changes on a different set of 24.
+
+### Grapheme edits by group
+
+Each reference and model column gives **script / legacy** counts.
+Divide a model's edits by the corresponding reference count for pooled
+GER. Insertions can push GER above 100%. Groups overlap. All round two
+rows are conflict-free. The final six rows partition round two.
+
+| Group | Lines | Pages | Reference | Base | v1 | Paired base | Paired v1 | Fields base | Fields v1 | Vision base |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| All | 170 | 23 | 4299/4178 | 1918/1491 | 602/531 | 1653/1377 | 1220/1159 | 2071/2043 | 1250/1189 | 1644/1597 |
+| Round one | 46 | 9 | 758/704 | 626/590 | 313/270 | 619/602 | 835/807 | 877/860 | 852/826 | 297/264 |
+| Round two | 124 | 14 | 3541/3474 | 1292/901 | 289/261 | 1034/775 | 385/352 | 1194/1183 | 398/363 | 1347/1333 |
+| Conflicts | 6 | 3 | 67/67 | 74/74 | 63/63 | 65/65 | 81/81 | 54/54 | 86/86 | 58/58 |
+| Round one without conflicts | 40 | 9 | 691/637 | 552/516 | 250/207 | 554/537 | 754/726 | 823/806 | 766/740 | 239/206 |
+| All without conflicts | 164 | 23 | 4232/4111 | 1844/1417 | 539/468 | 1588/1312 | 1139/1078 | 2017/1989 | 1164/1103 | 1586/1539 |
+| High without conflicts | 129 | 19 | 3489/3416 | 1182/1129 | 360/302 | 1280/1010 | 985/939 | 1706/1684 | 1002/957 | 1261/1227 |
+| High | 134 | 19 | 3541/3468 | 1233/1180 | 407/349 | 1331/1061 | 1048/1002 | 1746/1724 | 1068/1023 | 1306/1272 |
+| Medium | 36 | 10 | 758/710 | 685/311 | 195/182 | 322/316 | 172/157 | 325/319 | 182/166 | 338/325 |
+| Round one high | 36 | 9 | 540/496 | 510/480 | 207/169 | 515/502 | 768/743 | 775/762 | 766/744 | 212/186 |
+| Round one medium | 10 | 6 | 218/208 | 116/110 | 106/101 | 104/100 | 67/64 | 102/98 | 86/82 | 85/78 |
+| Round two high | 98 | 10 | 3001/2972 | 723/700 | 200/180 | 816/559 | 280/259 | 971/962 | 302/279 | 1094/1086 |
+| Round two medium | 26 | 4 | 540/502 | 569/201 | 89/81 | 218/216 | 105/93 | 223/221 | 96/84 | 253/247 |
+| Typed | 29 | 3 | 1341/1339 | 174/172 | 24/19 | 80/79 | 46/41 | 438/437 | 87/83 | 400/399 |
+| Clean | 48 | 5 | 1356/1329 | 468/454 | 102/89 | 368/363 | 158/142 | 436/428 | 164/145 | 337/329 |
+| Hard | 29 | 3 | 554/546 | 506/135 | 106/102 | 183/181 | 104/101 | 185/183 | 88/85 | 490/485 |
+| Table | 6 | 1 | 84/54 | 7/7 | 8/2 | 15/15 | 12/3 | 10/10 | 11/2 | 9/9 |
+| Other (4) | 4 | 1 | 150/150 | 113/113 | 24/24 | 104/104 | 33/33 | 103/103 | 37/37 | 82/82 |
+| Other (8) | 8 | 1 | 56/56 | 24/20 | 25/25 | 284/33 | 32/32 | 22/22 | 11/11 | 29/29 |
+
+The eight-line group shows how sensitive totals can be to scoring
+rules. Paired base had 284 script-preserving edits against 56 reference
+graphemes there, compared with 33 under the legacy rule. No answer
+in that group hit the cap. Keeping both normalizations exposes this
+difference without attributing a cause to a particular reading.
+
+### Paired results
+
+Changes are in GER percentage points. A negative change means fewer
+edits. The script and legacy changes use all 170 lines. The final
+two columns use the 124 second-round lines with script preserved and
+the 14-page resampling procedure above. Gains and losses count exact
+lines under the script-preserving rule.
+
+| Comparison | Gained/lost | Script change | Legacy change | Round two change | Round two 95% interval |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Base → v1 | 39/6 | −30.61 | −22.98 | −28.33 | [−54.51, −11.53] |
+| Base → Paired base | 10/6 | −6.16 | −2.73 | −7.29 | [−33.70, +20.19] |
+| v1 → Paired v1 | 2/17 | +14.38 | +15.03 | +2.71 | [+0.99, +5.65] |
+| Base → Fields base | 10/6 | +3.56 | +13.21 | −2.77 | [−31.73, +16.99] |
+| v1 → Fields v1 | 3/14 | +15.07 | +15.75 | +3.08 | [−0.53, +6.93] |
+| Base → Vision base | 11/5 | −6.37 | +2.54 | +1.55 | [−25.93, +24.88] |
+| Paired base → Fields base | 1/1 | +9.72 | +15.94 | +4.52 | [−23.94, +25.98] |
+| Paired v1 → Fields v1 | 4/0 | +0.70 | +0.72 | +0.37 | [−2.50, +2.92] |
+| Paired base → Vision base | 6/4 | −0.21 | +5.27 | +8.84 | [−20.31, +32.39] |
+
+The next counts give errors **introduced / resolved** on the same
+170 script-preserving rows. A change between two error types can
+resolve one and introduce another on the same line.
+
+| Comparison | Empty | Cap | Low overlap | Digit error | Value | Script alone | Spurious digits |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Base → v1 | 0/0 | 0/2 | 2/8 | 6/2 | 4/6 | 8/2 | 0/3 |
+| Base → Paired base | 1/0 | 1/2 | 6/7 | 3/1 | 2/4 | 5/1 | 5/1 |
+| v1 → Paired v1 | 0/0 | 2/0 | 4/1 | 4/1 | 2/3 | 5/1 | 8/0 |
+| Base → Fields base | 0/0 | 3/2 | 10/7 | 3/1 | 2/4 | 5/1 | 4/1 |
+| v1 → Fields v1 | 0/0 | 2/0 | 6/3 | 4/1 | 2/1 | 4/2 | 6/0 |
+| Base → Vision base | 1/0 | 2/2 | 7/5 | 3/0 | 2/5 | 6/0 | 4/1 |
+| Paired base → Fields base | 0/1 | 2/0 | 6/2 | 1/1 | 1/1 | 0/0 | 0/1 |
+| Paired v1 → Fields v1 | 0/0 | 0/0 | 3/3 | 1/1 | 2/0 | 0/2 | 0/2 |
+| Paired base → Vision base | 0/0 | 2/1 | 8/5 | 1/0 | 2/3 | 3/1 | 1/2 |
+
+### Post hoc sensitivity to long generations
+
+Twelve cap events occurred on eight distinct rows. None belonged to
+the six conflicting rows. Starting from the 164 conflict-free rows,
+remove those same eight rows from **every** model. That removes 119
+reference graphemes, leaving 156 rows and 4,113 script-preserving
+graphemes. The first numeric column counts edits on each model's own
+capped rows before the exclusion. All remaining columns use the common
+156 rows. This subset depends on model outputs and cannot replace the
+prespecified comparison.
+
+| Model | Edits on own capped rows | Common edits | Common exact | Common GER |
+| --- | ---: | ---: | ---: | ---: |
+| Base | 635 | 1124 | 18 | 27.33% |
+| v1 | 0 | 487 | 50 | 11.84% |
+| Paired base | 254 | 1214 | 22 | 29.52% |
+| Paired v1 | 512 | 597 | 35 | 14.51% |
+| Fields base | 855 | 1057 | 22 | 25.70% |
+| Fields v1 | 511 | 587 | 39 | 14.27% |
+| Vision base | 568 | 907 | 24 | 22.05% |
+
+After the locked `--score` check above, run the following from the
+same checkout on the same workstation with unchanged private files.
+It recalculates the extra totals in memory. The standard report keeps
+every row.
+
+```sh
+PYTHONPATH=eval python3 -B - "$TESTSETS" "$WORK/runs" <<'PYTHON'
+from pathlib import Path
+import sys
+import historical_lines as lines
+from historical_runs import ADAPTERS, PARENTS, load_run
+
+private, manifest = lines.prepare(Path(sys.argv[1]))
+predictions = {
+    tag: load_run(Path(sys.argv[2]) / tag / "run", manifest, cpu=True,
+                  allow_adapter=tag in ADAPTERS, adapter_parents=(parent,))[1]
+    for tag, parent in PARENTS.items()
+}
+measures = {
+    tag: [lines._measure(label, row, lines.hn)
+          for label, row in zip(private, rows, strict=True)]
+    for tag, rows in predictions.items()
+}
+keep = [i for i in lines._groups(private)["conflict_free"]
+        if not any(rows[i]["caps"] for rows in measures.values())]
+assert len(keep) == 156
+for tag, rows in measures.items():
+    assert sum(rows[i]["g_ref"] for i in keep) == 4113
+    print(tag, sum(r["g_err"] for r in rows if r["caps"]),
+          sum(rows[i]["g_err"] for i in keep), sum(rows[i]["exact"] for i in keep))
+PYTHON
+```
+
+**Interpretation.** The ranking changed when capped rows were
+excluded. Fields base had 153 more edits than Base on all rows and
+67 fewer on the common subset. Both v1 adapters still had more edits
+and fewer exact lines than stock v1 on that subset. In round two,
+none of the three v1 runs hit the cap. Stock v1 read 45 of 124 lines
+exactly, Paired v1 read 30 and Fields v1 read 34.
+
+**Decision.** Keep the historical diagnostic isolated. These reused,
+selected crops cannot qualify a checkpoint for Reader, justify an
+acceptance threshold or establish page-level performance.
