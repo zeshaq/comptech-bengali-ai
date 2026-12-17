@@ -13,7 +13,7 @@ import cases
 import snapshot
 from inference import EOS, SCHEMA, Vllm, decode
 from run import main, prompt_ids
-from score import (INPUTS, SCORER, case_fingerprint, comparison_key, decoding, fingerprint,
+from score import (INPUTS, SCORER, case_fingerprint, comparison_key, decoding, fingerprint, gpu_samples,
                    receipt_score, rescore, span, summarize, wording_score)
 
 
@@ -174,6 +174,25 @@ class ReceiptTests(unittest.TestCase):
             rows[0]["tokens"] = bad
             with self.assertRaises(ValueError):
                 summarize("smoke", [{"seconds": 1, "rows": rows}])
+
+    def test_gpu_samples_follow_device_identity_and_report_no_uuids(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            manifest = {"gpus": ["L40S", "L40S"]}
+            (root / "image").write_text("test/image@sha256:" + "0" * 64)
+            (root / "inventory.csv").write_text(
+                "uuid, name, driver_version\nGPU-B, L40S, 580\nGPU-A, L40S, 580\n")
+            sample = "time, GPU-A, 200, 100, 210\n"
+            (root / "gpu.csv").write_text(sample)
+            with self.assertRaisesRegex(ValueError, "missing GPU"):
+                gpu_samples(root, manifest)
+            (root / "gpu.csv").write_text(sample + "time, GPU-B, 100, 80, 200\n" + sample)
+            _, stats = gpu_samples(root, manifest)
+            self.assertEqual(stats["sampled_peak_MiB"], [100, 200])
+            self.assertNotIn("GPU-A", json.dumps(stats))
+            (root / "gpu.csv").write_text(sample.replace("GPU-A", "GPU-C"))
+            with self.assertRaisesRegex(ValueError, "unexpected GPU"):
+                gpu_samples(root, manifest)
 
 
 class LoaderTests(unittest.TestCase):

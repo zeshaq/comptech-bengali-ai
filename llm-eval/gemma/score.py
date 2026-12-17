@@ -1,6 +1,7 @@
 """Dependency-free, fail-closed receipt scorer and separate lexical diagnostics."""
 
 import argparse
+import csv
 import hashlib
 import json
 import math
@@ -171,6 +172,29 @@ def comparison_key(manifest):
             manifest["packages"], manifest["cuda"], manifest["gpus"])
 
 
+def gpu_samples(root, manifest):
+    """Match lab.sh's NVIDIA samples to the reserved cards. Keep UUIDs private."""
+    with (root / "inventory.csv").open(encoding="utf-8") as stream:
+        inventory = list(csv.DictReader(stream, skipinitialspace=True))
+    cards = tuple((r["uuid"], r["driver_version"]) for r in inventory)
+    peaks = {uuid: 0 for uuid, _ in cards}
+    if (len(peaks) != len(cards) or [r["name"] for r in inventory] != manifest["gpus"]
+            or not all(uuid and driver for uuid, driver in cards)):
+        raise ValueError("GPU inventory mismatch")
+    with (root / "gpu.csv").open(encoding="utf-8") as stream:
+        for _, uuid, used, _, _ in csv.reader(stream, skipinitialspace=True):
+            if uuid not in peaks or not used.isdecimal():
+                raise ValueError("unexpected GPU sample")
+            peaks[uuid] = max(peaks[uuid], int(used))
+    if not all(peaks.values()):
+        raise ValueError("missing GPU allocation samples")
+    image = (root / "image").read_text("utf-8").strip()
+    if not re.fullmatch(r"[\w/-]+@sha256:[0-9a-f]{64}", image):
+        raise ValueError("missing container image digest")
+    return (cards, image), {"sampled_peak_MiB": list(peaks.values()), "image": image,
+                            "drivers": [driver for _, driver in cards]}
+
+
 def summarize(split, batches, evidence_file=None):
     """Score every case exactly once in fixed order. Incomplete runs never qualify."""
     cases = SPLITS[split]()
@@ -242,11 +266,15 @@ def rescore(directory):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description="Re-score runs and check prompt/decoding parity")
     parser.add_argument("directories", nargs="+", type=Path)
+    parser.add_argument("--gpu", action="store_true", help="verify lab device samples and compare physical GPUs")
     args = parser.parse_args()
     comparison = None
     for directory in args.directories:
         manifest, summaries = rescore(directory)
         settings = comparison_key(manifest)
+        if args.gpu:
+            hardware, summaries["gpu"] = gpu_samples(directory.parent, manifest)
+            settings += (hardware,)
         if comparison is not None and settings != comparison:
             parser.error("different code, ordered inputs, tokenization, decoding, batch size, runtime or GPUs")
         comparison = settings
