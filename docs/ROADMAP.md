@@ -210,6 +210,9 @@ two printed numbers. Preserve stock vision as the reference.
 [Graphing the entire greedy step](../results/OCR-GREEDY.md) added
 0.82% and 3.00% respectively with exact returned token parity.
 Delaying completion checks until every eighth step slowed both panels.
+[Preparing the next batch](../results/OCR-LOOKAHEAD.md) overlapped
+generation and increased offline throughput by 8.20% on handwriting
+and 5.30% on print. The print p95 batch time rose by 0.89 ms.
 Strict training with input prefetch preserved all 1,316 readings on the
 development probes. With a [separate fixed batch schedule](../results/OCR-PACKED-TRAINING.md),
 reusing frozen visual features improved training throughput by 30.6%

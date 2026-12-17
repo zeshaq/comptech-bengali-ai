@@ -30,6 +30,9 @@ device before any new work.
   [Practicing alphanumeric codes](../results/PRINTED-ALPHA.md) improved
   multi-letter fields but lost three correct ordinary digit sequences
   per fit. Keep the original reader and the numeric controls.
+* For ordered offline inference sweeps, [prepare one batch ahead](../results/OCR-LOOKAHEAD.md)
+  with the measured decoder settings. Keep serialized preparation for
+  the control. Verify input tensor and output token parity for new workloads.
 * For repeated training use an identical numerical control. [Strict input
   prefetch](../results/OCR-INPUT-PREFETCH.md) reproduced both learned
   tensors and all development answers. [Projection reuse](../results/OCR-PACKED-TRAINING.md)
