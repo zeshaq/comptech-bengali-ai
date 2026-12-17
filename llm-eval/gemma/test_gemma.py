@@ -30,6 +30,11 @@ class ReceiptTests(unittest.TestCase):
         dev = cases.development()
         test = cases.evaluation()
         self.assertEqual(len(test), 48)
+        roles = cases.role_test()
+        self.assertEqual(len(roles), 64)
+        self.assertEqual(len({case.key for case in roles}), len(roles))
+        self.assertTrue(all(case.prompt == cases.EXTRACT + case.source for case in roles))
+        test += roles
         self.assertEqual(len({case.source for case in dev + test}), len(dev + test))
         for case in dev + test:
             self.assertTrue(case.prompt.endswith(case.source))
