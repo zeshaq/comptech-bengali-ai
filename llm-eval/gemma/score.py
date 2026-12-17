@@ -61,20 +61,27 @@ def span(source, value):
     return [start, start + len(value)]
 
 
-def receipt_score(case, text, stopped=True):
-    result = Counter(rows=1, present=sum(v is not None for v in case.reference),
-                     absent=case.reference.count(None))
+def parse_receipt(text):
+    """Strict syntax and schema only. No access to source or references."""
     try:
         answer = json.loads(text, parse_constant=reject_constant, object_pairs_hook=unique_object)
     except (ValueError, RecursionError):
-        result["invalid_json"] = 1
-        return result, {}
-    result["json"] = 1
+        return None, "invalid_json"
     if not (isinstance(answer, dict) and set(answer) == set(FIELDS)
             and all(v is None or isinstance(v, str) and v.strip() for v in answer.values())):
-        result["invalid_schema"] = 1
-        return result, {}
+        return None, "invalid_schema"
+    return answer, None
 
+
+def receipt_score(case, text, stopped=True):
+    result = Counter(rows=1, present=sum(v is not None for v in case.reference),
+                     absent=case.reference.count(None))
+    answer, error = parse_receipt(text)
+    if error != "invalid_json":
+        result["json"] = 1
+    if error:
+        result[error] = 1
+        return result, {}
     result["schema"] = 1
     evidence = {}
     for field, expected in zip(FIELDS, case.reference, strict=True):
