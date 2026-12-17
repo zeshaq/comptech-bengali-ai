@@ -80,3 +80,48 @@ line throughput, batch p50 and p95 latency, allocator peaks, changed
 boxes, raw strings, score differences and crossings at 0.90 and 0.99.
 Record changes even if they do not affect the overall accuracy.
 These runs are separate from the first single pass above.
+
+### Results on one L40S
+
+Both passes produced identical prediction files at each fixed batch size.
+Across sizes, every raw reading and every box stayed identical. Scores
+varied for most of the 4,732 emitted words, but no score crossed 0.90 or
+0.99. The [independent validator](../eval/printed_batches.py) checked
+all eight runs against the frozen development inventory, model, code,
+GPU identity, run order and raw prediction digests.
+
+| Batch | Pooled lines/s | Batch median ms, forward / reverse | Batch p95 ms, forward / reverse | Peak allocated / reserved MiB | Changed scores vs batch 1 | Max absolute change |
+| ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 1 | 230.25 | 4.3 / 4.3 | 5.9 / 6.0 | 90 / 234 | 0 | 0 |
+| 8 | 704.30 | 9.9 / 10.1 | 22.2 / 22.5 | 136 / 630 | 4,365 | 0.00185 |
+| 32 | 1,060.10 | 29.2 / 29.6 | 39.3 / 39.3 | 243 / 1,202 | 4,395 | 0.00147 |
+| 128 | 1,233.33 | 101.8 / 99.0 | 160.1 / 150.4 | 434 / 794 | 4,414 | 0.00153 |
+
+Batch 128 delivered **5.36×** the throughput of batch one. It had only
+17 batches per run, so its p95 is the largest observation. Batch 32
+achieved 86% of the largest batch's throughput with a shorter batch wait.
+These measurements exclude queueing and page preparation. A preflight
+checked for active processes and acquired the device lock. Receipts
+alone cannot prove exclusive GPU use throughout each run.
+
+## Additional Bengali recognition examples
+
+At `e56e197` the [supplement loader](../finetune/printed_words/supplement.py)
+fixed two training schedules. Both extend the original 75,776 words to
+135,776, still with 20 epochs and batch 192 (14,160 recognition updates).
+The control samples repeated shuffled passes over 28,584 Bengali word
+occurrences. The treatment uses 60,000 [newly rendered strings](../finetune/printed_words/SYLLABLES.md)
+at `403f3db`, including 46,676 with conjuncts and 12,021 with punctuation.
+They combine Bengali syllables and need not be dictionary words.
+No full or punctuation-stripped token duplicated a training or
+development word. The image and full-line hash checks also excluded
+overlap with the separate evidence study. All examples retained enough
+CTC frames under the largest shrink factor.
+
+Only recognition examples vary between these two schedules. Use the
+final weights and the same batch-32 inference at `1337e86`. Compare
+jointly read and located words, exact ordered lines, conjuncts, both
+numeral scripts, misses, extras, blanks and confident errors. Prefer the
+highest development joint word count for the subsequent independent
+check, breaking ties by exact lines and then the smaller training set.
+Retain the first model as a reference.
