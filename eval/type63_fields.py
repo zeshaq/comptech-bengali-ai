@@ -4,8 +4,6 @@ from collections import Counter
 from hashlib import sha256
 from io import BytesIO
 from itertools import groupby, product
-import json
-import os
 from pathlib import Path
 from random import Random
 from string import ascii_letters, digits
@@ -212,3 +210,210 @@ def summary(rows):
                        "size_"+str(r["size"]), "ink_"+str(r["ink"]), "focal_"+str(r["protected"])))
         counts.update(leading=int(r["leading"]), bengali_focus=int(r["bengali"][r["focus"]]))
     return dict(counts)
+
+
+class Redraw(Exception):
+    """Only declared quality exclusions may replace a complete group."""
+
+
+def faces(row, label):
+    active = {c in old.vocabulary.BN_DIGITS for c in label}
+    latin = [f"{f}-{row['latin_weight']}" for f in LATIN] if False in active else [None]
+    bengali = [f"{f}-{row['bengali_weight']}" for f in BENGALI] if True in active else [None]
+    return product(latin, bengali)
+
+
+def shape(label, face, bengali_face, size):
+    """RAQM within actual font runs. Keep fractional advances until placing each run."""
+    cursor, start = 0., 0
+    runs, pieces = [], []
+    for bengali, chars in groupby(label, lambda c: c in old.vocabulary.BN_DIGITS):
+        segment = "".join(chars)
+        name = bengali_face if bengali else face
+        f = old.font(name, size, bengali)
+        lang = "bn" if bengali else "en"
+        data, (x, y) = f.getmask2(segment, mode="L", anchor="ls", language=lang)
+        mask = Image.frombytes("L", data.size, bytes(data))
+        box = mask.getbbox()
+        if not box or mask.getextrema()[1] < 128:
+            raise Redraw("invisible_run")
+        end = start+len(segment)
+        runs.append(dict(start=start, end=end, font=name))
+        pieces.append((mask.crop(box), round(cursor)+x+box[0], y+box[1]))
+        cursor += f.getlength(segment, language=lang)
+        start = end
+    return runs, pieces
+
+
+def measure(image, bg, label):
+    """Observe from pixels exactly as a known field, independent of the reference box."""
+    delta = ImageChops.difference(image, bg)
+    box = delta.getbbox()
+    if (not box or min(*box[:2], image.width-box[2], image.height-box[3]) < 4
+            or delta.getextrema()[1] < 90):
+        raise Redraw("faint_or_clipped")
+    line = ink.Line.observe(np.asarray(image))
+    if not line.extent or not old.located(line.extent, box):
+        raise Redraw("extent")
+    x, y, u, v = line.extent
+    crop, frames = line.word(line.extent)
+    width = round((u-x)*28/(v-y))
+    normalized = min(248, max(16, width))
+    check(frames == (normalized+11)//4, "Changed normalization")
+    if frames < len(label)+sum(a == b for a, b in zip(label, label[1:])):
+        raise Redraw("ctc_frames")
+    return dict(words=[dict(text=label, box=list(box))], extent=list(line.extent), natural_width=width,
+                normalized_width=normalized, frames=frames, crop_sha256=sha256(crop.tobytes()).hexdigest())
+
+
+def render(row):
+    """Keep paper, baseline, left origin and canvas common before horizontal condensation."""
+    shapes = []
+    shared = {k: row[k] for k in ("group", "script", "size", "ink", "latin_weight", "bengali_weight",
+                                  "focus", "role", "leading", "retained")}
+    for view, slots in edits(row).items():
+        label = row["labels"][view]
+        for face, bn_face in faces(row, label):
+            runs, pieces = shape(label, face, bn_face, row["size"])
+            meta = dict(shared, label=label, view=view, neighbor=row["slots"][1], slots=list(slots),
+                        face=face, bengali_face=bn_face, runs=runs, kind="code", blank=False)
+            shapes.append((meta, pieces))
+    pieces = [p for _, runs in shapes for p in runs]
+    rng = Random(row["group"])
+    x0 = rng.randint(9, 17)-min(x for _, x, _ in pieces)
+    baseline = rng.randint(9, 17)-min(y for _, _, y in pieces)
+    w = x0+max(x+m.width for m, x, _ in pieces)+rng.randint(9, 17)
+    h = baseline+max(y+m.height for m, _, y in pieces)+rng.randint(9, 17)
+    check(w <= 2048 and h <= 256, "Unexpected page dimensions")
+    bg = Image.new("L", (w, h), rng.randint(231, 253))
+    fields = []
+    for meta, runs in shapes:
+        image = bg.copy()
+        for mask, x, y in runs:
+            left, top = x0+x, baseline+y
+            image.paste(row["ink"], (left, top, left+mask.width, top+mask.height), mask)
+        fields.append((meta, image, measure(image, bg, meta["label"])))
+    target = round(.85*min(info["normalized_width"] for _, _, info in fields))
+    for meta, image, info in fields:
+        x, y, u, v = info["extent"]
+        scaled = round(w*target*(v-y)/(28*(u-x)))
+        check(0 < scaled < w, "Invalid compression")
+        condensed = bg.copy()
+        condensed.paste(image.resize((scaled, h), Image.Resampling.BILINEAR), ((w-scaled)//2, 0))
+        reduced = measure(condensed, bg, meta["label"])
+        if 20*reduced["normalized_width"] > 19*info["normalized_width"]:
+            raise Redraw("width")
+        for mode, field, metrics, strip in zip(WIDTHS, (image, condensed), (info, reduced), (w, scaled), strict=True):
+            data = BytesIO()
+            field.save(data, format="PNG")
+            raw = data.getvalue()
+            digest = sha256(raw).hexdigest()
+            pixels = sha256(f"{w}x{h}\0".encode()+field.tobytes()).hexdigest()
+            ref = dict(meta, **metrics, width_mode=mode, target_width=target, strip_width=strip,
+                       width=w, height=h, baseline=baseline, pixel_sha256=pixels,
+                       id=digest, image_sha256=digest, img=digest+".png")
+            yield ref, raw
+
+
+def accept(row, pool, used):
+    """Atomic reservation. Check all four edited values and every rendered setting."""
+    seen = inventory()
+    for label in row["labels"].values():
+        check(admissible(label, pool, "dev") and not admissible(label, pool, "train"),
+              "Changed decimal ownership")
+        merge(seen, keys(label))
+    check(len(seen["labels"]) == len(seen["families"]) == 4
+          and all(not seen[k] & used[k] for k in seen), "Repeated decimal value or spelling")
+    output = []
+    for ref, raw in render(row):
+        for k, prop in (("images", "image_sha256"), ("pixels", "pixel_sha256"), ("crops", "crop_sha256")):
+            pin = ref[prop]
+            if pin in pool[k] or pin in seen[k] or pin in used[k]:
+                raise Redraw(k)
+            seen[k].add(pin)
+        output.append((ref, raw))
+    expected = {"ascii": 32, "bengali": 52, "alternating": 64, "block": 64}
+    check(len(output) == expected[row["script"]], "Incomplete typography group")
+    merge(used, seen)
+    return output
+
+
+def accepted(requested, pool, reserved, used, rejected):
+    """Redraw the digits only. Never reuse even a failed source's planned decimal keys."""
+    for attempt in range(32):
+        row = requested if not attempt else sample(requested, pool, reserved, attempt)
+        try:
+            return row, accept(row, pool, used)
+        except Redraw as why:
+            rejected.append(dict(source=row, reason=str(why)))
+    raise ValueError("Quality exclusions exhausted a group")
+
+
+def coverage(rows, refs):
+    counts = summary(rows)
+    counts["digits"] = dict(Counter(str(int(c)) for r in rows for c in r["labels"]["number"]))
+    counts["letters"] = dict(Counter(c for r in rows for c in r["letters"]))
+    for column in ("face", "bengali_face", "view", "script"):
+        counts[column] = dict(Counter(r[column] or "absent" for r in refs))
+    for mode in WIDTHS:
+        group = [r for r in refs if r["width_mode"] == mode]
+        widths = [r["normalized_width"] for r in group]
+        counts[mode] = dict(count=len(group), min_width=min(widths), max_width=max(widths),
+                            above_cap=sum(r["natural_width"] > 248 for r in group),
+                            min_frames=min(r["frames"] for r in group))
+    return counts
+
+
+def stage(lab, root, verify=None):
+    """Use the same private, exclusive write or full byte-for-byte replay as study 59."""
+    if __package__:
+        from . import print_spacing59 as staging
+    else:
+        import print_spacing59 as staging
+    if verify is not None:
+        old.private(root)
+        check(sha256(old.read(root/"summary.json")).hexdigest() == verify, "Changed summary")
+    hb = old.preflight()
+    pool = history(lab)
+    requested, reserved = plan(pool)
+    store = staging.Storage(root, "inputs", verify is not None)
+    used = inventory()
+    realized, rejected, refs = [], [], []
+    for row in requested:
+        source, records = accepted(row, pool, reserved, used, rejected)
+        realized.append(source)
+        for ref, raw in records:
+            store.save("inputs/"+ref["img"], raw)
+            refs.append(ref)
+    refs.sort(key=lambda r: r["id"])
+    check(len(refs) == 25440 and len(used["families"]) == len(used["labels"]) == 1920
+          and all(not (v & pool[k]) for k, v in used.items()), "Stage overlap or incomplete coverage")
+    blind = [{k: r[k] for k in ink.KEYS} for r in refs]
+    files = {name: store.save(name, packed(data)) for name, data in (
+        ("sources.jsonl", requested), ("realized.jsonl", realized), ("rejected.jsonl", rejected),
+        ("manifest.jsonl", refs), ("inputs/manifest.jsonl", blind))}
+    check(ink.manifest(root/"inputs", files["inputs/manifest.jsonl"]) == blind, "Blind order changed")
+    lists = {k: store.save(k+".sha256", old.lines(sorted(v))) for k, v in used.items()}
+    modules = (prior, prior.prior, old, prior.t, prior.t.sy, old.vocabulary, ink, staging, staging.previous)
+    sources = [Path(__file__), *(Path(m.__file__) for m in modules)]
+    doc = dict(version=VERSION, split="dev", count=len(refs), groups=len(realized), guard=GUARD,
+               coverage=coverage(realized, refs), redraws=dict(Counter(r["reason"] for r in rejected)),
+               python=sys.version.split()[0], pillow=old.pillow, numpy=np.__version__, harfbuzz=hb,
+               raqm=features.version("raqm"), freetype=features.version("freetype2"),
+               fonts=old.FONTS, notices=old.NOTICES, scripts={p.name: ink.digest(p) for p in sources},
+               plan_sha256=PLAN, inputs_sha256=files["inputs/manifest.jsonl"],
+               manifest_sha256=files["manifest.jsonl"], files=files, lists=lists,
+               counts={k: len(v) for k, v in used.items()})
+    pin = store.save("summary.json", packed([doc]))
+    store.finish()
+    return dict(count=len(refs), summary_sha256=pin, inputs_sha256=doc["inputs_sha256"],
+                manifest_sha256=doc["manifest_sha256"], redraws=doc["redraws"])
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("lab", type=Path)
+    parser.add_argument("root", type=Path)
+    parser.add_argument("--verify", metavar="SUMMARY_SHA256")
+    args = parser.parse_args()
+    print(encode(stage(args.lab, args.root, args.verify)))
