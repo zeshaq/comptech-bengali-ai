@@ -125,13 +125,13 @@ def audit(args, train):
 
     torch = train.torch
     torch.manual_seed(train.SEED)
-    rows, dev, sources = train.partitions(args.data, args.rehearsal, args.full)
+    rows, dev, sources = train.partitions(args.data, args.rehearsal, args.full, args.fields)
     snapshot = train.bench.MODELS[args.model]
     folder = train.bench.verify_snapshot(args.lab, snapshot)
     processor = train.tr.AutoProcessor.from_pretrained(
         folder, local_files_only=True, trust_remote_code=False)
     processor.tokenizer.padding_side = "left"
-    probe = [next(r for r in rows if r["img"].startswith(source[1] + "/")) for source in sources]
+    probe = train.probes(rows, sources)
     train.encode(processor, args.data, probe, verify_prefix=True)
 
     def random_state():

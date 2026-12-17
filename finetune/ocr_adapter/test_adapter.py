@@ -35,6 +35,22 @@ class AdapterTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "requires"):
                 train.partitions(folder, rehearsal=False, full=True)
 
+    def test_fields_confined_to_a_separate_training_mix(self):
+        with self.assertRaisesRegex(ValueError, "require"):
+            train.partitions(Path("/absent"), False, fields=True)
+        blank, text = dict(split="negative", ref=""), dict(split="synthetic", ref="০৪")
+        train.validate_label(blank, "paper")
+        train.validate_label(text, "paper", True)
+        for row, group, ink in [(text, "paper", False), (blank, "bn", True),
+                                (dict(text, ref=""), "paper", True),
+                                (dict(blank, ref="৫"), "paper", True)]:
+            with self.assertRaises(ValueError):
+                train.validate_label(row, group, ink)
+        rows = [dict(img="train/a"), dict(img="rehearsal/train/b"),
+                dict(text, img="paper/train/c"), dict(blank, img="paper/train/d")]
+        sources = [train.BPS, train.REHEARSAL[0], ("paper", "paper/train", train.FIELD_SHA)]
+        self.assertEqual(train.probes(rows, sources), [rows[0], rows[1], rows[3], rows[2]])
+
     def test_masks_prompt_and_left_padding_but_includes_eos(self):
         x = torch.tensor([[0, 7, 8, 9, 2], [7, 8, 9, 10, 2]])
         mask = train.target_mask(x, [[9], [9, 10]])

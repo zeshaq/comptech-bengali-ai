@@ -171,3 +171,45 @@ batch size, two epochs and final checkpoint. The four starting-point and
 sample-size combinations are development experiments. Use the same four
 development manifests above and include the two unmodified parents.
 Keep all test splits unmounted, including Bongabdo and BanglaLekha.
+
+## Fixed-size printed field comparison
+
+The [matched development controls](../../results/OCR-FIELD-CONTRAST.md)
+show that an empty answer can suppress short text as well as invented
+readings. Compare the same two parents and both BN training sizes with
+and without `--fields`. Evaluate every final checkpoint on the same
+development sets. The primary question is whether small printed fields
+are omitted less often. Also check false readings on blank paper, exact
+reading of faint and ordinary fields, digit errors on the longer printed
+set and changes to the BPS and BN handwriting scores.
+
+Keep the number, order, canvas dimensions and kind of paper backgrounds
+unchanged. In each of four kinds, retain 64 blanks and add a short printed
+field on the other 64. Use two copies of each combination of font,
+size (18, 22, 32 or 38 px) and opacity (70, 112, 192 or 248 out of 255).
+The [generator](fields.py) uses the bundled Hind Siliguri and Noto Serif
+Bengali [fonts](../../eval/fonts/FONT-LICENCES.md), synthetic words and
+Bengali digits, including leading zeroes. It reads only the original
+training backgrounds. Preserve the original 96 empty development controls.
+No field or page from Reader enters the generator. Single-digit strings
+can also occur in the BPS composites.
+
+```sh
+python3 -B finetune/ocr_adapter/fields.py "$STAGE/paper/train" "$FRESH_FIELDS"
+python3 -B -m unittest discover -s finetune/ocr_adapter -p test_fields.py
+```
+
+For this arm, bind the fresh output at `/data/paper/train` and the original
+paper development folder at `/data/paper/dev`, both read-only. Pass
+`--fields --rehearsal` to the trainer. The source SHA-256, both target
+types and the inference prefix are checked. Use the same seed, batch
+size, number of steps and learning-rate schedule as the matched blank
+experiment. This intervention both adds short positive targets and halves
+the blank count. It changes the supervised token count and loss weights.
+It does not isolate the effects of contrast, font, size or blank frequency.
+
+Reserve the [BanglaLekha source](../../results/BANGLALEKHA-NUMERALS.md)
+for a separate assessment. Freeze the two original parents and all four
+full-training variants (with and without printed fields) before scoring
+additional forms, irrespective of development performance. Keep those
+forms out of prompt, recipe and checkpoint selection.

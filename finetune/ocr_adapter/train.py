@@ -38,20 +38,38 @@ REHEARSAL = (
 )
 
 
-def partitions(data, rehearsal, full=False):
+FIELD_SHA = "4fed1d934f7932f5045d57dd2cdad2431955d0d732f20bf076bfb57e2b341542"
+
+
+def validate_label(row, tag, field_training=False):
+    if tag == "paper":
+        if row["split"] == "negative" and row["ref"] == "":
+            return
+        if field_training and row["split"] == "synthetic" and row["ref"].strip():
+            return
+        raise ValueError("wrong control target or split")
+    if not row["ref"].strip():
+        raise ValueError("only generated paper controls can have empty targets")
+
+
+def partitions(data, rehearsal, full=False, fields=False):
     sources = [BPS, *REHEARSAL] if rehearsal else [BPS]
     if full:
         if not rehearsal:
             raise ValueError("full BN training requires --rehearsal")
         tag, folder, _, val, ref = REHEARSAL[0]
         sources[1] = (tag, folder, "4187f02ad4109b586652f641eb7ce6301119130cf17c7138ab28b65c02b97619", val, ref)
+    if fields:
+        if not rehearsal:
+            raise ValueError("short printed fields require --rehearsal")
+        tag, folder, _, val, ref = REHEARSAL[1]
+        sources[2] = (tag, folder, FIELD_SHA, val, ref)
     train, dev = [], {}
     for tag, train_dir, train_sha, dev_dir, dev_sha in sources:
         dev[tag] = []
         for dest, prefix, sha in [(train, train_dir, train_sha), (dev[tag], dev_dir, dev_sha)]:
             for row in load_split(data / prefix, sha):
-                if (tag == "paper") != (row["ref"] == ""):
-                    raise ValueError("only generated paper controls can have empty targets")
+                validate_label(row, tag, fields and dest is train)
                 dest.append(dict(row, img=prefix + "/" + row["img"]))
     for field in ("writer", "id", "image_sha256"):
         if {r[field] for r in train} & {r[field] for rows in dev.values() for r in rows}:
@@ -115,18 +133,26 @@ def batches(rows):
         yield rows[i:i + BATCH]
 
 
+def probes(rows, sources):
+    result = [next(r for r in rows if r["img"].startswith(source[1] + "/")) for source in sources]
+    if any(source[2] == FIELD_SHA for source in sources):
+        # Verify a positive field and an EOS-only target during the same preflight.
+        result = result[:-1] + [next(r for r in rows if r.get("split") == split)
+                               for split in ("negative", "synthetic")]
+    return result
+
+
 def run(args, inputs=None):
     if torch.cuda.device_count() != 1:
         raise RuntimeError("expose exactly one reserved GPU")
     args.out.mkdir(mode=0o700, parents=True, exist_ok=False)
     torch.manual_seed(SEED)
     rng = random.Random(SEED)
-    train, dev, sources = partitions(args.data, args.rehearsal, args.full)
+    train, dev, sources = partitions(args.data, args.rehearsal, args.full, args.fields)
     snapshot = bench.MODELS[args.model]
     folder = bench.verify_snapshot(args.lab, snapshot)
     processor, model = bench.load_model(folder, torch, tr)
-    probe = [next(r for r in train if str(r["img"]).startswith(source[1] + "/"))
-             for source in sources]
+    probe = probes(train, sources)
     _, mask = encode(processor, args.data, probe, verify_prefix=True)
     print("verified prefix and answer lengths", mask.sum(dim=1).tolist())
     params = adapter.attach(model)
@@ -205,6 +231,7 @@ def arguments(description=__doc__):
         parser.add_argument("--" + key, type=Path, required=True)
     parser.add_argument("--rehearsal", action="store_true", help="include v1 line replay and paper controls")
     parser.add_argument("--full", action="store_true", help="use the full verified BN training manifest")
+    parser.add_argument("--fields", action="store_true", help="replace half the training blanks with printed fields")
     parser.add_argument("--model", choices=bench.MODELS, default="v1", help="frozen parent snapshot")
     return parser
 
