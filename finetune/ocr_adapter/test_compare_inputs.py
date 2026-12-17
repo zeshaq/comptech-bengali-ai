@@ -48,6 +48,8 @@ class ComparisonTests(unittest.TestCase):
         for path in (left, right):
             save_file({"proj": torch.tensor([1., 0.])}, path, metadata=metadata)
         self.assertTrue(same_weights(left, right, config))
+        with self.assertRaisesRegex(ValueError, "adapter target"):
+            same_weights(left, right, dict(config, vision_tail=0))
         save_file({"proj": torch.tensor([1., -0.])}, right, metadata=metadata)
         self.assertFalse(same_weights(left, right, config))
         save_file({"proj": torch.tensor([1., 0.])}, right)

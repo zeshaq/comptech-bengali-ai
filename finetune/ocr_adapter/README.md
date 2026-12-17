@@ -215,3 +215,33 @@ for a separate assessment. Freeze the two original parents and all four
 full-training variants (with and without printed fields) before scoring
 additional forms, irrespective of development performance. Keep those
 forms out of prompt, recipe and checkpoint selection.
+
+## Adapting visual attention
+
+The two parents have different supervision histories. Test whether
+allowing a small number of vision layers to adapt improves handwriting
+from the printed base while bypassing the previous v1 fine-tune.
+Compare against the text-attention experiment at `71cd1bb`, using the
+same 3,044 BPS training composites, BN sample or full inventory and
+512 blank controls. Omit the printed-field intervention in this
+comparison. Use the same two epochs, learning-rate schedule, batch
+order, seed, rank, scaling and optimizer on one isolated L40S.
+Inspect the smaller run's peak memory before using the full inventory.
+Use development scores only. Exclude this later extension from the frozen
+six-model BanglaLekha study.
+
+Add `--vision-tail` to `train.py --model base --rehearsal`. It adds rank-16
+updates to Q, K, V and output projections of the last four of 27 visual
+attention blocks. The text updates are initialized first in their original
+order. The visual path adds 589,824 parameters for 3,096,576 trainable
+parameters in total. Keep the earlier vision blocks, feed-forward layers,
+biases, patch merger and original weights frozen. Reject missing, zero or
+nonfinite gradients on any new up projection at the first step. A separate
+`ocr-lora-vision4-1` file format and training flag must agree before a
+merge. A disposable fresh parent remains the rollback path.
+
+At evaluation use the same `predict.py` as the trainer revision with
+`--model base`. Report BN development grapheme error on the 499 verified
+lines and on the subset with no identical full-training wording. Track
+BPS errors, longer printed lines, blank controls and short fields as
+interference checks. Include empty and truncated answers in every rate.

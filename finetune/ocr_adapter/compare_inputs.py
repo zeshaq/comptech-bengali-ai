@@ -49,7 +49,10 @@ def same_weights(left, right, config):
     import torch
     from safetensors import safe_open
 
-    metadata = {"base_revision": config["base_revision"], "format": "ocr-lora-1"}
+    import adapter
+
+    metadata = {"base_revision": config["base_revision"],
+                "format": adapter.adapter_format(config.get("vision_tail", False))}
     with safe_open(left, framework="pt", device="cpu") as a, safe_open(right, framework="pt", device="cpu") as b:
         if a.metadata() != metadata or b.metadata() != metadata or sorted(a.keys()) != sorted(b.keys()):
             raise ValueError("adapter metadata or tensor names differ")

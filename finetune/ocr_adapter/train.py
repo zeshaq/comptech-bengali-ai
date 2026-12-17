@@ -155,7 +155,7 @@ def run(args, inputs=None):
     probe = probes(train, sources)
     _, mask = encode(processor, args.data, probe, verify_prefix=True)
     print("verified prefix and answer lengths", mask.sum(dim=1).tolist())
-    params = adapter.attach(model)
+    params = adapter.attach(model, args.vision_tail)
     optimizer = torch.optim.AdamW(params.values(), lr=LR, weight_decay=0.01)
     steps = math.ceil(len(train) / BATCH) * EPOCHS
     config = dict(base_revision=snapshot.revision, repository=snapshot.repo, torch=torch.__version__,
@@ -166,6 +166,8 @@ def run(args, inputs=None):
                   trainable=sum(p.numel() for p in params.values()),
                   scripts={Path(f).name: adapter.digest(f)
                            for f in (__file__, adapter.__file__, bench.__file__)})
+    if args.vision_tail:
+        config["vision_tail"] = True
     if inputs is not None:
         config["input_pipeline"] = inputs.metadata()
 
@@ -190,6 +192,8 @@ def run(args, inputs=None):
             optimizer.zero_grad(set_to_none=True)
             value, n = loss(model, processor, args.data, batch, prepared)
             value.backward()
+            if args.vision_tail and step == 1:
+                adapter.check_vision_grads(params)
             torch.nn.utils.clip_grad_norm_(list(params.values()), 1., error_if_nonfinite=True)
             optimizer.step()
             total += value.item() * n
@@ -213,7 +217,7 @@ def run(args, inputs=None):
                             targets=count, paper_targets=blank_count))
         print(metrics[-1])
     path = args.out / "adapter.safetensors"
-    adapter.save(params, path, snapshot.revision)
+    adapter.save(params, path, snapshot.revision, args.vision_tail)
     seconds = time.monotonic() - start
     config.update(metrics=metrics, seconds=seconds, examples_per_second=EPOCHS * len(train) / seconds,
                   peak_allocated_mib=torch.cuda.max_memory_allocated() / 2**20,
@@ -232,6 +236,8 @@ def arguments(description=__doc__):
     parser.add_argument("--rehearsal", action="store_true", help="include v1 line replay and paper controls")
     parser.add_argument("--full", action="store_true", help="use the full verified BN training manifest")
     parser.add_argument("--fields", action="store_true", help="replace half the training blanks with printed fields")
+    parser.add_argument("--vision-tail", action="store_true",
+                        help="also adapt the last four vision self-attention blocks")
     parser.add_argument("--model", choices=bench.MODELS, default="v1", help="frozen parent snapshot")
     return parser
 
