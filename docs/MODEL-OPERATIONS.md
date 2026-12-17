@@ -61,6 +61,10 @@ device before any new work.
   but introduced errors where both layouts found the same lines.
   Keep v3, v5 and known-box controls and evaluate changed boundaries
   separately from line recovery. Landscape performance remains weak.
+  On the [Bongabdo layout comparison](../results/BONG76.md), most
+  savings came from pages with more crops. The same reader made
+  703 extra grapheme errors where counts stayed equal. Do not choose
+  a layout by crop count or reuse this corpus for development.
 * Before training, check the [source inventory](HANDWRITING-DATA.md),
   [BPS sheet exclusions](../results/BPS-GLYPH-AUDIT.md) and
   [BN-HTRd audit](../results/BN-CROP-AUDIT.md).
