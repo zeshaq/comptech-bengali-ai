@@ -1,0 +1,84 @@
+# Does changing Latin fonts in training help mixed-script codes?
+
+The [development panel](../../results/TYPE63-FIELDS.md) and
+[scorer](../../eval/type63_metrics.py) are frozen before fitting. This
+is an offline paired study of known one-word rectangles. It estimates
+transfer from **one** letter in short training codes to **two or four**
+letters in longer unseen codes. It cannot establish page performance.
+
+## Paired supplement
+
+Draw 12,288 fresh codes of length 7–11 with one mixed-case Latin
+letter. Use 32 per cell of digit pattern (ASCII, Bengali, alternating,
+block), letter position (first, interior, last), Noto font style
+(sans or serif, regular or bold) and size (22, 25, 28, 32, 36, 40, 44,
+48). Vary letter, length and orientation within cells. Include exactly
+one initial zero in 12 of each 32 when the letter is not first, and
+force an adjacent repeated numeric value at two retained positions in
+eight other cases per cell. Additional repeats may occur by chance.
+Preserve each assignment when redrawing the digits.
+
+Use the eight opaque development inventories and the same historical
+guard. Both full and stripped decimal sequences must be in the
+training SHA-256 range 0–111. Exclude decimal aliases up to 24 digits,
+families, case/script variants, original and normalized images where
+available. Only the intended duplicates between arms are allowed.
+Use fresh code and drawing seeds independent of earlier experiments.
+
+* **Noto** uses Noto Sans or Serif for the Latin letter and ASCII
+  digits. Use the corresponding Noto Bengali face for Bengali digits.
+* **Diverse** duplicates 16 examples per cell exactly. On the other
+  16 replace Noto Sans with Lato or Noto Serif with Liberation Serif
+  in the Latin runs only. Use the same weight as the original. Keep
+  Bengali font, target, baseline, starting origin, paper, canvas, size,
+  ink and all optimization settings paired.
+
+Shape actual runs with RAQM at natural width. Any invalid pair
+(clipping, insufficient contrast, location failure, identical changed
+crop, duplicate, inadequate frames including CTC repeats at maximum
+shrink) is redrawn as a pair. Log reasons. Font changes can shift
+following glyphs and affect crop widths and frame counts. These are
+part of the treatment. The additional fonts also occur in development,
+so report Noto and added faces separately. This does not test
+generalization to unseen font families.
+
+## Training and observation
+
+Reuse the [study 54 fit](ALPHA-FIT.md), including the exact 73,728
+rehearsal examples, syllable-27 initialization, frozen cuts, fourfold
+weight on 9,177 Latin lexical examples, optimizer, augmentation,
+schedule and final checkpoint only. Each fit sees 86,016 examples per
+epoch, 192 per batch for 2,688 steps. Discard the old monitoring set
+before fitting. Supply only eight new arrays and the stage summary
+alongside the original training assets in isolated GPU containers.
+Train Noto then Diverse at 1217, reverse at 1218, then Noto first at
+1219. Verify identical initialization, cuts, labels, shuffled orders,
+weight and random-state digests within each pair. Seal all six
+checkpoints before observing any development image.
+
+Use the unchanged field observer with no joins or score threshold,
+one word per caller rectangle, predicted extent and literal text.
+Require one located word with IoU at least 0.5. Missing, unaligned or
+misplaced answers fail the corresponding exact endpoint. Use batch 32
+in digest order. Run the study 54 ordinary rehearsal diagnostics on
+the same models after sealing. They are repeated controls.
+
+## Primary decision
+
+The primary endpoint is Diverse minus Noto in percentage points of
+**exact naturally spaced multi-letter fields**. Average all three
+lettered views, active face combinations and three seeds within
+each source, then average over 480 sources equally. Keep all views
+and models together in 2,000 paired bootstrap draws of sources using
+NumPy PCG64 seed 6301. Report the percentile 95% interval, gains,
+losses and individual seeds. Call the effect consistently positive
+here only if the lower bound is above zero and all seed differences
+are positive. This interval describes source variation conditional
+on these three fits. It cannot measure training variance.
+
+Separately report numeric-only, condensed, focal digit, joint exact
+across all lettered views, prefix zero and script errors. Examine
+movement of a letter and width changes within the same sources.
+Count wrong answers scoring at least 0.99. Inspect losses of previously
+correct digits and ordinary words regardless of any aggregate gains.
+No threshold tuning, best-seed selection or deployment.
