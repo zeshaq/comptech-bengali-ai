@@ -156,3 +156,27 @@ two, with no change to matches, word containment or the pass criterion.
 The remaining weakness is clear on pages with tilt or surrounding text.
 Splitting cells also raises the number of potential model calls. These
 results support further offline evaluation only.
+
+## Development OCR · six previously studied grids
+
+Both stock parents read the same 36 detected cells on one L40S using
+the frozen `f21858d` protocol. All 36 polygons matched in order. The
+30 distinct PNGs included six repeated fields, each read twice with
+identical output within each model. Neither run had blanks or caps.
+
+| Parent | Exact cells | Exact digits including script | Exact digit values | Exact grids | Page grapheme edits |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Printed base | 36/36 | 36/36 | 36/36 | 6/6 | 0/374 (0%) |
+| Handwriting v1 | 25/36 | 25/36 | 35/36 | 1/6 | 22/374 (5.882%) |
+
+All 11 v1 errors changed both Bengali digits to ASCII. Ten preserved
+both values and one substituted a digit. The surrounding text stayed
+exact. Each run used 6,237 prompt tokens. Base generated 367 tokens in
+3.392 warm seconds and v1 generated 370 in 3.444. These single passes
+include processing, generation and decoding and exclude layout work.
+
+The [v5 row crops](OCR-SPOTTING-LAYOUT.md) yielded zero individual cell
+matches despite zero base and six v1 page edits. Splitting rows restored
+cell boundaries but increased v1 page edits from six to 22. These six
+grids informed development. The 48-page challenge remains geometry-only.
+Neither checkpoint supplies scored word positions for Reader.
