@@ -27,6 +27,9 @@ device before any new work.
   Suppressing cuts in [one known value](../results/READER-FIELDS.md)
   merged every two-code control. Keep ordinary cuts on lines.
   Never infer field completeness from agreement on fragments.
+  [Practicing alphanumeric codes](../results/PRINTED-ALPHA.md) improved
+  multi-letter fields but lost three correct ordinary digit sequences
+  per fit. Keep the original reader and the numeric controls.
 * For repeated training use an identical numerical control. [Strict input
   prefetch](../results/OCR-INPUT-PREFETCH.md) reproduced both learned
   tensors and all development answers. [Projection reuse](../results/OCR-PACKED-TRAINING.md)

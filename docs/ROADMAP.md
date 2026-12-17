@@ -33,6 +33,7 @@ checks. Keep the original reading available to both callers.
 | [Printed lines](../results/OCR-GPU-TRIALS.md) | The printed base matched 245 of 256 lines after normalization (64 strings, four renderings) at 44.64 lines/s on one L40S at batch 16. | All 11 errors involved mixed scripts. Nine changed the digit sequence even after script conversion. |
 | [Word evidence](../results/PRINTED-SCRATCH.md) | Adding 60,000 new strings raised development accuracy from 4,480 to 4,700 of 4,736 located and correctly read words. | The [independent study](../results/PRINTED-EVIDENCE.md) yielded 61 of 64 clear lines and no correct faint lines. [Fitted line scores](../results/PRINTED-CONFIDENCE.md) still assigned ≥0.99 to a blank. |
 | [Mixed numerals](../results/PRINTED-NUMERALS.md) | Mixed-script practice improved exact mixed words by 15.82 percentage points over single-script practice across three paired seeds. | Every model split 1,432 of 4,096 numbers. [Extra Latin weight](../results/PRINTED-RETENTION.md) reduced Latin-to-digit losses from 11/13/17 to 0/3/3. It still misread letters inside numbers. |
+| [Identifiers with letters](../results/PRINTED-ALPHA.md) | Practicing one letter in a number raised exact readings of both multi-letter variants from 53.66% to 82.80% across three paired fits. | Each fit lost two to five ordinary lines and three digit sequences on the earlier panel. The new fields each contained one known identifier. |
 | [Reader code areas](../results/READER-FIELDS.md) | Suppressing internal cuts in known one-value rectangles raised exact mixed-trained reads from 3,019–3,028 to 4,083–4,091 of 4,096. | Every two-code control was merged. Agreement on all returned fragments still left 380 of 1,064 split fields per mixed model unresolved. |
 | [Spacing](../results/PRINTED-LINE-CONTEXT.md) | Measuring gaps relative to the line improved fully correct lines from 1,942 to 2,649 of 4,608 with the same recognizer. | Only 51 of 960 unevenly spaced lines were correct. Every method had [errors above a 0.99 score](../results/SPACING-CONFIDENCE.md). |
 | [Reader page placement](../results/READER-RECEIPT-PAGES.md) | On 96 synthetic receipts with known rotations, Reader found 768 of 768 lines. The scratch model read and placed 2,930 of 2,976 words correctly. | Only 58 receipts were fully correct. Versions and JSON came from an offline harness. No native service or usage receipt. |
@@ -101,9 +102,10 @@ cells. The [scorecard and protocols](../results/README.md) retain both.
   control. Next compare one widely spaced value against two adjacent
   codes on ordinary lines with surrounding words and no field hint.
   [Extra Latin practice](../results/PRINTED-RETENTION.md) helped
-  retain ordinary words. Test letter-bearing identifiers separately
-  from digit-only strings, including cases with the same appearance
-  under two interpretations.
+  retain ordinary words. [Single-letter training](../results/PRINTED-ALPHA.md)
+  improved recognition of multi-letter codes. Compare typefaces and
+  nearby digit shapes on new fields, checking that ordinary readings are
+  preserved. Keep visually ambiguous pairs separate.
 * Start with printed pages. Reader now supports offline rendering of
   PDF, JPEG and TIFF samples. The four-format study verified the
   coordinate path but missed edited digits on two of eight script-switch
