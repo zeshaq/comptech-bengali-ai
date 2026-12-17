@@ -144,6 +144,15 @@ lines matched. None of these pages had correct table structure.
   ruled lines, produced no output on four empty grids, and still merged
   68 fields on open or detached rulings into 24 crops.
 
+An independent OpenCV check confirmed 330 contained word rectangles
+in the 165 replacement crops and unchanged pixels on all 84 deferred
+crops. The [v5 polygon](../scan-service/app/segment_v5.py#L403-L417)
+uses rounded coordinates while the actual crop uses integer bounds.
+Two reported v5 polygons extended beyond their matched cells. Neither
+extension persisted when the reviewer mapped the actual crop bounds
+back to the page. The count of repeated centers changed from one to
+two, with no change to matches, word containment or the pass criterion.
+
 The remaining weakness is clear on pages with tilt or surrounding text.
 Splitting cells also raises the number of potential model calls. These
 results support further offline evaluation only.
