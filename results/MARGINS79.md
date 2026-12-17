@@ -93,7 +93,7 @@ No extra or missed line occurred on the fully linked pages at 0.50.
 | IoU threshold | Matches | F1 | Ordered complete pages | Mean matched IoU Base / Median / Learned |
 | --- | ---: | ---: | ---: | ---: |
 | 0.50 | 1,409 | 99.929% | 79 / 80 | 0.94852 / 0.94853 / 0.95277 |
-| 0.75 | 1,406 | 99.716% | 76 / 80 | 0.94936 / 0.94936 / 0.95354 |
+| 0.75 | 1,406 | 99.716% | 76 / 80 | 0.94937 / 0.94936 / 0.95354 |
 
 On the original 1,409 matches the four-edge mean absolute error
 as a fraction of proposed height fell from 0.05245 to 0.04452.
