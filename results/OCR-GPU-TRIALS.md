@@ -125,10 +125,58 @@ with low printed error rates. Document Reader needs an independently
 validated way to reject non-text regions and preserve uncertain readings
 for review. A successful generation is insufficient evidence of text.
 
+## CUDA graph pilot
+
+On the same 128 development images, CUDA graph replay increased median
+batch 16 throughput by **24.9% for base** and **22.6% for v1** over the
+ordinary dynamic cache. Every prediction file at batch 16 was byte-identical
+across the three cache modes and three passes for that model. The base
+singleton graph run changed one digit-bearing line relative to dynamic
+decoding. The static control produced the same change. This rules out
+assuming that changing cache mode always preserves readings.
+
+The [experimental runner](../scripts/bench_ocr_graph.py) at
+`e6eef72e52ead927380416c12f1f306c0a22e240` captures one-token decode on a
+static KV cache. The static control runs the same cache without graph replay.
+The dynamic control uses the ordinary runner above. The [experimental
+scorer](../eval/score_ocr_lines.py) at `d7b7f84` verified the paired controls
+and replay counts. The printed test set and Reader examples were excluded.
+
+| Model | Batch | Mode | Lines/s | Min–max | Batch p95 ms | Peak allocated MiB | Peak reserved MiB |
+| --- | ---: | --- | ---: | ---: | ---: | ---: | ---: |
+| Base | 1 | Dynamic | 6.23 | — | 272 | 1766 | 1778 |
+| Base | 1 | Static | 5.43 | — | 315 | 1775 | 1786 |
+| Base | 1 | Graph | 12.40 | — | 126 | 1783 | 1842 |
+| Base | 16 | Dynamic | 33.48 | 33.47–33.72 | 488 | 2175 | 2420 |
+| Base | 16 | Static | 33.13 | 32.35–33.72 | 500 | 2322 | 2602 |
+| Base | 16 | Graph | 41.83 | 41.73–42.13 | 387 | 2335 | 2692 |
+| v1 | 16 | Dynamic | 29.62 | 29.42–30.13 | 550 | 2196 | 2546 |
+| v1 | 16 | Static | 29.47 | 29.37–29.55 | 548 | 2345 | 2764 |
+| v1 | 16 | Graph | 36.31 | 35.89–36.37 | 445 | 2357 | 2812 |
+
+Batch 16 reports medians of three warmed passes per mode and the maximum
+peak memory. The first dynamic pass is the sweep above. Two further rounds
+varied the order. Each pass has eight batch timings, so its p95 is the
+slowest batch. The singleton pilot ran once per mode and achieved 1.99×
+the dynamic throughput. All modes recorded 17 grapheme errors for base
+and 50 for v1. No development response was empty or hit the token limit.
+
+Each graph pass captured once. Replay counts including warmup were 2,409
+for the base singleton and 304 and 305 for base and v1 at batch 16.
+A separate stress check reordered 35 development images, enlarged two and
+used batch 8 with a final batch of three. Its manifest SHA-256 was
+`f2361de364169fc9f6c6cbd51d372459b451f37cb5f66e94cec8a2b88fde2270`.
+Padded width grew from 187 to 389 tokens. Each model made three captures
+and 135 replays including warmup. Static and graph prediction files matched
+byte for byte despite both cache replacements. The mutable cache is for one
+worker only. These short trials leave concurrent serving untested.
+
 ## Release decision
 
-Keep the existing routes. This was offline model evaluation with no service
-or deployment. For offline rollback, select batch 1 and rerun the same
+Keep the existing routes. The [Gateway review](reader-gateway.md) found
+that both checkpoints fall outside the approved model weight licences.
+This was offline model evaluation with no service or deployment.
+For offline rollback, select the ordinary runner at batch 1 and rerun the same
 verified snapshot, prompt and manifest in a fresh directory. Published
 handwriting v1 remains separate from the printed base. Do not infer
 production capacity, handwriting accuracy, reader geometry or gateway

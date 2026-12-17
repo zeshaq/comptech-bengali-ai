@@ -14,6 +14,7 @@ from gcer import levenshtein_ops, norm, seg
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 import bench_ocr as bench
 
+GRAPH_RUNNER = "27b4a23821fb147a3635fdbe8810bd50c68f3fff0b3ef1b8bcf7f972b1c82aba"
 UNTRIMMED = "dfcac7c6bb47abeec62950342f6f6ca86483deeef7ac7453109514df90f1e5e7"  # 5ea3074
 TRIMMED = "511bfd4720fd01fac3f1f833b71eb8cb724126ebb30d2692e9a1568e8eb9c6d5"  # f8c3cd8
 
@@ -45,12 +46,58 @@ def check_batches(summary, rows, batches, trimmed):
             raise ValueError(f"Inconsistent benchmark statistic: {k}")
 
 
-def load_run(directory, manifest, *, allow_trimmed=False, allow_adapter=False):
+def graph_counts(rows, batches, size):
+    """Reconstruct the cache lifetime using the pinned Transformers generation rules."""
+    steps = []
+    capacity = batch_size = 0
+    # The warmup repeats the first batch with the same greedy settings. Assume
+    # identical token lengths after checking its aggregate against that batch.
+    for i in [0, *range(len(batches))]:
+        batch = batches[i]
+        required = max(512, batch["padded_input_width"] + bench.DECODE["max_new_tokens"] - 1)
+        if batch["n"] != batch_size or required > capacity:
+            steps.append(0)
+            capacity, batch_size = required, batch["n"]
+        # The prefill emits token 1. Shorter rows stay padded through the longest.
+        chunk = rows[i * size:(i + 1) * size]
+        steps[-1] += max(row["tokens"] for row in chunk) - 1
+    # Two eager calls per cache precede the first capture and replay.
+    return sum(n > 2 for n in steps), sum(max(0, n - 2) for n in steps)
+
+
+def check_experiment(summary, rows, batches):
+    pins = dict(torch="2.8.0+cu128", cuda="12.8", transformers="5.14.1",
+                text_attention="sdpa", vision_attention="sdpa", mrope_section=[16, 24, 24])
+    if any(summary.get(key) != val for key, val in pins.items()):
+        raise ValueError("Unexpected OCR cache experiment runtime")
+    warmup = summary.get("warmup")
+    if not isinstance(warmup, dict) or any(warmup.get(k) != batches[0][k]
+                                           for k in ("n", "padded_input_width", "tokens")):
+        raise ValueError("Warmup differs from first measured batch")
+    if "decode_experiment" not in summary:  # Stock dynamic-cache control
+        return
+    info = summary["decode_experiment"]
+    keys = {"strategy", "cache_floor", "captures", "replays", "script_sha256"}
+    if (not isinstance(info, dict) or set(info) != keys
+            or info["script_sha256"] != GRAPH_RUNNER or info["strategy"] not in ("static", "graph")
+            or info["cache_floor"] != 512):
+        raise ValueError("Unreviewed OCR cache experiment")
+    captures, replays = info["captures"], info["replays"]
+    graph = info["strategy"] == "graph"
+    expected = graph_counts(rows, batches, summary["batch_size"]) if graph else (0, 0)
+    if (type(captures) is not int or type(replays) is not int or (captures, replays) != expected
+            or (graph and not replays)):
+        raise ValueError("Invalid or unused CUDA graph counters")
+
+
+def load_run(directory, manifest, *, allow_trimmed=False, allow_adapter=False, allow_experiment=False):
     summary = json.loads((directory / "summary.json").read_text(encoding="utf-8"))
     rows = read_rows(directory / "predictions.jsonl")
     trimmed = summary["script_sha256"] == TRIMMED
     if not trimmed and summary["script_sha256"] != UNTRIMMED:
         raise ValueError("Unreviewed OCR runner")
+    if "decode_experiment" in summary and (not allow_experiment or trimmed or "adapter_sha256" in summary):
+        raise ValueError("Unexpected OCR cache experiment")
     if trimmed and not allow_trimmed:
         raise ValueError("This scorer needs untrimmed text")
     if "adapter_sha256" in summary and (not allow_adapter or summary["repo"] != bench.MODELS["v1"].repo
@@ -83,7 +130,10 @@ def load_run(directory, manifest, *, allow_trimmed=False, allow_adapter=False):
             or sum(not r["hyp"] for r in rows) != summary["empty"]
             or sum(r["tokens"] for r in rows) != summary["tokens"]):
         raise ValueError("Prediction totals disagree with the run summary")
-    check_batches(summary, rows, read_rows(directory / "batches.jsonl"), trimmed)
+    batches = read_rows(directory / "batches.jsonl")
+    check_batches(summary, rows, batches, trimmed)
+    if allow_experiment:
+        check_experiment(summary, rows, batches)
     return summary, rows
 
 
@@ -127,23 +177,38 @@ def score(rows, baseline=None):
     return groups
 
 
+def comparison_settings(summary, experimental):
+    keys = ["prompt", "decode", "dtype", "input_sha256", "script_sha256"]
+    if experimental:
+        keys += ["repo", "revision", "batch_size", "gpu", "gpu_uuid", "torch",
+                 "cuda", "transformers", "text_attention", "vision_attention"]
+    return tuple(summary[k] for k in keys)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("input", type=Path, help="Directory with the original rendered manifest")
-    parser.add_argument("runs", nargs="+", type=Path, help="List the singleton reference run first")
+    parser.add_argument("runs", nargs="+", type=Path, help="List the reference run first")
+    parser.add_argument("--experimental", action="store_true", help="Accept pinned graph/static runs")
     args = parser.parse_args()
     manifest = read_rows(args.input / "manifest.jsonl")
     baseline = settings = None
+    results = []
     for run in args.runs:
-        summary, rows = load_run(run, manifest)
-        current = tuple(summary[key] for key in ("prompt", "decode", "dtype", "input_sha256", "script_sha256"))
+        summary, rows = load_run(run, manifest, allow_experiment=args.experimental)
+        current = comparison_settings(summary, args.experimental)
         if settings is not None and current != settings:
-            parser.error("Incompatible inputs, runner or generation settings")
+            parser.error("Incompatible inputs, runner, model, hardware or generation settings")
         settings = current
-        print(json.dumps(dict(repo=summary["repo"], revision=summary["revision"],
-                              batch_size=summary["batch_size"], metrics=score(rows, baseline))))
+        result = dict(repo=summary["repo"], revision=summary["revision"],
+                      batch_size=summary["batch_size"], metrics=score(rows, baseline))
+        if "decode_experiment" in summary:
+            result["decode_experiment"] = summary["decode_experiment"]
+        results.append(result)
         if baseline is None:
             baseline = rows
+    for result in results:
+        print(json.dumps(result))
 
 
 if __name__ == "__main__":

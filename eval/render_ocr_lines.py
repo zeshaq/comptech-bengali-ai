@@ -115,6 +115,16 @@ def print_line(text, font, size, degraded, language):
 
 
 def samples(split):
+    if split == "stress":
+        # Exercise cache replacement with larger prompts and a partial last batch.
+        dev = list(samples("dev"))
+        for i in range(35):
+            image, fields = dev[(47 * i) % len(dev)]
+            if i in (8, 21):
+                factor = 3 if i == 8 else 4
+                image = image.resize((image.width * factor, image.height * factor), Image.Resampling.LANCZOS)
+            yield image, dict(fields, id=f"w-{i:02d}")
+        return
     if split == "negative":
         for kind in ("blank", "rule", "border", "marks"):
             for i in range(4):
@@ -156,7 +166,7 @@ def render(split, directory):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("split", choices=["dev", "test", "negative"])
+    parser.add_argument("split", choices=["dev", "test", "negative", "stress"])
     parser.add_argument("directory", type=Path)
     args = parser.parse_args()
     render(args.split, args.directory)
