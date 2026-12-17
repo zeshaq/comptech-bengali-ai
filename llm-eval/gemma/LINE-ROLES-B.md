@@ -95,3 +95,45 @@ binder agrees with each revised location. Every field still has 120 unique
 claims, 56 absences, 32 conflicts and 32 duplicates. Each of the eight
 answer positions occurs 15 times for each field. These are source and
 binding checks only. No selector decisions enter the checks.
+
+## Paired runtime and analysis
+
+Use the pinned vLLM container and the two previously verified Gemma
+snapshots. Check both local tokenizers first without loading the model.
+Each processes 480 requests in exactly the same order, with lengths 329
+to 458 and 189,856 tokens in all. The canonical scheduled prompt ID lists
+hash to `95e7c46dd54f42465b08429eebc30fe8d19706790a46c4171449fe3fd4c82c23`.
+Use the same chat template with thinking off, greedy generation, no
+output constraint, 128 generated tokens maximum, no prefix reuse, two
+reserved L40S cards and batch four. Run the base first, then Bangla.
+
+In a fresh owner-only directory outside Git, keep `base.preflight` and
+`bangla.preflight`, each with one space-separated line containing the
+request count, scheduled prompt digest, ID digest, minimum, maximum
+and total prompt tokens. Then use the [lock and scorer](line_roles_study.py).
+
+```sh
+python3 -B -m unittest test_line_roles_metrics test_line_roles_study
+python3 -B line_roles_study.py seal "$PRIVATE/select57b" "$PRIVATE/text57b"
+```
+
+Run [the isolated launcher](line_roles_lab.sh) with the checkpoint
+name and page digest. Set its required environment variables as in
+the previous role comparison, using only the blind page stream as
+`PROMPTS`. Copy the three device files and three run files in the
+scorer's `FILES` into a private directory for each checkpoint and
+record their ordered checksums in adjacent `base.hashes` and
+`bangla.hashes`. Verify complete outputs from both before scoring.
+
+```sh
+python3 -B line_roles_study.py score "$PRIVATE/select57b" "$PRIVATE/text57b" --pin "$LOCK_SHA256"
+```
+
+Use [the strict scorer](line_roles_metrics.py) with 5,000 common draws
+of the 60 source groups in sorted digest order, using Python
+`Random(5702).choices`. Report the linear 2.5 and 97.5 percentiles
+of paired differences. Include the 22 all-null pages. Report
+accuracy on supported pages separately. Mapped positions in reverse
+order can agree while both are wrong. Record those separately from
+joint correctness. Timing is diagnostic because the sequence of models
+is fixed. Do not infer deployment latency or billing usage.
