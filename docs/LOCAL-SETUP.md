@@ -81,7 +81,14 @@ The datasets, test sets, results and private labelling data live in the private 
 cd ~/comptech-bengali-ai
 hf download zeshaq/comptech-bengali-ai-data --repo-type dataset --local-dir data
 export DATA_ROOT=$PWD/data
+
+# The data is stored as one tar archive per folder. Check and extract:
+cd data
+sha256sum -c SHA256SUMS
+for f in *.tar; do tar -xf "$f"; done
+cd ..
 ls data
+# optional: rm data/*.tar   # frees about 6.5 GB after extraction
 ```
 
 Layout (what the scripts expect):
