@@ -18,9 +18,12 @@ writer. The seed and shuffle live in the original trainer.
 
 Use the [adapter procedure](README.md) and the isolated
 [OCR environment](../../docs/OCR-BENCH.md). Mount a clean source archive
-read-only at `/code`, including `finetune/ocr_adapter`, `scripts/bench_ocr.py`
-and the three evaluator modules `eval/gcer.py`, `eval/hw_score.py` and
-`eval/score_ocr_lines.py` for tests. Use a fresh private output directory for
+read-only at `/code`. Include `finetune/ocr_adapter`, `finetune/bps_integrity.py`,
+`finetune/bn_integrity.py`, `scripts/bench_ocr.py`, the three evaluator
+modules `eval/gcer.py`, `eval/hw_score.py`, `eval/score_ocr_lines.py` and
+`eval/fonts` for tests. Generate the printed inputs on the workstation
+with RAQM enabled if using `--fields`. Add the same mix flags at every
+stage of a comparison. Use a fresh private output directory for
 each command. Keep all model, image and manifest mounts read-only. Leave
 all test sets and Reader material unmounted.
 
