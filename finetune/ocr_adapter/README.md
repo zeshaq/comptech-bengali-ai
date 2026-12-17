@@ -92,3 +92,38 @@ Md Monir Ahammod Bin Atique, [BPS2025 v3](https://doi.org/10.17632/mt6jfkxprj.3)
 Mendeley Data, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
 Keep the project archives and the resulting adapter private. The v1
 checkpoint carries CC BY-SA 4.0 and an upstream Apache notice.
+
+## Development follow-up with rehearsal and empty answers
+
+Keep the first two-epoch specialist and every historical test result fixed.
+This follow-up starts again from v1. It does not read the Reader images,
+the BPS test, the BN test, the printed test or the 16 frozen negative probes.
+Use the BPS training and development manifests above and prepare two more
+directories separately. Paper rendering used Pillow 10.2.0.
+
+```sh
+python3 finetune/ocr_adapter/rehearsal.py "$DATA_ROOT/finetune" "$STAGE/rehearsal"
+python3 finetune/ocr_adapter/paper.py "$STAGE/paper"
+```
+
+Add read-only mounts for these two directories at `/data/rehearsal` and
+`/data/paper`, leaving test splits unmounted. Pass `--rehearsal` to
+`train.py`. It checks the pinned manifests, image hashes, train/dev writer
+IDs and an actual mixed batch against the inference prefix. Use a fresh
+output. No resume or changes to a running job.
+
+The mix adds 1,549 sampled lines from the original v1 training partition
+and 512 invented controls (empty backgrounds, horizontal rules, edge
+shadows and scattered dots). Only those controls have an empty label.
+They supervise one end-of-sequence token each. This changes the volume
+and schedule to 1,290 updates over 5,158 examples for two epochs. It cannot
+isolate the effects of replay, empty answers and additional steps.
+
+Use only development splits to compare unmodified v1, the first specialist
+and this follow-up with batch 8. Measure all 401 BPS development lines,
+608 historical BN validation lines, 96 fresh paper controls and 128 printed
+development images. Count empty answers on real text as omissions. Count
+nonempty answers on paper separately. A control contains no true text, so
+do not assign it a grapheme error rate. Do not select a release from these
+measurements. Changes in the prompts or models require a fresh independent
+test before a release decision.

@@ -1,4 +1,4 @@
-"""Train on the BPS2025 train partition only. No test data or network required."""
+"""Train on pinned development partitions only. No test data or network required."""
 import argparse
 import json
 import math
@@ -29,19 +29,44 @@ def load_split(folder, expected):
     return bench.load_records(folder)
 
 
+BPS = ("bps", "train", TRAIN_SHA, "dev", DEV_SHA)
+REHEARSAL = (
+    ("bn", "rehearsal/train", "8f16717e303dca70a535f895291a5910a90f336a79659e6f9d04e997fa88985a",
+     "rehearsal/val", "a12a6fd40d01300e1cb82ca790d03e6f2186f73fab2da4f4308fc5d5cfacad6c"),
+    ("paper", "paper/train", "34cdc30fec99bed04f968ef9106d1b2196950ef09fbcc6b390032a8d6d2a1106",
+     "paper/dev", "7228779cdeefbbb2dbdeba92b04e4fcb340bb66dd1259b1dcab578d1dfbfb2b3"),
+)
+
+
+def partitions(data, rehearsal):
+    sources = [BPS, *REHEARSAL] if rehearsal else [BPS]
+    train, dev = [], {}
+    for tag, train_dir, train_sha, dev_dir, dev_sha in sources:
+        dev[tag] = []
+        for dest, prefix, sha in [(train, train_dir, train_sha), (dev[tag], dev_dir, dev_sha)]:
+            for row in load_split(data / prefix, sha):
+                if (tag == "paper") != (row["ref"] == ""):
+                    raise ValueError("only generated paper controls can have empty targets")
+                dest.append(dict(row, img=prefix + "/" + row["img"]))
+    for field in ("writer", "id", "image_sha256"):
+        if {r[field] for r in train} & {r[field] for rows in dev.values() for r in rows}:
+            raise ValueError(f"overlapping {field}")
+    return train, dev, sources
+
+
 def target_mask(ids, answers):
     """With left padding the assistant ends at the last column. Include EOS."""
     mask = torch.zeros_like(ids, dtype=torch.bool)
     for row, tokens, active in zip(ids, answers, mask, strict=True):
         target = tokens + [2]
         start = len(row) - len(target)
-        if not tokens or start < 1 or row[start:].tolist() != target:
+        if start < 1 or row[start:].tolist() != target:
             raise ValueError("assistant tokens differ from target")
         active[start:] = True
     return mask
 
 
-def loss(model, processor, folder, batch):
+def encode(processor, folder, batch, verify_prefix=False):
     chats = []
     for row in batch:
         with Image.open(folder / row["img"]) as image:
@@ -52,7 +77,26 @@ def loss(model, processor, folder, batch):
         chats, add_generation_prompt=False, tokenize=True, return_dict=True,
         return_tensors="pt", processor_kwargs={"padding": True})
     answers = processor.tokenizer([r["ref"] for r in batch], add_special_tokens=False).input_ids
-    mask = target_mask(x.input_ids, answers).to(model.device)
+    if any(bool(ids) != bool(row["ref"]) for row, ids in zip(batch, answers, strict=True)):
+        raise ValueError("empty target tokenization mismatch")
+    mask = target_mask(x.input_ids, answers)
+    if verify_prefix:
+        prompt = processor.apply_chat_template(
+            [chat[:-1] for chat in chats], add_generation_prompt=True, tokenize=True,
+            return_dict=True, return_tensors="pt", processor_kwargs={"padding": True})
+        for i, row in enumerate(batch):
+            prefix = x.input_ids[i][x.attention_mask[i].bool() & ~mask[i]]
+            expected = prompt.input_ids[i][prompt.attention_mask[i].bool()]
+            if not torch.equal(prefix, expected):
+                raise ValueError("training and inference prompt differ")
+            if row["ref"] == "" and x.input_ids[i][mask[i]].tolist() != [2]:
+                raise ValueError("paper control must supervise EOS alone")
+    return x, mask
+
+
+def loss(model, processor, folder, batch):
+    x, mask = encode(processor, folder, batch)
+    mask = mask.to(model.device)
     x = x.to(model.device).to(torch.bfloat16)
     hidden = model.model(**x, use_cache=False).last_hidden_state
     # Project only features predicting answer tokens, avoiding full prompt x vocab logits.
@@ -72,20 +116,21 @@ def run(args):
     args.out.mkdir(mode=0o700, parents=True, exist_ok=False)
     torch.manual_seed(SEED)
     rng = random.Random(SEED)
-    train = load_split(args.data / "train", TRAIN_SHA)
-    dev = load_split(args.data / "dev", DEV_SHA)
-    if {r["writer"] for r in train} & {r["writer"] for r in dev}:
-        raise ValueError("writer overlap")
+    train, dev, sources = partitions(args.data, args.rehearsal)
     snapshot = bench.MODELS["v1"]
     folder = bench.verify_snapshot(args.lab, snapshot)
     processor, model = bench.load_model(folder, torch, tr)
+    probe = [next(r for r in train if str(r["img"]).startswith(source[1] + "/"))
+             for source in sources]
+    _, mask = encode(processor, args.data, probe, verify_prefix=True)
+    print("verified prefix and answer lengths", mask.sum(dim=1).tolist())
     params = adapter.attach(model)
     optimizer = torch.optim.AdamW(params.values(), lr=LR, weight_decay=0.01)
     steps = math.ceil(len(train) / BATCH) * EPOCHS
     config = dict(base_revision=snapshot.revision, torch=torch.__version__,
                   transformers=tr.__version__, gpu=torch.cuda.get_device_name(),
                   cuda=torch.version.cuda, seed=SEED, batch=BATCH, epochs=EPOCHS,
-                  steps=steps, lr=LR, rank=adapter.RANK, train_sha256=TRAIN_SHA, dev_sha256=DEV_SHA,
+                  steps=steps, lr=LR, rank=adapter.RANK, sources=sources, examples=len(train),
                   trainable=sum(p.numel() for p in params.values()),
                   scripts={Path(f).name: adapter.digest(f)
                            for f in (__file__, adapter.__file__, bench.__file__)})
@@ -97,30 +142,35 @@ def run(args):
     for epoch in range(EPOCHS):
         rng.shuffle(train)
         model.train()
-        total = count = 0
+        total = count = blank_count = 0
         for batch in batches(train):
             step += 1
             rate = LR * min(step / 30, 1.0) * (1 + math.cos(math.pi * step / steps)) / 2
             optimizer.param_groups[0]["lr"] = rate
             optimizer.zero_grad(set_to_none=True)
-            value, n = loss(model, processor, args.data / "train", batch)
+            value, n = loss(model, processor, args.data, batch)
             value.backward()
             torch.nn.utils.clip_grad_norm_(list(params.values()), 1., error_if_nonfinite=True)
             optimizer.step()
             total += value.item() * n
             count += n
+            blank_count += sum(row["ref"] == "" for row in batch)
             if step == 1 or step % 25 == 0:
                 print(step, "train nll", total / count, "seconds", time.monotonic() - start)
         model.eval()
+        validation = {}
         with torch.inference_mode():
-            dev_total = dev_count = 0
-            for batch in batches(dev):
-                value, n = loss(model, processor, args.data / "dev", batch)
-                dev_total += value.item() * n
-                dev_count += n
-        if not math.isfinite(dev_total):
-            raise ValueError("nonfinite validation loss")
-        metrics.append(dict(epoch=epoch + 1, train_nll=total / count, dev_nll=dev_total / dev_count))
+            for tag, rows in dev.items():
+                dev_total = dev_count = 0
+                for batch in batches(rows):
+                    value, n = loss(model, processor, args.data, batch)
+                    dev_total += value.item() * n
+                    dev_count += n
+                if not math.isfinite(dev_total):
+                    raise ValueError("nonfinite validation loss")
+                validation[tag] = dev_total / dev_count
+        metrics.append(dict(epoch=epoch + 1, train_nll=total / count, dev_nll=validation,
+                            targets=count, paper_targets=blank_count))
         print(metrics[-1])
     path = args.out / "adapter.safetensors"
     adapter.save(params, path, snapshot.revision)
@@ -137,4 +187,5 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     for key in ("lab", "data", "out"):
         parser.add_argument("--" + key, type=Path, required=True)
+    parser.add_argument("--rehearsal", action="store_true", help="include v1 line replay and paper controls")
     run(parser.parse_args())

@@ -33,6 +33,11 @@ class AdapterTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             train.target_mask(x, [[8], [9, 10]])
 
+    def test_empty_paper_supervises_only_eos(self):
+        ids = torch.tensor([[0, 7, 9, 2], [7, 8, 9, 2]])
+        mask = train.target_mask(ids, [[], [9]])
+        self.assertEqual(ids[mask].tolist(), [2, 9, 2])
+
     def test_writer_separation(self):
         def split(writer, test=False):
             return split_bps(dict(writer=str(writer), page=f"bps_{writer}", bucket="digits"), test)
