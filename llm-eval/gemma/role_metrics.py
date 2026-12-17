@@ -74,7 +74,10 @@ def score_doc(doc, ref, mode, output):
         evidence = literal and (expected is None or location in ref["evidence"][key])
         present = expected is not None
         filled = valid and value is not None
+        multiple = len(ref["evidence"][key]) > 1
         field = dict(fields=1, present=present, absent=not present, literal=literal, evidence=evidence,
+                     repeated=multiple, first_repeated=multiple and evidence and location == ref["evidence"][key][0],
+                     later_repeated=multiple and evidence and location != ref["evidence"][key][0],
                      unscorable=not valid, null_ok=valid and not present and not filled,
                      false_fill=filled and not present, false_quote=filled and not present and location is not None,
                      omitted=valid and present and not filled,

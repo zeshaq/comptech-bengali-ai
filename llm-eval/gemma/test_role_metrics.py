@@ -45,6 +45,20 @@ class RoleTests(unittest.TestCase):
         bad = score("original", {})
         self.assertEqual((bad["invalid_schema"], bad["literal"], bad["unscorable"]), (1, 0, 3))
 
+    def test_second_valid_occurrence_is_not_the_first(self):
+        key = FIELDS[0]
+        target = dict.fromkeys(FIELDS)
+        target[key] = "ক০"
+        locations = {k: [] for k in FIELDS}
+        locations[key] = [dict(line=i, start=3, end=5) for i in (1, 2)]
+        doc = dict(text="নং ক০\nনং ক০")
+        ref = dict(target=key, answers=target, evidence=locations)
+        for line in (1, 2):
+            obj = {**target, key: {"মান": "ক০", "লাইন": line}}
+            stats, _ = m.score_doc(doc, ref, "cited", dict(stopped=True, text=json.dumps(obj)))
+            self.assertEqual((stats["linked"], stats["first_repeated"], stats["later_repeated"]),
+                             (1, int(line == 1), int(line == 2)))
+
     def test_pairs_remain_the_sampling_unit(self):
         keys = ("both_exact", "both_linked", "target_literal", "target_evidence")
         a = {n: dict.fromkeys(keys, 0) for n in range(6)}

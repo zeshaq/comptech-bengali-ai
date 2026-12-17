@@ -43,7 +43,10 @@ reference field's complete locations. Matching a shorter substring,
 the right amount with the wrong role or the right text on the wrong
 line fails this check. A proper null requires no span. The first two
 modes' locations are computed after generation. They cannot show
-native citation ability.
+native citation ability. On repeated target literals either occurrence
+is valid evidence. Count first and later citations separately to check
+the instruction to use the first occurrence. An all-null document can
+satisfy the linked outcome with no citations.
 
 Report failures to stop, schema failures, omissions, wrong values,
 invented fills, exact targets and both endpoints linked. Invalid or
@@ -62,7 +65,9 @@ the [role launcher](../llm-eval/gemma/role_lab.sh) and [blind runner](../llm-eva
 at `7431a7a`. Launch Google then Comptech, separate network-disabled
 containers on the same two reserved L40S cards. Use only the six pinned
 Python modules, the validated snapshot and its manifest, and the single
-anonymous input file. Raw answers stay on private storage. The source
+anonymous input file. Argument two of the launcher is the SHA-256 of the
+blind input file. The runner builds the full prompts from those texts.
+Raw answers stay on private storage. The source
 reference generator and scorers stay off the inference host.
 
 Use the pinned vLLM image, eager BF16, tensor parallel degree two, greedy
