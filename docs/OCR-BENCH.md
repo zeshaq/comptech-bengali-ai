@@ -184,8 +184,10 @@ spelling or script corrections are applied.
 
 For a digit-bearing reference, `digit_changes` counts a line once if the
 sequence of decimal digits differs, including dropped, reordered, extra
-or script-substituted digits. `invented_digits` counts lines where only
-the prediction contains digits. Neither is a numeric value validator.
+or script-substituted digits. `digit_value_changes` repeats this comparison
+after mapping each digit to its decimal value while preserving order and
+leading zeroes. `invented_digits` counts lines where only the prediction
+contains digits. These diagnostics cannot validate full numeric values.
 The main metrics still penalize punctuation and spacing changes.
 `alphanumeric` on negative controls means at least one Unicode letter or
 number. Even a punctuation-only response counts as `nonempty`.

@@ -32,6 +32,9 @@ class LineTests(unittest.TestCase):
     def test_digit_errors_and_whitespace(self):
         line = score.measure(self.row)
         self.assertEqual(line["digit_changes"], 1)
+        self.assertEqual(line["digit_value_changes"], 0)
+        self.assertEqual(score.measure(dict(self.row, ref="খ ০১৫"))["digit_value_changes"], 1)
+        self.assertEqual(score.measure(dict(self.row, hyp="খ ৫১"))["digit_value_changes"], 1)
         self.assertEqual((line["g_err"], line["g_ref"]), (2, 4))
         self.assertEqual(line["exact"], 0)
         other = dict(self.row, hyp="খ  ১৫")

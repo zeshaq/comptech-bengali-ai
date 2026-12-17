@@ -101,7 +101,10 @@ def measure(row):
     # Ignore separators only for this diagnostic. Bengali and Latin digits stay distinct.
     digits = "".join(c for c in ref if c.isdecimal())
     actual = "".join(c for c in hyp if c.isdecimal())
+    # Convert each digit separately so a dropped leading zero still counts.
+    changed_values = [int(c) for c in digits] != [int(c) for c in actual]
     counts.update(digit_lines=int(bool(digits)), digit_changes=int(bool(digits) and digits != actual),
+                  digit_value_changes=int(bool(digits) and changed_values),
                   invented_digits=int(not digits and bool(actual)))
     return counts
 
