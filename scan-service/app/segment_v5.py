@@ -293,6 +293,14 @@ def _table_rules(raw_r, ch):
     """raw_r: ink in the rule-aligned frame. Returns (rule_mask, row_edges, col_edges)."""
     h, w = raw_r.shape
     hk = _hk(raw_r); vk = _vk(raw_r)
+    # A Bangla matra can survive the horizontal opening. Masking it can
+    # split a word in two. As in _hough_rules, accept long strokes outright,
+    # but require short ones to meet a vertical rule.
+    _, labels, stats, _ = cv2.connectedComponentsWithStats(hk)
+    keep = stats[:, cv2.CC_STAT_WIDTH] > 0.2 * w
+    keep[labels[vk != 0]] = True
+    keep[0] = False
+    hk[~keep[labels]] = 0
     hm, _, _, _ = _hough_rules(raw_r)
     mask = cv2.bitwise_or(cv2.dilate(cv2.bitwise_or(hk, vk), np.ones((3, 3), np.uint8)), hm)
     rs = (hk > 0).sum(1); cs = (vk > 0).sum(0)
