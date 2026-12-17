@@ -35,6 +35,22 @@ class ScoreTests(unittest.TestCase):
         self.assertEqual(blank["g_err"], 2)
         self.assertEqual(score.measure("১২", "12")["g_err"], 2)
 
+    def test_wording_slices_retain_caps_and_balance_writers(self):
+        rows = [dict(ref="১২  ৩", hyp="১২ ৩", writer="w1", truncated=False),
+                dict(ref="৭", hyp="", writer="w2", truncated=False),
+                dict(ref="৪", hyp="৫", writer="w2", truncated=True)]
+        counts = development.handwriting(rows, {"১২ ৩"})
+        self.assertEqual(counts["wording"]["shared"]["exact"], 1)
+        self.assertEqual(counts["wording"]["other"]["g_err"], 2)
+        self.assertEqual(counts["wording"]["other"]["cap_g_err"], 1)
+        self.assertEqual(counts["macro_writer_ger"], 50.0)
+        self.assertEqual(counts["lines"], 3)
+        self.assertEqual(counts["ger"], 33.333)
+        self.assertNotIn("wording", development.handwriting(rows, None))
+        with patch.object(development, "digest", return_value="x"):
+            with self.assertRaisesRegex(ValueError, "training references"):
+                development.shared_references(Path("."), rows)
+
     def test_bootstrap_is_paired(self):
         ref = [("A", score.measure("১২", "১২"))]
         self.assertEqual(score.paired_interval(ref, [("A", score.measure("১২", "১৩"))]), [50, 50])
