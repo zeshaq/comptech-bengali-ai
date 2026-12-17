@@ -16,7 +16,7 @@ from . import hand_margin_inputs79 as export
 
 check,base,read,digest,packed = export.check,export.base,export.read,export.digest,export.packed
 document,dump = export.detector.document,export.detector.train.dump
-PINS = {**export.PINS,"hand_margin_inputs79.py":"c13aadf1d644ed32ab98d2fdfb113fa7860165a647827e94f7dfc904d2b365cf",
+PINS = {**export.PINS,"hand_margin_inputs79.py":"e470a8aac2d9191bf94cf1b06b407c5c188092093fb991abf48736a5b41e016d",
         "edge79.py":"0faca735af9efcf4f7e43089e554232d0ab674837ebd4e62ba67e46a3c2d7111"}
 COUNT = 22625
 

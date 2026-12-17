@@ -49,6 +49,7 @@ def detect(lab,pin,part):
     stack()
     base.private(lab)
     proof = detector.document(lab/"detector74/selection.lock",SELECTION)
+    check(packed(proof["method"]) == packed(detector.intended()), "Changed voting code or model plan")
     plan = proof["selected"]
     check(plan["pool"] == "combined" and plan["decoder"] == "peaks" and plan["best"]["threshold"] == .36,
           "Changed detector")
