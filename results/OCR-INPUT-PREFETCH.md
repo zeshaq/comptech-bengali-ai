@@ -1,12 +1,38 @@
 # OCR adapter input timing · 17 December 2026
 
-**CPU lookahead saved 11.12% on the full fields experiment, but the
-resulting weights differed.** Keep prefetch optional. The smaller,
-earlier comparison below saved 10.02% against its uninstrumented
-reference with identical adapter files. The two studies used different
-training sets.
+**One batch of CPU lookahead cut training time by 10.02% with
+identical learned weights under deterministic Torch.** Use this
+combination for reproducible comparisons on the tested setup. The
+earlier default Torch runs below produced different weights, despite
+identical inputs. Keep the serial mode as a reference.
 
-## Full fields control
+## Deterministic full comparison
+
+After the backward-pass investigation below, we ran two fresh processes
+on the same L40S. Both used the original full fields recipe, order and
+CPU input audit at `5237448`. The [deterministic entry point](../finetune/ocr_adapter/strict_training.py)
+at `ea07a6c` required strict Torch algorithms with warnings disabled,
+deterministic cuDNN without benchmarking and
+`CUBLAS_WORKSPACE_CONFIG=:4096:8`. Only CPU lookahead changed between
+arms. Time includes 3,874 optimizer updates and 252 validation batches,
+excluding startup, model load and saving.
+
+| Mode | Seconds | Training images/s | Training input wait, s | Validation input wait, s | Peak allocated / reserved MiB |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Serial | 1,212.17 | 25.56 | 135.64 | 6.53 | 10,916 / 19,256 |
+| One batch ahead | 1,090.77 | 28.41 | 0.11 | 0.17 | 10,916 / 19,256 |
+
+The CPU comparator verified the settings, manifests, ordered batches
+and all 2,506,752 FP32 parameters by bytes. Safetensors files had
+different SHA-256s but identical metadata and tensors. All losses and
+target counts agreed exactly. Train NLL was 0.578185 then 0.405452.
+Final development NLL was 0.365561 on BPS, 0.374494 on BN and
+0.002240 on paper. Preparing training batches took 152.54 CPU-worker
+wall seconds versus 135.50 in serial mode. Overlap hid most of that
+work. This is one sequential pair on one device. An opposite-order
+repeat would help separate timing variation from the measured effect.
+
+## Full fields control with default Torch
 
 The [current field study](OCR-FIELD-CONTRAST.md) uses the guarded BPS
 training split, all 11,936 verified rehearsal lines and 512 paper

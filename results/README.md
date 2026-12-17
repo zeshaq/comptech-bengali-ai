@@ -10,9 +10,9 @@ requirements and the [runtime guide](../docs/OCR-BENCH.md) for reproduction.
 
 | Question | Evidence |
 | --- | --- |
-| Which handwriting examples are reliable? | [Source-page audit](BN-CROP-AUDIT.md) verifies 13,571 crop origins and identifies a leak into the historical training set. [Reconstruction](BN-WRITER9-SENSITIVITY.md) explains 13 empty answers. The [BPS glyph audit](BPS-GLYPH-AUDIT.md) identifies four compromised training sheets. [Numeral inspection](BPS-TRAINING-QUALITY.md) measures how often marks recur. |
+| Which handwriting examples are reliable? | [Source-page audit](BN-CROP-AUDIT.md) verifies 13,571 crop origins and identifies a leak into the historical training set. [Reconstruction](BN-WRITER9-SENSITIVITY.md) explains 13 empty answers. The [BPS glyph audit](BPS-GLYPH-AUDIT.md) identifies four compromised training sheets. [Numeral inspection](BPS-TRAINING-QUALITY.md) measures how often marks recur. [Paired removal](BPS-MARK-SENSITIVITY.md) isolates 13 detached components. |
 | Can a small adapter read handwritten numbers? | [LoRA training and interference](OCR-ADAPTER-TRIALS.md) and [independent Bengali numerals](BANGLALEKHA-NUMERALS.md) report exact script matches and remaining errors. |
-| How well do real handwritten pages read? | [Bongabdo page comparison](BONGABDO-PAGES.md) reports two layout methods and two frozen models on 111 scans. |
+| How well do real handwritten pages read? | [Bongabdo page comparison](BONGABDO-PAGES.md) reports two layout methods and two frozen models on 111 scans. The [seven-model comparison](BONGABDO-SEVEN.md) fixes those layouts to measure transfer. |
 | Which comparisons can measure transfer? | [Unused BN pages](BN-UNUSED-PAGES.md) separates two writer folders. [Other numeral forms](BANGLALEKHA-TRANSFER.md) tests 500 additional forms. The [real-document diagnostic](HISTORICAL-LINES.md) separates conflicting historical crops and preserves digit scripts on the workstation. |
 | How well do adapters transfer? | [Two-parent comparison](OCR-VERIFIED-TRAINING.md), [visual attention](OCR-VISION-TRAINING.md) and [short printed fields](OCR-FIELD-CONTRAST.md) measure the trade-off between omissions and false readings. |
 | Do handwritten field examples help? | [Matched training protocol](OCR-HAND-FIELDS.md) and [BPS field comparisons](BPS-FIELDS.md) separate ink changes from target changes. |
