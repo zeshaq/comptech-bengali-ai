@@ -86,8 +86,10 @@ hitting the cap without EOS is marked `truncated`. Empty and truncated
 responses stay in the predictions. Exceptions abort the run. Only score a
 successful process with a complete `summary.json` and all expected rows.
 
-* `predictions.jsonl` adds `hyp`, `engine`, `revision`, `image_sha256`, `tokens`
-  and `truncated` in manifest order.
+* `predictions.jsonl` adds `engine`, `revision`, `image_sha256`, `tokens`,
+  `truncated` and `prompt_tokens` (the unpadded input length including visual
+  tokens). `raw_hyp` is decoded text after skipping special tokens, with
+  whitespace preserved. `hyp` strips outer whitespace as in the handoff.
 * `batches.jsonl` records counts, padded width and synchronized timings.
   `generate_seconds` covers model generation on prepared GPU tensors.
   `seconds` spans image opening through text decoding. It excludes result

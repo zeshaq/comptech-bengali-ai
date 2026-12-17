@@ -125,8 +125,8 @@ def decode(processor, ids):
         if len(ids) != DECODE["max_new_tokens"]:
             raise ValueError("Generation ended early without EOS")
         truncated = True
-    return dict(hyp=processor.decode(ids, skip_special_tokens=True).strip(),
-                tokens=len(ids), truncated=truncated)
+    text = processor.decode(ids, skip_special_tokens=True)
+    return dict(raw_hyp=text, hyp=text.strip(), tokens=len(ids), truncated=truncated)
 
 
 def predict(processor, model, paths, torch):
@@ -140,7 +140,9 @@ def predict(processor, model, paths, torch):
     x = processor.apply_chat_template(
         batch, add_generation_prompt=True, tokenize=True, return_dict=True,
         return_tensors="pt", processor_kwargs={"padding": True},
-    ).to(model.device).to(torch.bfloat16)
+    )
+    prompt_tokens = x.attention_mask.sum(dim=1).tolist()
+    x = x.to(model.device).to(torch.bfloat16)
     if "mm_token_type_ids" not in x or x.image_grid_thw.shape[0] != len(batch):
         raise ValueError("Expected one image and multimodal positions per sample")
     width = x.input_ids.shape[1]
@@ -150,7 +152,8 @@ def predict(processor, model, paths, torch):
         generated = model.generate(**x, **DECODE)
     torch.cuda.synchronize()
     seconds = time.perf_counter() - before
-    outputs = [decode(processor, ids) for ids in generated[:, width:].tolist()]
+    outputs = [dict(decode(processor, ids), prompt_tokens=n)
+               for ids, n in zip(generated[:, width:].tolist(), prompt_tokens, strict=True)]
     return outputs, dict(
         n=len(batch), padded_input_width=width,
         tokens=sum(row["tokens"] for row in outputs),

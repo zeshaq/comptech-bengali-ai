@@ -98,7 +98,7 @@ class BenchmarkTests(unittest.TestCase):
         processor = Mock()
         processor.decode.return_value = " বাংলা\n"
         row = bench.decode(processor, [42, 2, 0, 0])
-        self.assertEqual(row, dict(hyp="বাংলা", tokens=2, truncated=False))
+        self.assertEqual(row, dict(raw_hyp=" বাংলা\n", hyp="বাংলা", tokens=2, truncated=False))
         processor.decode.assert_called_once_with([42, 2], skip_special_tokens=True)
         self.assertFalse(bench.decode(processor, [4] * 255 + [2])["truncated"])
         self.assertTrue(bench.decode(processor, [4] * 256)["truncated"])
