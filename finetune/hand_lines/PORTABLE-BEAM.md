@@ -72,7 +72,32 @@ Private receipt SHA-256 is
 `239fc6666b2017059a6637565f65f229cd45fa7b1795e631f9541b8db72b7dbe`.
 
 These timings reuse the same invented logits. They cannot estimate service
-latency, model accuracy or throughput on real emissions. Any later real-data
-comparison needs separate approval and a new timing protocol frozen before
-access, including authenticated input receipts, original order and bucket
-sizes, final partial batches, prior and raw path hashes, and paired run order.
+latency, model accuracy or throughput on real emissions. The next comparison uses
+the following predeclared protocol on cached internal development logits.
+
+## Internal replay protocol
+
+Use the same source, pinned toolchain, search, arm sequence and timing
+boundaries as the synthetic check. Restrict this replay to the existing
+[training diagnostics](DECODE.md) and machine-readable training labels
+for the same character prior. Preserve [source attribution](DATA.md).
+No new recordings, user documents, external partitions, model training
+or GPU predictions enter this measurement.
+
+Verify the original inference receipts and hash every emission array.
+The sealed Python output summary is
+`0efbfebda72b6eb2f52ada257f3c9a29c512289471a7a0f8fdd5961e3fd7a7ab`.
+Bind expected outputs to its raw ID trace digest before measuring.
+Stack the three FP32 inputs for each line in seed order. Use widths
+512, 768 and 1,024 with 242, 394 and 66 lines in original slot order.
+The 24 batches retain their final 18, 10 and 2 lines respectively.
+Fit the four-gram only from the 11,234 integer training rows. Reject
+changes to any input, prior or winning path. Seal fingerprints before
+starting timing. Each of 18 passes must match all 8,424 original paths.
+
+Report wall times and paired ratios in all six arm orders. The primary
+contrast is Python divided by C++ four-thread elapsed time, paired by
+round. Report also C++ one-thread, lines per second based on median
+wall time, one-time costs and thread settings. Pin the process to four
+distinct physical cores on one socket and keep BLAS threads at one.
+No accuracy claims follow from this timing comparison.
