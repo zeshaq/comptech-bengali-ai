@@ -355,6 +355,17 @@ class VisibleBoundaries(unittest.TestCase):
             changed["predictions"][0]["text"] = mark
             self.assertEqual(m.audit(**changed)["silent_sign_fields"], 1)
 
+    def test_single_character_compatibility_only_for_risk(self):
+        for mark in "․︐︓︱︲︵︶﹐﹒﹕﹘﹙﹚﹩＄／：￡⁽⁾₍₎":
+            a = case("৯৮")
+            a.update(predictions=words([mark, "৯৮"]), matches=[(1, 0)])
+            self.assertEqual(m.audit(**a)["silent_boundary_fields"], 1)
+        for first, second, flag in (("﹒", ".", "decimal_mark"), ("︱", "—", "sign"), ("₍", "(", "sign")):
+            a = case(first+"০৩")
+            a["predictions"] = words([second+"০৩"])
+            d = m.audit(**a)
+            self.assertEqual((d["silent_"+flag+"_fields"], d["raw_exact_fields"]), (1,0))
+
     def test_sign_on_visible_separated_label(self):
         for affix in ("+", "−", "−\u200b", "\ufe0f−\u034f", "−:"):
             a = case("Amount:", "৪", groups=[[1]])

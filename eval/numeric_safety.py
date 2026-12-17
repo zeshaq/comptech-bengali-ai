@@ -213,6 +213,11 @@ _BIDI = frozenset("\u061c\u200e\u200f") | frozenset(map(chr, (*range(0x202a, 0x2
 _FILLERS = frozenset("\u115f\u1160\u2800\u3164\uffa0")
 
 
+def _member(c, symbols):
+    """Classify one symbol conservatively. Keep the original code point when comparing."""
+    return c in symbols or ud.normalize("NFKC", c) in symbols
+
+
 def _ascii(s):
     return "".join(str(ud.decimal(c)) if c.isdecimal() else c for c in s)
 
@@ -235,7 +240,7 @@ def _text_flags(expected, actual):
         flags.add("script_only")
 
     def symbols(tokens, cls):
-        return [(j, k, c) for j, token in enumerate(tokens) for k, c in enumerate(token) if c in cls]
+        return [(j, k, c) for j, token in enumerate(tokens) for k, c in enumerate(token) if _member(c, cls)]
 
     if [ud.decimal(c) for c in a if c.isdecimal()] != [ud.decimal(c) for c in b if c.isdecimal()]:
         flags.add("decimal_sequence")
@@ -291,10 +296,10 @@ def _neighbors(words):
             if not visible:
                 continue
             neighbor, attached = i, True
-            edge = "".join(takewhile(_BOUNDARY.__contains__, visible[::step]))
+            edge = "".join(takewhile(lambda c: _member(c, _BOUNDARY), visible[::step]))
             # Treat a changed polarity at a label edge as ambiguous even
             # when separated by spaces. A colon in "Total:" alone is not.
-            separated = edge if len(edge) == len(visible) or _POLARITY.intersection(edge) else ""
+            separated = edge if len(edge) == len(visible) or any(_member(c, _POLARITY) for c in edge) else ""
     return result
 
 
