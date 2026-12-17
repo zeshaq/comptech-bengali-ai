@@ -47,3 +47,42 @@ class BlindRead(unittest.TestCase):
         fake = SimpleNamespace(training=False, cuts=lambda x, w: torch.zeros(0))
         with self.assertRaises(ValueError):
             predict(fake, [Line.observe(ink)], "cpu")
+
+    def test_complete_local_result_and_summary(self):
+        from contextlib import ExitStack
+        import io
+        import json
+        from pathlib import Path
+        import tempfile
+        from types import SimpleNamespace
+        from unittest.mock import patch
+        from PIL import Image
+        import read_scratch as read
+        from ink import digest
+
+        with tempfile.TemporaryDirectory() as d, ExitStack() as stack:
+            folder = Path(d) / "inputs"
+            folder.mkdir()
+            image = folder / "blank.png"
+            Image.new("L", (25, 12), 222).save(image)
+            key = digest(image)
+            image.rename(folder / (key + ".png"))
+            info = dict(id=key, image_sha256=key, width=25, height=12, img=key + ".png")
+            path = folder / "manifest.jsonl"
+            path.write_text(json.dumps(info) + "\n")
+            args = SimpleNamespace(model=None, out=Path(d) / "run", input=folder, model_sha256="7" * 64,
+                                   input_sha256=digest(path), batch=32, tag="unit")
+            cuda = stack.enter_context(patch.object(read.torch, "cuda"))
+            cuda.device_count.return_value = 1
+            cuda.get_device_name.return_value = "NVIDIA L40S"
+            cuda.max_memory_reserved.return_value = cuda.max_memory_allocated.return_value = 2048
+            stack.enter_context(patch.object(read.torch, "__version__", "2.8.0+cu128"))
+            stack.enter_context(patch.object(read.torch, "manual_seed"))
+            stack.enter_context(patch.object(read, "load", return_value=(None, dict(stage="unit", scripts={}))))
+            stack.enter_context(patch.object(read, "predict", return_value=[[]]))
+            stack.enter_context(patch("sys.stdout", new=io.StringIO()))
+            read.run(args)
+            summary = json.loads((args.out / "summary.json").read_bytes())
+            self.assertEqual(summary["script_sha256"], digest(Path(read.__file__)))
+            self.assertEqual(summary["predictions_sha256"], digest(args.out / "predictions.jsonl"))
+            self.assertEqual(summary["regions"], 0)

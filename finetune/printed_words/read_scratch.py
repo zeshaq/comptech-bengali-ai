@@ -124,7 +124,7 @@ def run(args):
     pct = lambda q: sorted(timings)[math.ceil(q * len(timings)) - 1]
     report = dict(tag=args.tag, score_kind="ctc", model_sha256=args.model_sha256,
                   input_sha256=args.input_sha256, predictions_sha256=digest(path),
-                  script_sha256=digest(__file__), training_scripts=cfg["scripts"], stage=cfg["stage"],
+                  script_sha256=digest(Path(__file__)), training_scripts=cfg["scripts"], stage=cfg["stage"],
                   batch=args.batch, n=len(items), regions=sum(len(r["words"]) for r in rows),
                   timestamp=started, torch=torch.__version__, cuda=torch.version.cuda,
                   gpu=str(torch.cuda.get_device_properties(0).uuid), gpu_name=torch.cuda.get_device_name(),
