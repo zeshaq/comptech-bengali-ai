@@ -23,6 +23,7 @@ case $engine in
   vllm)
     image=vllm/vllm-openai@sha256:2bc6605febd23ee04e059289f098f85346c403fb43c674df16279ed1aeb7d9ff
     python=python3
+    extra=(-e VLLM_WORKER_MULTIPROC_METHOD=spawn -e VLLM_HOST_IP=127.0.0.1)
     ;;
   *) exit 2 ;;
 esac

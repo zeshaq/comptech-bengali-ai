@@ -9,8 +9,8 @@ from importlib.metadata import version
 from pathlib import Path
 
 from cases import SPLITS
-from inference import ENGINES, EOS, SEED, decode
-from score import SCORER, fingerprint, summarize
+from inference import ENGINES, EOS, SCHEMA, SEED, decode
+from score import SCORER, case_fingerprint, fingerprint, summarize
 from snapshot import CHECKPOINTS, verify
 
 
@@ -52,10 +52,12 @@ def run(args):
         "decoding": {"thinking": False, "greedy": True, "seed": SEED,
                      "eos": EOS, "max_new_tokens": limits},
         "splits": {
-            name: {"cases": fingerprint([vars(case) for case in rows]), "input_ids": fingerprint(tokens[name])}
+            name: {"cases": case_fingerprint(rows), "input_ids": fingerprint(tokens[name])}
             for name, rows in cases.items()
         },
     }
+    if args.guided:
+        settings["decoding"]["json_schema"] = SCHEMA
     (out / "settings.json").write_text(json.dumps(settings, indent=2))
     print("verified", repo, revision, settings["packages"])
     start = time.monotonic()
@@ -64,6 +66,8 @@ def run(args):
     # A separate prompt excludes lazy initialization from the first measured batch.
     start = time.monotonic()
     engine.generate([prompt_ids(tokenizer, "বাংলায় অভিবাদন জানাও।")], 8)
+    if args.guided:
+        engine.guided = True
     result = {"load_seconds": load_time, "warmup_seconds": time.monotonic() - start, "splits": {}}
     print("loaded", result)
     for name, rows in cases.items():
@@ -99,7 +103,10 @@ def main():
     parser.add_argument("--engine", choices=ENGINES, default="transformers")
     parser.add_argument("--batch-size", type=int, choices=[1, 2, 4, 8, 16], default=1)
     parser.add_argument("--splits", nargs="+", choices=SPLITS, default=["smoke"])
+    parser.add_argument("--guided", action="store_true", help="development-only vLLM JSON Schema trial")
     args = parser.parse_args()
+    if args.guided and (args.engine != "vllm" or args.splits != ["dev"]):
+        parser.error("--guided requires --engine vllm --splits dev")
     if not re.fullmatch("[0-9a-f]{40}", args.commit):
         parser.error("supply the benchmark's full Git revision")
     if len(set(args.splits)) != len(args.splits):

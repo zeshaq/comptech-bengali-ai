@@ -5,14 +5,15 @@ import io
 import json
 import tempfile
 import unittest
+from dataclasses import replace
 from pathlib import Path
 from unittest.mock import Mock, patch
 
 import cases
 import snapshot
-from inference import EOS, decode
-from run import prompt_ids
-from score import fingerprint, receipt_score, span, summarize, wording_score
+from inference import EOS, SCHEMA, decode
+from run import main, prompt_ids
+from score import SCORER, case_fingerprint, fingerprint, receipt_score, rescore, span, summarize, wording_score
 
 
 def gold(case):
@@ -94,8 +95,51 @@ class ReceiptTests(unittest.TestCase):
         self.assertEqual(wording_score("জলপাই, স্নানের পরে")["alternate_hit"], 1)
         self.assertEqual(wording_score("জলপাই, লুচি")["alternate_hit"], 0)
 
+    def test_rescore_requires_complete_matching_run(self):
+        items = cases.smoke()
+        batch = {"seconds": 0.5, "rows": [
+            {"key": c.key, "text": gold(c), "tokens": 10, "stopped": True} for c in items]}
+        manifest = {"scorer": SCORER, "batch_size": 2,
+                    "splits": {"smoke": {"cases": case_fingerprint(items)}}}
+        summary = {"ended": "ok", "splits": {"smoke": summarize("smoke", [batch])}}
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            (root / "settings.json").write_text(json.dumps(manifest))
+            (root / "smoke.jsonl").write_text(json.dumps(batch))
+            with self.assertRaises(FileNotFoundError):
+                rescore(root)
+            (root / "summary.json").write_text(json.dumps(summary))
+            self.assertEqual(rescore(root)[1], summary["splits"])
+            modified = [replace(self.full, prompt="different"), self.missing]
+            with patch.dict(cases.SPLITS, {"smoke": lambda: modified}):
+                with self.assertRaisesRegex(ValueError, "split has changed"):
+                    rescore(root)
+            batch["rows"][1]["text"] = "bad"
+            (root / "smoke.jsonl").write_text(json.dumps(batch))
+            with self.assertRaisesRegex(ValueError, "scores differ"):
+                rescore(root)
+            summary["splits"].clear()
+            (root / "summary.json").write_text(json.dumps(summary))
+            with self.assertRaisesRegex(ValueError, "incomplete"):
+                rescore(root)
+
 
 class LoaderTests(unittest.TestCase):
+    def test_guided_decoding_is_development_only(self):
+        self.assertEqual(SCHEMA["required"], list(cases.FIELDS))
+        self.assertFalse(SCHEMA["additionalProperties"])
+        args = ["run.py", "--checkpoint", "bangla", "--snapshot", "model", "--manifest", "meta",
+                "--output", "out", "--commit", "0" * 40, "--guided", "--engine", "vllm", "--splits"]
+        with patch("run.run") as execute:
+            with patch("sys.argv", args + ["dev"]):
+                main()
+                self.assertTrue(execute.call_args.args[0].guided)
+            for split in ("smoke", "receipts", "wording"):
+                with patch("sys.argv", args + [split]), patch("sys.stderr", io.StringIO()):
+                    with self.assertRaises(SystemExit):
+                        main()
+            self.assertEqual(execute.call_count, 1)
+
     def test_only_user_prompt_is_tokenized(self):
         tokenizer = Mock()
         tokenizer.apply_chat_template.return_value = {"input_ids": [2, 99]}

@@ -87,6 +87,13 @@ def fingerprint(value):
     return hashlib.sha256(json.dumps(value, ensure_ascii=False, sort_keys=True).encode()).hexdigest()
 
 
+def case_fingerprint(cases):
+    return fingerprint([{
+        "key": c.key, "category": c.category, "prompt": c.prompt,
+        "source": c.source, "reference": c.reference,
+    } for c in cases])
+
+
 def summarize(split, batches, evidence_file=None):
     """Score every case exactly once in fixed order. Incomplete runs never qualify."""
     cases = SPLITS[split]()
@@ -128,14 +135,26 @@ def summarize(split, batches, evidence_file=None):
 
 def rescore(directory):
     manifest = json.loads((directory / "settings.json").read_text("utf-8"))
+    completed = json.loads((directory / "summary.json").read_text("utf-8"))
     if manifest["scorer"] != SCORER:
         raise ValueError("scorer version mismatch")
+    if not (manifest["splits"] and completed.get("ended")
+            and completed["splits"].keys() == manifest["splits"].keys()):
+        raise ValueError("run is incomplete")
     summaries = {}
     for split, hashes in manifest["splits"].items():
-        if hashes["cases"] != fingerprint([vars(case) for case in SPLITS[split]()]):
+        cases = SPLITS[split]()
+        if hashes["cases"] != case_fingerprint(cases):
             raise ValueError("evaluation split has changed")
         with (directory / f"{split}.jsonl").open(encoding="utf-8") as stream:
-            summaries[split] = summarize(split, (json.loads(line) for line in stream))
+            batches = [json.loads(line) for line in stream]
+        size = manifest["batch_size"]
+        sizes = [min(size, len(cases) - i) for i in range(0, len(cases), size)]
+        if [len(b["rows"]) for b in batches] != sizes:
+            raise ValueError("batch boundaries differ from run settings")
+        summaries[split] = summarize(split, batches)
+        if summaries[split] != completed["splits"][split]:
+            raise ValueError("recomputed scores differ from recorded summary")
     return manifest, summaries
 
 

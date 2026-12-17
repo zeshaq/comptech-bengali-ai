@@ -1,7 +1,15 @@
 """Offline text generation on GPU devices already reserved by the caller."""
 
+from cases import FIELDS
+
 EOS = [1, 106, 50]
 SEED = 42
+SCHEMA = {
+    "type": "object",
+    "properties": {name: {"anyOf": [{"type": "string"}, {"type": "null"}]} for name in FIELDS},
+    "required": list(FIELDS),
+    "additionalProperties": False,
+}
 
 
 def decode(tokenizer, key, ids):
@@ -59,6 +67,8 @@ class Transformers:
 
 
 class Vllm:
+    guided = False
+
     def __init__(self, folder, devices, batch_size):
         from vllm import LLM, SamplingParams
 
@@ -76,7 +86,13 @@ class Vllm:
         return None
 
     def generate(self, ids, limit):
-        params = self.sampling(temperature=0, max_tokens=limit, stop_token_ids=EOS, detokenize=False)
+        options = {}
+        if self.guided:
+            from vllm.sampling_params import StructuredOutputsParams
+
+            options["structured_outputs"] = StructuredOutputsParams(json=SCHEMA)
+        params = self.sampling(temperature=0, max_tokens=limit, stop_token_ids=EOS,
+                               detokenize=False, **options)
         prompts = [{"prompt_token_ids": row} for row in ids]
         results = self.model.generate(prompts, params, use_tqdm=False)
         if [r.prompt_token_ids for r in results] != ids:
