@@ -130,3 +130,49 @@ The following SHA-256 values describe the private artifacts.
 
 No weights, manifests, images or model outputs are included here. No
 serving endpoint, Gateway routing or Document Reader behavior changed.
+
+## Locating the difference on the full fields split
+
+[Update replay](../finetune/ocr_adapter/replay_step.py) at `9ca5c2e`
+recomputed the first 1,936 updates on each input path. All 19 intermediate
+checks matched, including parameters, AdamW moments, optimizer steps
+and cumulative losses. Each process saved its last state in memory.
+Restoring that state and the two Torch RNGs before each attempt, we
+executed the same four-image update in serial, prefetch, prefetch and
+serial order.
+
+All eight attempts had the same input tensors, labels, logits, forward
+loss, epoch NLL and first validation batch. The first measured differences
+were the gradients **before** clipping. They produced four different
+optimizer states and four validation losses (0.69551 to 0.69779). Results
+varied even within a single input mode. CPU prefetch alone cannot
+explain the divergence.
+
+[Retained-graph diagnostic](../finetune/ocr_adapter/repeat_backward.py)
+then differentiated the same forward calculation repeatedly. This quick
+probe used only the penultimate update for warm-up and therefore had a
+different optimizer state. Each comparison kept the four-input tail,
+`CUBLAS_WORKSPACE_CONFIG=:4096:8`, and dropout-free attention. At
+`a9a570b` default Torch produced five and six distinct gradient digests
+in separate series of eight backward passes. The final language attention
+block gave identical query, key and value gradients when isolated.
+
+At `ea07a6c` we isolated language block 7 (zero based), the last block
+with an affected query adapter in that first probe. The attention operation
+received identical BF16 query, key and value tensors with shape
+4 × 16 × 386 × 128 and a fixed upstream gradient within each test.
+
+| Torch policy | Distinct full gradient sets / 8 | Distinct isolated sets / 24 | Forward loss |
+| --- | ---: | ---: | ---: |
+| Default | 3 | 3 | 0.256810 |
+| Deterministic | 1 | 1 | 0.256810 |
+| Math text attention | 1 | 1 | 0.259856 |
+| Default again | 6 | 2 | 0.256810 |
+
+The isolated default kernel was `ScaledDotProductEfficientAttentionBackward0`.
+Only the query gradient varied, by at most two entries per comparison
+and 7.45 × 10⁻⁹ in absolute value. This reproduces variability without
+another forward pass, input worker or optimizer update. It does not
+establish that this operation is the sole variable in longer training.
+The math implementation changed the forward loss and is a different
+numerical control.

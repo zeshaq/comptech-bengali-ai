@@ -1,8 +1,55 @@
 # Seven unused BN-HTRd pages
 
-**Diagnostic only.** Freeze both subsets and all seven models before any
-inference. Keep these images, references and readings out of training,
-prompt choice and model selection. No results are claimed here.
+**The v1 adapters did not show a consistent gain on unused writing.**
+Both subsets, the seven arms and their order were frozen before inference.
+Keep these images, references and readings out of training, prompt choice
+and model selection.
+
+## Results · 17 December 2026
+
+Two previously unused writer folders yielded 109 lines with 2,565
+grapheme clusters and 201 conjuncts. The stricter subset removes lines
+with shared wording or source concerns as defined below. Its 75 lines
+contain 1,886 graphemes and 146 conjuncts. The strict columns rescore the
+same predictions. Each run used the same reserved L40S. All seven read
+all 109 inputs. None returned an empty answer or hit the decoder cap.
+
+| Parent and training | Exact / 109 | Edits | GER | Conjuncts / 201 | Strict exact / 75 | Strict edits | Strict GER | Strict conjuncts / 146 |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Base stock | 38 | 317 | 12.36% | 166 | 19 | 264 | 14.00% | 117 |
+| v1 stock | 74 | 95 | 3.70% | 187 | 44 | 83 | 4.40% | 132 |
+| Base text | 49 | 265 | 10.33% | 164 | 23 | 229 | 12.14% | 113 |
+| v1 text | 71 | 94 | 3.66% | 186 | 40 | 88 | 4.67% | 131 |
+| Base fields | 47 | 279 | 10.88% | 168 | 23 | 244 | 12.94% | 117 |
+| v1 fields | 72 | 96 | 3.74% | 188 | 41 | 88 | 4.67% | 133 |
+| Base text + vision | 50 | 263 | 10.25% | 168 | 24 | 227 | 12.04% | 118 |
+
+Each adapter used the full split. See [text-only training](OCR-VERIFIED-TRAINING.md),
+[printed fields](OCR-FIELD-CONTRAST.md) and [visual attention](OCR-VISION-TRAINING.md).
+The v1 text adapter gained one edit overall but lost three exact lines.
+The strict view reverses even that small edit advantage. For the
+base parent, adding visual attention to text reduced errors in A by
+nine and increased them in B by seven. The [development gains](OCR-VISION-TRAINING.md)
+were much larger. Neither folder represents a population of writers.
+
+| Arm in run order | Edits A / 607 | Edits B / 1,958 | Strict A / 513 | Strict B / 1,373 | Code point edits / 4,121 | Strict / 3,037 | Warm seconds | Allocated MiB |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Base stock | 64 | 253 | 61 | 203 | 448 | 369 | 7.27 | 2,341 |
+| v1 stock | 23 | 72 | 23 | 60 | 129 | 116 | 8.12 | 2,371 |
+| Base text | 52 | 213 | 52 | 177 | 379 | 324 | 7.20 | 2,339 |
+| v1 text | 23 | 71 | 23 | 65 | 128 | 121 | 8.07 | 2,369 |
+| Base fields | 52 | 227 | 51 | 193 | 409 | 353 | 7.22 | 2,339 |
+| v1 fields | 21 | 75 | 21 | 67 | 128 | 119 | 8.22 | 2,369 |
+| Base text + vision | 43 | 220 | 43 | 184 | 363 | 308 | 8.35 | 2,339 |
+
+The first four edit columns count graphemes. Warm timing covers all
+109 inputs, including processing and decoding. Training time, startup
+and model loading are separate. These were single runs on a shared host.
+The private seven-arm lock SHA-256 was
+`b687279ca59bb3af9efbfb1c85f75f60f988796fb662343bb0e9f6400a73ec16`.
+All five adapter hashes matched a second local copy, the training reports
+and independent source-device measurements. Full references remained on
+the workstation. Only anonymous unlabelled crops were staged for inference.
 
 ## What is fresh
 
