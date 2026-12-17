@@ -127,3 +127,55 @@ Source material from Md Ataur Rahman et al., [BN-HTRd v4](https://doi.org/10.176
 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Changes include
 automatic line segmentation, deskew, crop extension and PNG re-encoding.
 Keep derivatives offline under the [project policy](../docs/MODEL-OPERATIONS.md).
+
+## Development results
+
+**Adding vertical margins increased errors.** With v5 assignments fixed,
+the extended crops added 39 grapheme edits on 499 lines. All 39 were on
+the 154 changed crops with a reference. Five improved, 18 worsened and 131
+tied. Over those 3,450 reference graphemes the difference was +1.130
+percentage points with a descriptive paired interval of +0.557 to +2.307.
+Rematching lost three assignments, costing another 72 edits. This second
+effect measures geometry as well as reading.
+
+| Input | Unlocated labels | Exact / 499 | Edits / 11,850 | GER | Edits on 445 without shared wording | Edits on strict 413 | Conjuncts / 919 | Changed digit strings / values among 28 |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| JPEG | 0 | 310 | 487 | 4.110% | 452 | 440 | 842 | 6 / 5 |
+| Source | 0 | 312 | 492 | 4.152% | 457 | 445 | 842 | 5 / 4 |
+| v3 | 16 | 299 | 817 | 6.895% | 698 | 667 | 834 | 4 / 4 |
+| v5 | 16 | 298 | 807 | 6.810% | 688 | 657 | 834 | 4 / 4 |
+| Context with v5 matches | 16 | 299 | 846 | 7.139% | 727 | 696 | 830 | 4 / 4 |
+| Context rematched | 19 | 298 | 918 | 7.747% | 799 | 768 | 829 | 4 / 4 |
+
+No joined page was exact under any view. The 28 complete pages are
+scored in actual crop order, so added crops count even if unassigned.
+Fixed and rematched context share the same transcript. A small apparent
+advantage for v5 over v3 on lines reversed on complete pages.
+
+| Input | Joined crops | Edits / 11,938 | GER | Word edits / 2,946 |
+| --- | ---: | ---: | ---: | ---: |
+| JPEG | 480 | 458 | 3.836% | 269 |
+| Source | 480 | 463 | 3.878% | 269 |
+| v3 | 495 | 616 | 5.160% | 315 |
+| v5 | 499 | 670 | 5.612% | 330 |
+| Context | 499 | 709 | 5.939% | 340 |
+
+Of the 28 pages, v5 and v3 tied on 24, while v5 incurred 54 additional
+edits on the other four combined. Relative to v5, context improved two
+pages, worsened 12 and tied 14. The increase of 0.327 percentage points
+had a paired interval of +0.055 to +0.752. Four development folders
+offer limited evidence about other writers.
+
+The 213 measured batches took 116.91 seconds, 14.52 unique crops/s
+and 0.658 s per batch at p95. Peak allocated / reserved memory was
+2,534 / 3,368 MiB. There were no empty or capped model answers. An
+independent input reconstruction checked all 1,698 image hashes.
+See the [order controls](BN-ORDER-CONTROLS.md) before attributing small
+differences to pixel changes. The JPEG view has the same pixels as the
+original 488-edit run but a different batch composition.
+
+| Evidence | SHA-256 |
+| --- | --- |
+| Predictions | `9abd29f22a467a994ac257691e45aac25533486ff83eaee3aa28a87a781f0cb6` |
+| Run summary | `a660d33777d77dad9630e9c37c858c064e9beea6802e9ff843e558f699f5d80f` |
+| Scored report | `9a67086f7d3eca476fe4784668c9e3a979dc466dcceb776e3e44f367f63925b9` |
