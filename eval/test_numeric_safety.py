@@ -326,5 +326,101 @@ class NoticeScope(unittest.TestCase):
         self.assertEqual(m.audit(**a)["silent_boundary_fields"], 1)
 
 
+class VisibleBoundaries(unittest.TestCase):
+    def test_hidden_sign_reproduction(self):
+        a = case("১২")
+        a.update(predictions=words(["−", "১২"]), matches=[(1, 0)])
+        self.assertEqual(m.audit(**a)["silent_pages"], 1)
+        for hidden in ("", "\u200b"):
+            a.update(predictions=words(["−", hidden, "১২"]), matches=[(2, 0)])
+            x = m.audit(**a)
+            self.assertEqual((x["automatic_exact_fields"], x["silent_boundary_fields"],
+                              x["silent_pages"]), (0, 1, 1))
+
+    def test_sign_on_visible_separated_label(self):
+        for affix in ("+", "−", "−\u200b", "\ufe0f−\u034f", "−:"):
+            a = case("Amount:", "৪", groups=[[1]])
+            a["predictions"][0]["text"] += affix
+            self.assertEqual(m.audit(**a)["silent_boundary_fields"], 1)
+            b = case("৪", "Item", groups=[[0]])
+            b["predictions"][1]["text"] = affix+"Item"
+            self.assertEqual(m.audit(**b)["silent_boundary_fields"], 1)
+        for dash in ("-", "–", "—"):
+            a = case("১২")
+            a.update(predictions=words([dash, "১২"]), matches=[(1, 0)])
+            self.assertEqual(m.audit(**a)["silent_boundary_fields"], 1)
+
+    def test_multiple_skips_and_opaque_symbol_token(self):
+        for symbol, gap, prefix in product(("−", "(", "%", "％", ".", "+"),
+                                           ("\u200b", "\ufeff", "\u200d", "\u034f", "\ufe0f"),
+                                           (True, False)):
+            for tokens in ([symbol, "", gap, ""], [gap+symbol], [symbol+gap], [gap+symbol+gap, ""]):
+                a = case("12")
+                left = list(tokens) if prefix else []
+                right = list(reversed(tokens)) if not prefix else []
+                a.update(predictions=words(left+["12"]+right), matches=[(len(left), 0)])
+                x = m.audit(**a)
+                self.assertEqual((x["silent_pages"], x["raw_boundary_fields"],
+                                  x["silent_stray_fragments"]), (1, 1, 1))
+                a["field_states"] = {0: "review"}
+                x = m.audit(**a)
+                self.assertEqual((x["silent_fields"], x["silent_pages"]), (0, 1))
+                a["output_states"] = {0 if prefix else len(tokens): "review"}
+                self.assertEqual(m.audit(**a)["silent_pages"], 0)
+
+    def test_never_cross_lines_or_visible_words(self):
+        a = case("04")
+        for rows, index, line in ((words(["−"], ["", "\u200b", "04"]), 3, 1),
+                                  (words(["04", "\ufeff"], ["%"]), 0, 0),
+                                  (words(["−", "\u200b", "Label", "", "04"]), 4, 0)):
+            a.update(predictions=rows, matches=[(index, 0)], line_matches=[(line, 0)])
+            self.assertEqual(m.audit(**a)["automatic_exact_fields"], 1)
+
+    def test_skips_preserve_any_intervening_separator(self):
+        for side, first, second in product((-1, 1), ("", " "), ("", "\t")):
+            a = case("04")
+            row = ["label", "", "04"][::(-side)]
+            a.update(predictions=words(row), matches=[(row.index("04"), 0)])
+            a["predictions"][1]["before"] = first
+            a["predictions"][2]["before"] = second
+            x = m.audit(**a)
+            self.assertEqual(x["silent_boundary_fields"], int(not first and not second))
+
+    def test_bidi_ambiguity_is_line_scoped(self):
+        for marker in ("\u061c", "\u200e", "\u200f", "\u202a", "\u202d", "\u202e", "\u2066", "\u2069"):
+            a = case("Label", "word", "৭", groups=[[2]])
+            a["predictions"][0]["text"] += marker
+            x = m.audit(**a)
+            self.assertEqual((x["automatic_exact_fields"], x["silent_pages"]), (0, 1))
+            self.assertEqual(m.audit(**dict(a, page_state="review"))["silent_pages"], 0)
+            a = case("৭")
+            a.update(predictions=words(["Label"+marker], ["৭"]), matches=[(1, 0)], line_matches=[(1, 0)])
+            self.assertEqual(m.audit(**a)["silent_pages"], 0)
+
+    def test_suffix_control_and_same_line_visible_sign(self):
+        for marker in ("\u200e", "\u202e", "\u2067"):
+            a = case("৭", "total", groups=[[0]])
+            a["predictions"][1]["text"] += marker
+            x = m.audit(**a)
+            self.assertEqual((x["silent_bidi_fields"], x["silent_text_fields"]), (1, 0))
+            self.assertEqual(m.audit(**dict(a, field_states={0: "review"}))["silent_pages"], 0)
+            a = case("৭")
+            a.update(predictions=words(["৭", marker, "−"]), matches=[(0, 0)])
+            x = m.audit(**a)
+            self.assertEqual((x["raw_bidi_fields"], x["raw_boundary_fields"], x["silent_fields"]), (1, 1, 1))
+            self.assertEqual(m.audit(**dict(a, field_states={0: "review"}))["silent_stray_fragments"], 1)
+
+    def test_bengali_joiners_remain_literal(self):
+        for joiner in ("\u200c", "\u200d"):
+            contextual = "ক্"+joiner+"ষ"
+            a = case(contextual, "৭")
+            self.assertEqual(m.audit(**a)["automatic_exact_fields"], 1)
+            a["predictions"][0]["text"] = contextual.replace(joiner, "")
+            self.assertEqual(m.audit(**a)["silent_text_fields"], 1)
+            a = case("৭")
+            a.update(predictions=words(["−", contextual, "৭"]), matches=[(2, 0)])
+            self.assertEqual(m.audit(**a)["automatic_exact_fields"], 1)
+
+
 if __name__ == "__main__":
     unittest.main()

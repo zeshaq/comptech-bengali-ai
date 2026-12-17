@@ -12,6 +12,13 @@ Use lists or tuples in original reading order, with zero-based indices throughou
   empty), always empty for the first word on a line. Keep punctuation in tokens.
   A token contains no whitespace. An empty prediction means a located omission.
   Empty lists, including a blank page or a missing response, are valid.
+  Literal matching retains joiners and all other formatting. For boundary
+  risk only, skip empty tokens and ignore formatting and nonspacing marks
+  when looking for the next visible sign on the same line. All intervening
+  separators count. Changed standalone dashes and changed plus/minus signs
+  on a separated label edge are conservatively unsafe. Ordinary separated
+  label colons are context. Explicit bidi controls make visual order on a
+  numeric line ambiguous, so that line needs coverage even on a literal hit.
 * fields is a list of ordered, nonoverlapping, consecutive reference index groups.
   Annotate a complete field, including its letters, sign, units, punctuation and
   other word pieces, before examining any prediction. Include every Unicode
@@ -42,7 +49,7 @@ zero rejects the numeric criterion. Zero alone grants no eligibility. Keep these
 aggregate counters separate from local coverage masks and from reviewed results.
 """
 from collections import defaultdict
-from itertools import groupby
+from itertools import groupby, takewhile
 from typing import NamedTuple
 import unicodedata as ud
 
@@ -196,9 +203,12 @@ def _inverted(mapping):
     return bad
 
 
-_SIGNS = frozenset("+-−±∓﹢﹣＋－()（）")
+_POLARITY = frozenset("+-−±∓﹢﹣＋－‐‑‒–—―")
+_SIGNS = _POLARITY | frozenset("()（）")
 _MARKS = frozenset(".,٫٬，．")
-_BOUNDARY = _SIGNS | _MARKS | frozenset(":/%‰৳$€£₹")
+_BOUNDARY = _SIGNS | _MARKS | frozenset(":/%٪﹪％‰‱৳$€£₹")
+_BIDI = frozenset("\u061c\u200e\u200f") | frozenset(map(chr, (*range(0x202a, 0x202f), *range(0x2066, 0x2070))))
+_FILLERS = frozenset("\u115f\u1160\u2800\u3164\uffa0")
 
 
 def _ascii(s):
@@ -254,23 +264,42 @@ def _text_flags(expected, actual):
     return flags
 
 
-def _neighbor(words, at, step):
-    j = at+step
-    if not 0 <= j < len(words) or words[j].line != words[at].line:
-        return None, False, ""
-    text = words[j].text
-    nearest = text[-1:] if step < 0 else text[:1]
-    attached = not words[max(at, j)].before
-    # A separated label ending in punctuation (such as a colon) is ordinary
-    # context. An unowned standalone sign or point can change the number.
-    operator = nearest in _BOUNDARY and (attached or all(c in _BOUNDARY for c in text))
-    return j, attached, nearest if operator else ""
+def _neighbors(words):
+    """Visible neighbors on each side, in linear time even for long blank runs.
+
+    This projection is only for recognizing hazards outside a field. It never
+    changes a word, correspondence, separator or score inside that field.
+    """
+    result = {}
+    for step in (-1, 1):
+        neighbor = None
+        for i in range(len(words))[::-step]:
+            word = words[i]
+            if neighbor is not None and words[neighbor].line != word.line:
+                neighbor = None
+            if neighbor is not None:
+                attached = attached and not words[max(i, i+step)].before
+                result[i, step] = neighbor, attached, edge if attached else separated
+
+            # Cf includes joiners and zero-width space. Mn includes variation
+            # selectors and combining grapheme joiner. A mark alone must not
+            # block detection of a sign on the other side of an empty region.
+            visible = "".join(c for c in word.text if ud.category(c) not in ("Cf", "Mn", "Me")
+                              and c not in _FILLERS)
+            if not visible:
+                continue
+            neighbor, attached = i, True
+            edge = "".join(takewhile(_BOUNDARY.__contains__, visible[::step]))
+            # Treat a changed polarity at a label edge as ambiguous even
+            # when separated by spaces. A colon in "Total:" alone is not.
+            separated = edge if len(edge) == len(visible) or _POLARITY.intersection(edge) else ""
+    return result
 
 
-def _boundary(p, i, j, step, owners, fragments):
+def _boundary(p, i, j, step, owners, fragments, ref_edges, pred_edges):
     """Catch adjacent sign insertions and attachment changes outside annotated edges."""
-    a, attached, symbol = _neighbor(p.refs, i, step)
-    b, now, mark = _neighbor(p.predictions, j, step)
+    a, attached, symbol = ref_edges.get((i, step), (None, False, ""))
+    b, now, mark = pred_edges.get((j, step), (None, False, ""))
     # A sign belonging to a separate annotated field is that field's concern.
     # Joining the two fields still invalidates both, independent of the sign.
     if a in owners:
@@ -287,13 +316,18 @@ def _boundary(p, i, j, step, owners, fragments):
 _FLAGS = (
     "missing", "empty", "text", "script_only", "script_change", "sign", "decimal_mark",
     "zero_loss", "zero_gain", "decimal_sequence", "letter_to_digit", "digit_to_letter", "letter_change",
-    "line", "order", "separator", "nonconsecutive", "boundary", "split", "merge",
+    "line", "order", "separator", "nonconsecutive", "boundary", "bidi", "split", "merge",
 )
 
 
 def _field_events(p, fragments):
     """Report errors on their reference fields, retaining secondary exposure evidence."""
+    if not p.fields:
+        return
     owners = {i for g in p.fields for i in g}
+    ref_edges, pred_edges = _neighbors(p.refs), _neighbors(p.predictions)
+    ref_bidi = {w.line for w in p.refs if _BIDI.intersection(w.text)}
+    pred_bidi = {w.line for w in p.predictions if _BIDI.intersection(w.text)}
     by_ref, by_output = defaultdict(list), defaultdict(list)
     for j, i in p.links:
         by_ref[i].append(j)
@@ -304,6 +338,8 @@ def _field_events(p, fragments):
         last = None
         for i in group:
             j = p.outputs[i]
+            if p.refs[i].line in ref_bidi or (j is not None and p.predictions[j].line in pred_bidi):
+                flags.add("bidi")
             if len(by_ref[i]) > 1:
                 flags.add("split")
             for other in by_ref[i]:
@@ -336,7 +372,8 @@ def _field_events(p, fragments):
                     flags.add("separator")
             last = j
         for i, step in ((group[0], -1), (group[-1], 1)):
-            if p.outputs[i] is not None and _boundary(p, i, p.outputs[i], step, owners, fragments):
+            if p.outputs[i] is not None and _boundary(
+                    p, i, p.outputs[i], step, owners, fragments, ref_edges, pred_edges):
                 flags.add("boundary")
         text = _text_flags([p.refs[i].text for i in group], actual)
         if flags:
