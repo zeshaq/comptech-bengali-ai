@@ -24,6 +24,7 @@ class Contrast(unittest.TestCase):
         self.assertEqual(data["paired"]["normal_exact_and_blank_rejected"], 1)
         self.assertEqual(data["paired"]["faint_lost_to_empty"], 1)
         self.assertEqual(data["paired"]["small_lost_to_empty"], 0)
+        self.assertEqual(data["paired"]["small_lost_exact"], 1)
         self.assertEqual(data["paired"]["all_four_correct"], 0)
         self.assertEqual(data["background_failures"]["frame"]["faint"], 1)
         with self.assertRaises(ValueError):

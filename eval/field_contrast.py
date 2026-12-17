@@ -119,6 +119,7 @@ def compare(labels, rows):
         paired["blank_rejected"] += rejected
         for mode in MODES[1:]:
             paired[mode + "_exact_and_blank_rejected"] += rejected * group[mode]["exact"]
+            paired[mode + "_lost_exact"] += group["normal"]["exact"] * (1 - group[mode]["exact"])
             paired[mode + "_lost_to_empty"] += group["normal"]["exact"] * group[mode]["empty"]
         paired["all_four_correct"] += int(rejected and all(group[m]["exact"] for m in MODES[1:]))
     return dict(modes=modes, paired=paired, background_failures=backgrounds)
