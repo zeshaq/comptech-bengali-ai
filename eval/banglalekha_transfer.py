@@ -138,6 +138,15 @@ def validate_pins(pins):
     return pins
 
 
+def training_scripts(fields):
+    return {
+        "adapter.py": "ecbb8a5b49bf1d3e00d69c3981740cc285c2b6eadaa4660770f243cf4d7c496b",
+        "train.py": ("a74bcf5e4ca090f0ce6074578cdb9a52417b73636b5562fcac4967e2a34450ad" if fields else
+                     "cf41059effa14d9a5f2a3dde94c7dc4e1674748d12c43afbe826879aeb9c0330"),
+        "bench_ocr.py": "dfcac7c6bb47abeec62950342f6f6ca86483deeef7ac7453109514df90f1e5e7",
+    }
+
+
 def check_training(tag, report, checksum):
     """Bind the independent sha256sum to the requested parent, recipe and final epoch."""
     parent, intervention = tag.split("-")
@@ -145,11 +154,12 @@ def check_training(tag, report, checksum):
     fields = intervention == "fields"
     expected = dict(RUNTIME, repository=model.repo, base_revision=model.revision, seed=1217,
                     batch=8, epochs=2, rank=16, lr=0.0002, examples=15492, steps=3874,
-                    adapter_sha256=checksum, sources=[
+                    trainable=2506752, scripts=training_scripts(fields), adapter_sha256=checksum, sources=[
                         ["bps", "train", BPS, "dev", BPS_DEV],
                         ["bn", "rehearsal/train", BN, "rehearsal/val", BN_DEV],
                         ["paper", "paper/train", FIELDS if fields else PAPER, "paper/dev", PAPER_DEV]])
-    if tag not in ADAPTED or any(report.get(k) != v for k, v in expected.items()):
+    if (tag not in ADAPTED or "vision_tail" in report
+            or any(report.get(k) != v for k, v in expected.items())):
         raise ValueError(f"wrong checkpoint, parent, inputs or training recipe for {tag}")
     metrics = report["metrics"]
     if len(metrics) != 2:

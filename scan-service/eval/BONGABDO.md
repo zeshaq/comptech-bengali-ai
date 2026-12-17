@@ -57,3 +57,6 @@ contributes to the appropriate page.
 python3 -B scan-service/eval/bongabdo.py "$BONGABDO" "$TRIAL" --score "$V1_RUN" "$MIXED_RUN"
 python3 -B -m unittest discover -s scan-service -p test_bongabdo.py
 ```
+
+See [the measured page results](../../results/BONGABDO-PAGES.md), including
+the additional page counts and concentration of edits on the capped page.

@@ -25,7 +25,82 @@ def mock_model():
     return model
 
 
+def mock_vision_model():
+    model = mock_model()
+    visual = model.model.visual = nn.Module()
+    vision = visual.vision_model = nn.Module()
+    encoder = vision.encoder = nn.Module()
+    encoder.layers = nn.ModuleList(nn.Module() for _ in range(27))
+    for layer in encoder.layers:
+        layer.self_attn = nn.Module()
+        for name in adapter.VISION_PROJECTIONS:
+            setattr(layer.self_attn, name, nn.Linear(5, 6))
+    return model
+
+
 class AdapterTests(unittest.TestCase):
+    def test_original_text_initialization_unchanged(self):
+        without, with_tail = mock_vision_model(), mock_vision_model()
+        torch.manual_seed(1217)
+        control = adapter.attach(without)
+        torch.manual_seed(1217)
+        augmented = adapter.attach(with_tail, True)
+        self.assertEqual(len(control), 144)
+        for name, tensor in control.items():
+            self.assertTrue(torch.equal(tensor, augmented[name]))
+
+    def test_vision_targets_and_merge(self):
+        model = mock_vision_model()
+        layers = model.model.visual.vision_model.encoder.layers
+        params = adapter.attach(model, True)
+        self.assertEqual(len(params), 2 * (18 + 4) * 4)
+        self.assertFalse(layers[-5].self_attn.q_proj.weight.requires_grad)
+        self.assertIsInstance(layers[-4].self_attn.q_proj, adapter.LowRank)
+        self.assertFalse(layers[-1].self_attn.out_proj.base.bias.requires_grad)
+        self.assertFalse(any(t.requires_grad for t in layers[:-4].parameters()))
+        with self.assertRaisesRegex(ValueError, "missing vision"):
+            adapter.check_vision_grads(params)
+        x = torch.randn(2, 5)
+        outputs = [getattr(layer.self_attn, name)(x) for layer in layers[-4:]
+                   for name in adapter.VISION_PROJECTIONS]
+        sum(t.sum() for t in outputs).backward()
+        adapter.check_vision_grads(params)
+        with torch.no_grad():
+            for layer in layers[-4:]:
+                for name in adapter.VISION_PROJECTIONS:
+                    getattr(layer.self_attn, name).up.normal_()
+        expected = layers[-1].self_attn.out_proj(x)
+        with tempfile.TemporaryDirectory() as tmp:
+            directory = Path(tmp)
+            path = directory / "adapter.safetensors"
+            with self.assertRaisesRegex(ValueError, "format disagree"):
+                adapter.save(params, path, "base")
+            adapter.save(params, path, "base", True)
+            summary = dict(base_revision="base", adapter_sha256=adapter.digest(path))
+            info = directory / "training.json"
+            info.write_text(json.dumps(summary))
+            with self.assertRaisesRegex(ValueError, "metadata"):
+                adapter.merge(mock_vision_model(), directory, "base")
+            info.write_text(json.dumps(dict(summary, vision_tail=True)))
+            merged = mock_vision_model()
+            adapter.merge(merged, directory, "base")
+            projection = merged.model.visual.vision_model.encoder.layers[-1].self_attn.out_proj
+            self.assertIsInstance(projection, nn.Linear)
+            torch.testing.assert_close(projection(x), expected, atol=1e-5, rtol=1e-5)
+
+    def test_vision_depth_and_gradient_validation(self):
+        model = mock_vision_model()
+        model.model.visual.vision_model.encoder.layers.pop(-1)
+        with self.assertRaisesRegex(ValueError, "27 vision"):
+            adapter.attach(model, True)
+        model = mock_vision_model()
+        params = adapter.attach(model, True)
+        for key, param in params.items():
+            if key.startswith("model.visual."):
+                param.grad = torch.zeros_like(param)
+        with self.assertRaisesRegex(ValueError, "invalid vision"):
+            adapter.check_vision_grads(params)
+
     def test_old_mixed_manifest_rejected(self):
         with tempfile.TemporaryDirectory() as tmp:
             folder = Path(tmp)

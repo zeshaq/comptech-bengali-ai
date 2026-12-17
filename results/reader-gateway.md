@@ -1,5 +1,9 @@
 # Document Reader and AI Gateway compatibility · 17 December 2026
 
+For the later opt-in synthetic parser at `de75435d9a`, see the
+[request compatibility check](READER-BODY-PROBE.md). The results below
+refer to the original text-only configuration.
+
 **Keep the existing routes.** The native Reader request still fails at AI
 Gateway. The offline replay verified the two application identities and
 accounting. It involved no deployment, real issuer, live model service or

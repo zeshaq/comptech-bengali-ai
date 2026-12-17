@@ -26,6 +26,15 @@ class PageTrialTests(unittest.TestCase):
             self.assertEqual(counts[key + "_err"], counts[key + "_ref"])
         self.assertGreater(counts["cp_ref"], counts["g_ref"])
 
+    def test_page_changes_retain_truncations(self):
+        def pages(errors):
+            return [(str(i), dict(g_ref=10, g_err=err, truncated=int(i == 2)))
+                    for i, err in enumerate(errors)]
+        result = trial.changes(pages([1, 2, 3]), pages([2, 2, 1]))
+        self.assertEqual([result[k] for k in ("better", "tied", "worse")], [1, 1, 1])
+        self.assertEqual((result["pages_with_cap"], result["cap_page_delta"]), (1, -2))
+        self.assertEqual(len(result["paired_ger_delta_95"]), 2)
+
     def test_incomplete_dataset_or_mapping_rejected(self):
         with tempfile.TemporaryDirectory() as tmp:
             src = Path(tmp)
