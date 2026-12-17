@@ -40,7 +40,7 @@ def include(pool, dev, pin, field):
     check(data[field] == panel.GUARD and set(data["lists"]) == set(panel.inventory()), "Changed keys")
     for key, h in data["lists"].items():
         group, _ = base.sy.exclusions([dev/(key+".sha256")], h)
-        check(len(group) == data["counts"][key], "Truncated inventory")
+        check(len(group) == data["counts" if pin == DEV else "unique"][key], "Truncated inventory")
         pool[key].update(group)
 
 
