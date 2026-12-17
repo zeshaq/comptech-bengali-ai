@@ -60,6 +60,10 @@ device before any new work.
   For repeated private decoding on the workstation, [load the fixed
   character weights](../results/PRIOR80.md) after verifying both table
   and bound digests. The weights remain private. Keep the original builder.
+  [Reranking the same 16 options](../results/RERANK82.md) with a
+  recurrent character model did not improve the primary comparison.
+  On 298 of 564 lines no candidate was exactly correct. Measure search
+  coverage and selection errors separately.
   The [learned detector](../results/HAND74.md) recovered missed lines
   but introduced errors where both layouts found the same lines.
   Keep v3, v5 and known-box controls and evaluate changed boundaries

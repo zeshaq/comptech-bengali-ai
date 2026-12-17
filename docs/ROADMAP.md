@@ -196,6 +196,10 @@ evidence contract disabled.
   recall by 1.55 points on 564 less familiar lines. Keep logical order
   and compare [fixed decoding](../results/HAND-BEAM.md) on full
   [source pages](../finetune/hand_lines/PAGE67.md) against prepared lines.
+  The [longer character model](../results/RERANK82.md) recovered 14
+  complete lines but lost 16. Of 564 lines only 266 had an exact
+  answer among the sixteen candidates. Prioritize the visual model
+  and measure how many correct alternatives survive decoding.
   [Token probabilities](../results/OCR-TOKEN-DIAGNOSTIC.md) missed
   wrong values even at 0.99. Report risk at each coverage level by
   document type before deciding whether to propose a review rule.
