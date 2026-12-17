@@ -78,3 +78,51 @@ Source [BPS2025 v3](https://data.mendeley.com/datasets/mt6jfkxprj/3) by
 Md Monir Ahammod Bin Atique under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
 Changes include ink extraction, removal of selected marks, resizing and
 compositing on synthetic backgrounds.
+
+## Matched results · 17 December 2026
+
+**Keep this change experimental.** On 246 numerals, the four changed
+answers all went from correct to wrong. On longer BPS lines the net
+change was five additional grapheme edits. BN handwriting and synthetic
+print had fewer total edits. A low edit total can hide a new field error.
+
+Both [training jobs](../finetune/ocr_adapter/train_marks.py) at `999c095`
+used strict Torch, the same prefetch settings and one L40S. The runs took
+379.14 and 376.56 seconds and each allocated up to 10,586.73 MiB.
+The [paired scorer](../finetune/ocr_adapter/score_training_marks.py)
+at `a0a3867` checked the final adapters on the same six development
+sets. Gains and losses count exact readings after the original scoring
+normalization. Digit counts compare the ordered decimal characters.
+
+| Set | Exact, control → removal | Gained / lost | Grapheme edits | Exact digit sequences |
+| --- | ---: | ---: | ---: | ---: |
+| BN, 499 | 303 → 305 | 11 / 9 | 470 → 459 of 11,850 | 24 → 24 of 28 |
+| BPS, 401 | 267 → 262 | 8 / 13 | 246 → 251 of 6,591 | 308 → 303 of 345 |
+| Print, 128 | 94 → 93 | 0 / 1 | 61 → 49 of 2,596 | 108 → 110 of 128 |
+| Handwritten fields, 246 | 235 → 231 | 0 / 4 | | 235 → 231 of 246 |
+| Printed fields, 144 | 125 → 125 | 0 / 0 | 19 → 19 of 306 | 91 → 91 of 108 |
+
+* BN had three value errors and one script-only error in each arm.
+  BPS value errors rose from 37 to 42, with four to eight shortened
+  digit sequences. Introduced digits rose from one to two on both
+  the 471 BN and 56 BPS lines without reference digits. Print value
+  errors fell from 20 to 18. Entirely missing digit sequences on print
+  fell from ten to three. No other set had a script-only change.
+* Across the 82 handwritten groups, normal exact readings fell from
+  80 to 78 and faint from 77 to 75. Small stayed at 78. Both arms
+  kept all 82 blanks empty. All-four success went from 76 to 74.
+  The printed fields had 47 normal, 43 faint and 35 small exact of
+  48 each, unchanged. Neither arm returned an empty positive answer.
+* Both kept all 96 plain paper controls empty. On 48 printed-field
+  backgrounds, false readings rose from four to five and those with
+  digits from two to four. The removal arm reached the token cap on
+  one blank. This was the only cap in either arm across all six sets.
+
+| Arm | Adapter SHA-256 |
+| --- | --- |
+| Control | `416175302822be88f6951792f555e68a2d7c4e72628753a9e7229cd2a1500fd1` |
+| Removal | `19c87fa64964b2612f249e5d79240643dc51f028247a4ddb1ca9a3593c6f415c` |
+
+This tests one reviewed intervention and one training seed. It cannot
+separate effects by component, establish writer generalization or justify
+automatically removing disconnected parts of Bengali digits.
