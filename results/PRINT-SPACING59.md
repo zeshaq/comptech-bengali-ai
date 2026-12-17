@@ -148,3 +148,51 @@ negative has foreground. These are geometry ceilings. Purely decimal
 words in non-code contexts make a digit-only observation insufficient to
 identify a target. Ordinary lines are synthetic register fragments with
 shared headings and paired item modifiers, limiting language coverage.
+
+
+### Scoring contract before inference
+
+The [offline scorer](../eval/print_spacing59_metrics.py) takes the
+development root, pinned summary digest, prediction paths and verified
+digests. Supply both mappings as method → integer seed → value, with
+methods `expanded`, `control`, `varied` and reader seeds 1217 through
+1219. Each JSONL must have one strict study 52 observation per blind
+key in order. Check training, execution and model receipts separately.
+
+```python
+from eval.print_spacing59_metrics import PACK, score
+
+report = score(root, PACK, paths, pins=digests)
+primary = report["paired"]["varied-control"]["estimates"]["ordinary_partition"]
+```
+
+* The primary contrast compares exact partitions on 4,096 ordinary
+  bands. Require every true space midpoint cut, no extra cuts, and an
+  ordered IoU ≥ 0.5 match per word with no extra regions. Count
+  geometry once and fail on reader-dependent boxes. Role counts
+  attribute each space separately to the word on its left and the
+  word on its right. Sum one side for a total. Ink isolation requires
+  one matched region touching the word's actual ink and no other word's
+  ink. A high-overlap fragment can match despite failing isolation.
+* The `geometry`, `seeds` and `pooled` tables separate geometry from
+  readings. Pooling counts 64,512 distinct-band word readings and
+  258,048 placements from three readers. A blank must emit zero
+  regions. For each script, `amount/<script>` counts only the amount
+  words. `ordinary/amount/<script>` counts their full lines. Decimal
+  sequence agreement alone can hide lost punctuation. A script-only
+  change preserves all non-digit characters. The raw CTC score ≥ 0.99
+  counts are descriptive and have no acceptance role.
+* For a metric called `X`, `X_gained` counts changes from zero to one.
+  An increase in a split or join is detrimental. Resample by whole
+  group as specified above. Report the earlier Expanded baseline as
+  a descriptive comparison because it had fewer training presentations.
+
+Independent reconstruction found a width limitation. At the original
+ink boxes 507 of 512 whole codes exceed the 248 px nominal content width
+after height normalization. Cutting the actual foreground at the true
+spaces gives 508. Both counts are zero on the 1,024 separate codes.
+`wide_ref` uses the former definition and `wide_match` counts actual
+matched output rectangles. Neither implies that a reading is correct.
+Code placement also interrupts modifier and item adjacency on 51 of
+256 sources and follows a heading without punctuation on 13. Evaluate
+these synthetic fragments only as visual and segmentation evidence.
