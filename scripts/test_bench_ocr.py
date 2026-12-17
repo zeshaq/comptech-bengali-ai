@@ -1,4 +1,5 @@
 """CPU checks for the offline OCR benchmark. Run unittest discover -s scripts."""
+from contextlib import nullcontext
 import hashlib
 import json
 from pathlib import Path
@@ -104,6 +105,41 @@ class BenchmarkTests(unittest.TestCase):
         self.assertTrue(bench.decode(processor, [4] * 256)["truncated"])
         with self.assertRaises(ValueError):
             bench.decode(processor, [42])
+
+    def test_batched_generation_uses_padded_prefix_and_keeps_prompt_counts(self):
+        from PIL import Image
+
+        class Inputs(dict):
+            def to(self, *_):
+                return self
+
+        class Generated:
+            def __getitem__(self, index):
+                self.index = index
+                return SimpleNamespace(tolist=lambda: [[7, 2, 0], [8, 9, 2]])
+
+        inputs = Inputs(mm_token_type_ids=True)
+        inputs.image_grid_thw = SimpleNamespace(shape=(2, 3))
+        inputs.input_ids = SimpleNamespace(shape=(2, 13))
+        inputs.attention_mask = Mock()
+        inputs.attention_mask.sum.return_value.tolist.return_value = [11, 13]
+        model, processor, torch = Mock(), Mock(), Mock()
+        generated = Generated()
+        model.generate.return_value = generated
+        processor.apply_chat_template.return_value = inputs
+        processor.decode.side_effect = [" x ", "y"]
+        torch.inference_mode.return_value = nullcontext()
+        paths = [self.root / "one.png", self.root / "two.png"]
+        for path in paths:
+            Image.new("L", (24, 24)).save(path)
+        outputs, timing = bench.predict(processor, model, paths, torch)
+        self.assertEqual(generated.index, (slice(None), slice(13, None)))
+        self.assertEqual([(r["raw_hyp"], r["prompt_tokens"]) for r in outputs], [(" x ", 11), ("y", 13)])
+        self.assertEqual((timing["tokens"], timing["padded_input_width"]), (5, 13))
+        model.generate.assert_called_once_with(**inputs, **bench.DECODE)
+        template = processor.apply_chat_template.call_args
+        self.assertEqual(template.kwargs["processor_kwargs"], {"padding": True})
+        self.assertEqual(template.args[0][0][0]["content"][0]["image"].mode, "RGB")
 
     def test_rates_include_partial_batch_and_use_wall_time(self):
         stats = bench.summarize([
