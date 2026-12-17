@@ -256,7 +256,10 @@ these timings. This option cannot be used while updating vision weights.
 for the ensemble alone matched all 16 ranks and saved time in 11 of
 12 four-thread rounds. [CUDA graph replay](../results/CRNN70.md) saved
 54 ms per 702 lines for a single model in a separate GPU comparison.
-Check the combined workload before estimating end-to-end speed.
+In a [combined three-reader trial](../results/TRIPLE77.md) starting
+CPU decoding at each completed GPU batch lifted throughput from 610
+to 858 prepared lines/s across 702 inputs. All 12 pairs favored
+overlap. This excludes file handling, layout and service costs.
 
 **Next decision for the owner** is which eligible vision package, if
 any, to authorize for offline evaluation. Production error tolerances,

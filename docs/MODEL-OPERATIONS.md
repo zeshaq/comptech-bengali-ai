@@ -60,6 +60,10 @@ device before any new work.
   For repeated private decoding on the workstation, [load the fixed
   character weights](../results/PRIOR80.md) after verifying both table
   and bound digests. The weights remain private. Keep the original builder.
+  For repeated three-reader sweeps on the same L40S workload, [start
+  CPU decoding](../results/TRIPLE77.md) at each completed transfer,
+  consume the batches in order and verify all logits and paths. Keep
+  the initial device barrier as a control. Recheck other schedules.
   [Reranking the same 16 options](../results/RERANK82.md) with a
   recurrent character model did not improve the primary comparison.
   On 298 of 564 lines no candidate was exactly correct. Measure search
