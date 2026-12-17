@@ -65,5 +65,18 @@ class Verification(unittest.TestCase):
         self.assertEqual(d["exact"]["delta_pp"],0)
 
 
+class DigitAudit(unittest.TestCase):
+    def test_equal_length_only(self):
+        if __package__:
+            from .alpha_digit_errors import events
+        else:
+            from alpha_digit_errors import events
+        self.assertEqual(events("২", "21"), {"different_length": True})
+        self.assertEqual(events("৩", "A"), {"equal_length": True})
+        self.assertEqual(set(events("23", "13")), {"equal_length", "same_script_wrong_digit"})
+        self.assertEqual(set(events("৪8", "4২")), {"equal_length", "script_change", "to_ascii",
+                         "to_bengali", "wrong_value", "same_value"})
+
+
 if __name__ == "__main__":
     unittest.main()
