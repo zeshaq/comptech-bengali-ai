@@ -81,3 +81,70 @@ negative emission. For paired intervals resample 256 whole sources
 2,000 times with NumPy PCG64 seed 5901, pooling all views, page uses
 and reader seeds within a draw. Never treat the reused bands or seeds
 as independent observations. Require independent review before fitting.
+
+
+## Reproducing the private stages
+
+The [source assignment](../eval/print_spacing59_keys.py) and
+[renderer](../eval/print_spacing59.py) at `7963728` use Python 3.12.3,
+Pillow 10.2.0, NumPy 2.5.5, RAQM 0.10.1, FreeType 2.13.2 and HarfBuzz
+8.3.0. Use the original pinned fonts. In this workstation environment
+the system packages supply Pillow and GI, with NumPy from the local
+environment. Only existing opaque inventories are read from older sets.
+Set `LAB` to the private parent. The replay commands below check every
+file. To reproduce in new owner-only storage, omit `--verify` and set
+`T` and `D` to unused paths.
+
+```sh
+umask 077
+export PYTHONPATH="/usr/lib/python3/dist-packages:$HOME/comptech-document-reader/.benchmark-env/lib/python3.12/site-packages"
+T="$LAB/spacing59-train"
+D="$LAB/spacing59-dev"
+PIN=d979ea61a54b1e0d98a13c63d4009e172b404a0e3f9882117e4d2b76e6ad4712
+python3 -B -m unittest discover -s eval -p print_spacing59_test.py
+python3 -B eval/print_spacing59.py "$LAB" train "$T" --verify
+python3 -B eval/print_spacing59.py "$LAB" dev "$D" --verify \
+  --train-inventory "$T/inventories.json" --pin "$PIN"
+```
+
+| Artifact | SHA-256 |
+| --- | --- |
+| Requested training sources | `87f9a23d083926164cc6a58d2b87686210d0a3bf24974b602c19feaf0f6c35b1` |
+| Realized training sources | `74fd76221712454993a35d074be2408e49980866a68ea8c69c1f3b903fd965d2` |
+| Training `train/hashes.json` | `4f62c8415eb69be8d072eb36e420642abca29b22dd91392a5b82a7446de29456` |
+| Development sources | `c73970b70e61743439071f658ad22fa3ad4426d01a3708499b8682286e14daa8` |
+| Development `summary.json` | `624115b54bbff364f408ff40fedc85d6bee69cd949b91568192346b84233e748` |
+| Blind `inputs/manifest.jsonl` | `4865541d0deac1765224ae4d899d31a4f6eb13a17220f0d0ca3bdb299e10c506` |
+| Local `pages.jsonl` | `7134471b8c3cfb0ddf84219d83727492933ce389d930c3c852f351af75a6fbd5` |
+
+Two training groups, one English and one amount, required lexical
+redraws after four attempts exceeded 51 candidates. The accepted
+replacements retained roles, numeric strings, language, layout factors
+and type settings. The four presentations have identical flags and
+non-spacing geometry. Every source has 2–51 candidates. The new training
+arrays contain 73,340 candidates with 11,776 true spaces. In each
+four-row block control uses indices 0, 0, 0, 0 and varied uses 0, 1, 2, 3.
+Both fits should therefore consume 1,319,625 real candidates with
+206,336 positives per epoch, including earlier replay.
+
+The independent development panel keeps every planned line. Each
+ordinary kind has 256 distinct sources across four spacings. Half the
+amount lines have a decimal point, the remainder pure decimal digits.
+Half the mixed lines include an attached stock reference. Each target
+has four surrounding words. Its one or two code regions have explicit
+zero-based `code_indices` in the reference only. Of 256 code groups,
+128 begin with zero and 32 repeat a half's decimal value. The 128
+plain and 128 ruled negatives appear 16 times each. Every positive
+line appears on four pages. A page hash covers the concatenated bytes
+of the L-mode bands, top to bottom, without PNG headers.
+
+Both stages reproduced byte-for-byte. The seven checked inventories,
+including padded aliases, PNG and pixel digests, had no intersections.
+The 21,504 unique word occurrences give 86,016 placements. A separate
+mask-only check found 103,830 candidates and a gap containing each of
+16,384 reference space midpoints. Cutting at those gaps gives the full
+ordered partition at box IoU ≥ 0.5 on all 5,120 positive lines. No
+negative has foreground. These are geometry ceilings. Purely decimal
+words in non-code contexts make a digit-only observation insufficient to
+identify a target. Ordinary lines are synthetic register fragments with
+shared headings and paired item modifiers, limiting language coverage.
