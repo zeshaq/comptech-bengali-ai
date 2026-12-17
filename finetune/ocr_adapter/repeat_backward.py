@@ -102,7 +102,9 @@ def evaluate(train, args):
         with ctx:
             output = sdpa(*pos, **kw)
         if output.requires_grad:
-            sample.update(args=pos, kw=kw, out=output, calls=sample["calls"] + 1)
+            if sample["calls"] == args.layer:
+                sample.update(args=pos, kw=kw, out=output)
+            sample["calls"] += 1
         return output
 
     for mode in ("default", "strict", "math", "default_again"):
@@ -114,12 +116,12 @@ def evaluate(train, args):
                 for batch, item in inputs.stream(schedule[-1:], encode):
                     fingerprint = tensor_digest(torch, Prepared(item.values, 0., 0)).hex()
                     loss, n = train.loss(model, processor, args.data, batch, item)
-            if sample["calls"] == 0:
+            if sample["calls"] != 18 or "out" not in sample:
                 raise ValueError("No text attention observed")
             ctx = attn.sdpa_kernel(attn.SDPBackend.MATH) if mode == "math" else nullcontext()
             with ctx:
                 result = one_graph(torch, loss, params, sample)
-            result.update(inputs=fingerprint, calls=sample["calls"], tokens=n)
+            result.update(inputs=fingerprint, calls=sample["calls"], layer=args.layer, tokens=n)
         except RuntimeError as exc:
             if mode != "strict" or "determin" not in str(exc).lower():
                 raise
@@ -139,6 +141,8 @@ def evaluate(train, args):
 if __name__ == "__main__":
     import train
 
-    args = train.arguments(__doc__).parse_args()
+    parser = train.arguments(__doc__)
+    parser.add_argument("--layer", type=int, choices=range(18), default=17)
+    args = parser.parse_args()
     args.out.mkdir(mode=0o700, exist_ok=False, parents=True)
     evaluate(train, args)
