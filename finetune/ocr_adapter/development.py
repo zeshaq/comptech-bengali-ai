@@ -11,6 +11,7 @@ from score_ocr_lines import measure as printed
 SPLITS = {
     "6cf5893637c826e652644d28bafca7afcb2c0e101b1b0caa85bcf8ffb9d64cff": "bps",
     "a12a6fd40d01300e1cb82ca790d03e6f2186f73fab2da4f4308fc5d5cfacad6c": "bn",
+    "00031f39eb22a49a530a1d0b929e379ab18da3a4e97ee7987b78af0eeaeb0521": "bn-verified",
     "7228779cdeefbbb2dbdeba92b04e4fcb340bb66dd1259b1dcab578d1dfbfb2b3": "paper",
     "a2d0a196440ea28535cc462529ee91809bd39870b69eafdb3ff040e4bf124816": "print",
 }

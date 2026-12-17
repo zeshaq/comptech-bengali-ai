@@ -31,8 +31,8 @@ def load_split(folder, expected):
 
 BPS = ("bps", "train", TRAIN_SHA, "dev", DEV_SHA)
 REHEARSAL = (
-    ("bn", "rehearsal/train", "8f16717e303dca70a535f895291a5910a90f336a79659e6f9d04e997fa88985a",
-     "rehearsal/val", "a12a6fd40d01300e1cb82ca790d03e6f2186f73fab2da4f4308fc5d5cfacad6c"),
+    ("bn", "rehearsal/train", "6e23883e82e5f4e10fbfb60e0d78ae85678045883ef734d8857af964084d91db",
+     "rehearsal/val", "00031f39eb22a49a530a1d0b929e379ab18da3a4e97ee7987b78af0eeaeb0521"),
     ("paper", "paper/train", "34cdc30fec99bed04f968ef9106d1b2196950ef09fbcc6b390032a8d6d2a1106",
      "paper/dev", "7228779cdeefbbb2dbdeba92b04e4fcb340bb66dd1259b1dcab578d1dfbfb2b3"),
 )

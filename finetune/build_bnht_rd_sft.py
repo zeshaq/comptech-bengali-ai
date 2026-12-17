@@ -17,7 +17,8 @@ import os, sys
 _REPO = Path(__file__).resolve().parents[1]
 _DATA = Path(os.environ.get('DATA_ROOT', _REPO / 'data'))
 import argparse, collections, json, os, re, shutil, unicodedata
-from pathlib import Path
+sys.path.insert(0, str(_REPO / "finetune"))
+from bn_integrity import SHIFTED, verify
 
 try:
     import openpyxl
@@ -97,9 +98,15 @@ def load_xlsx_words(xlsx: Path) -> dict[tuple[str, int], list[tuple[int, str]]]:
     byline: dict[tuple[str, int], list[tuple[int, str]]] = collections.defaultdict(list)
     if not xlsx.is_file():
         return byline
+    if openpyxl is None:
+        # Sheet 1 is not always the active one (e.g. writer 17).
+        raise RuntimeError("Install openpyxl from requirements.txt before building BN-HTRd")
     try:
-        ws = openpyxl.load_workbook(xlsx, read_only=True, data_only=True).active
-        rows = list(ws.iter_rows(values_only=True))[1:]
+        workbook = openpyxl.load_workbook(xlsx, read_only=True, data_only=True)
+        try:
+            rows = list(workbook.active.iter_rows(values_only=True))[1:]
+        finally:
+            workbook.close()
     except Exception as e:
         print(f"openpyxl failed on {xlsx} ({type(e).__name__}); using raw-XML fallback")
         rows = list(_rows_raw_xml(xlsx))[1:]
@@ -211,6 +218,16 @@ def main():
 
     lines, words = dedup(lines), dedup(words)
     print(f"folders={len(folders)} test_ids={len(test_ids)} lines={len(lines)} words={len(words)} skipped_test_rows={skipped_test} skipped_empty={skipped_empty}")
+    # Freeze the original assignment before rejecting corrupt crops. Otherwise
+    # the tail split would move historical train pages into validation.
+    pages = sorted({r["page"] for r in lines})
+    n_val = max(1, len(pages) // 20)
+    val_pages = set(pages[-n_val:])
+    rejected = sum(r["page"] in SHIFTED for r in lines)
+    lines = [r for r in lines if r["page"] not in SHIFTED]
+    words = [r for r in words if r["page"] not in SHIFTED]
+    # A filename is insufficient: the supplied exporter skipped some images.
+    verify(root, ((r["page"], Path(r["src"]), "sft") for r in lines))
     # safety: no test page leakage
     leak = [r for r in lines + words if r["page"] in test_ids]
     if leak:
@@ -220,6 +237,8 @@ def main():
         for r in lines:
             dst = img_root / "lines" / Path(r["src"]).name
             dst.parent.mkdir(parents=True, exist_ok=True)
+            if dst.exists() and dst.read_bytes() != Path(r["src"]).read_bytes():
+                raise ValueError("stale destination line, use a fresh output directory")
             if not dst.exists():
                 shutil.copy2(r["src"], dst)
         if args.include_words:
@@ -264,9 +283,6 @@ def main():
         write_jsonl(out / "train_words.ernie.jsonl", [ernie_row(r) for r in words])
 
     # tiny val split from train pages only (last 5% of lines by page), still excludes test pages
-    pages = sorted({r["page"] for r in lines})
-    n_val = max(1, len(pages) // 20)
-    val_pages = set(pages[-n_val:])
     train_l = [r for r in lines if r["page"] not in val_pages]
     val_l = [r for r in lines if r["page"] in val_pages]
     write_jsonl(out / "sft_train.ernie.jsonl", [ernie_row(r) for r in train_l])
@@ -278,11 +294,12 @@ def main():
         "license": "CC-BY-4.0",
         "source": "Mendeley BN-HTRd doi:10.17632/743k6dm543",
         "excluded_test_pages": len(test_ids),
+        "excluded_shifted_lines": rejected,
         "line_records": len(lines),
         "word_records": len(words),
         "sft_train_lines": len(train_l),
         "sft_val_lines": len(val_l),
-        "sft_val_pages": len(val_pages),
+        "sft_val_pages": len({r["page"] for r in val_l}),
         "train_pages": len({r["page"] for r in train_l}),
         "writers_train": len({r["page"].split("_")[0] for r in train_l}),
     }
