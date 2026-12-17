@@ -82,3 +82,16 @@ movement of a letter and width changes within the same sources.
 Count wrong answers scoring at least 0.99. Inspect losses of previously
 correct digits and ordinary words regardless of any aggregate gains.
 No threshold tuning, best-seed selection or deployment.
+
+### Pre-fit audit and replacement
+
+An independent audit found 284 unintended longer zero prefixes in
+the draft. The generator fixed the first retained digit without
+checking the next one. Withhold that entire draft before fitting.
+Version 2 constrains both retained positions, even when the letter
+occupies slot two, and checks the exact prefix on every proposal.
+Redraw assignments and numbers with a new version seed. Exclude the
+first draft's eight digest lists as well as the original inventories.
+Draft receipt SHA-256 is
+`76006c31b2bc561670c782b466b3cc0082f25d38315829e20a85cfd64fcf2225`.
+No change to the endpoint, development inputs or optimization.

@@ -18,25 +18,30 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[2]/"eval"))
 import type63_fields as panel
 
 check, digest, old = panel.check, panel.ink.digest, panel.old
-VERSION = "type63-train-1"
+VERSION = "type63-train-2"
+DRAFT = "76006c31b2bc561670c782b466b3cc0082f25d38315829e20a85cfd64fcf2225"
 DEV = "36175306e4e73f48d1ac49a5ca0805b18b1c4ce1237c89524ec4d1f3363570b0"
 ARMS = ("noto", "diverse")
 COUNT = 12288
 
 
 def guards(lab):
-    dev = lab/"type63-dev"
+    pool = panel.history(lab)
+    include(pool, lab/"type63-dev", DEV, "guard")
+    include(pool, lab/"type63-train", DRAFT, "history")
+    return pool
+
+
+def include(pool, dev, pin, field):
     old.private(dev)
     raw = old.read(dev/"summary.json")
-    check(sha256(raw).hexdigest() == DEV, "Changed development inventories")
+    check(sha256(raw).hexdigest() == pin, "Changed exclusion inventories")
     data = old.parse(raw)
-    check(data["guard"] == panel.GUARD and set(data["lists"]) == set(panel.inventory()), "Changed keys")
-    pool = panel.history(lab)
+    check(data[field] == panel.GUARD and set(data["lists"]) == set(panel.inventory()), "Changed keys")
     for key, h in data["lists"].items():
         group, _ = base.sy.exclusions([dev/(key+".sha256")], h)
         check(len(group) == data["counts"][key], "Truncated inventory")
         pool[key].update(group)
-    return pool
 
 
 def design():
@@ -70,6 +75,9 @@ def propose(task, rng):
     seq = list(str(rng.randrange(10**(task.n-1), 10**task.n)))
     first = int(task.index == 0)
     seq[first] = "0" if task.leading else str(rng.randrange(1, 10))
+    if task.leading:
+        # The letter may occupy the second slot. Constrain the second retained digit.
+        seq[1+int(task.index == 1)] = str(rng.randrange(1, 10))
     if task.repeat:
         j = rng.choice([k for k in range(1, task.n-1) if task.index not in (k, k+1)])
         seq[j+1] = seq[j]
@@ -124,6 +132,8 @@ def accept(task, changed, index, pool, used, rejected):
     rng = Random(f"{VERSION}/digits/{index}")
     for trial in range(1, 10001):
         label = propose(task, rng)
+        digits = old.numeric(label)
+        check(len(digits)-len(digits.lstrip("0")) == int(task.leading), "Wrong zero prefix")
         if not panel.admissible(label, pool, "train") or not panel.admissible(label, used, "train"):
             continue
         seen = panel.inventory()
@@ -194,7 +204,7 @@ def prepare(lab, root):
     modules = (base, base.render, base.sy, base.numeral, panel, panel.prior, panel.prior.prior,
                panel.prior.t, old, old.vocabulary, panel.ink)
     sources = [Path(__file__), *(Path(m.__file__) for m in modules)]
-    summary = dict(version=VERSION, alphabet=base.ALPHABET, development=DEV, history=panel.GUARD,
+    summary = dict(version=VERSION, alphabet=base.ALPHABET, development=DEV, draft=DRAFT, history=panel.GUARD,
                    guards={k: len(v) for k, v in pool.items()}, alias_limit=24,
                    fonts=old.FONTS, notices=old.NOTICES, scripts={p.name: digest(p) for p in sources},
                    python=sys.version.split()[0], numpy=np.__version__, pillow=old.pillow, harfbuzz=hb,

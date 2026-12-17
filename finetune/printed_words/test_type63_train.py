@@ -37,6 +37,8 @@ class TestAssignment(unittest.TestCase):
             self.assertEqual((len(label), len(digits)), (task.n, task.n-1))
             self.assertEqual(label[task.index], task.letter)
             self.assertEqual(digits[0] == 0, task.leading)
+            if task.leading:
+                self.assertNotEqual(digits[1], 0)
             if task.repeat:
                 self.assertTrue(any(a.isdecimal() and b.isdecimal() and int(a) == int(b)
                                     for a, b in zip(label, label[1:])))
