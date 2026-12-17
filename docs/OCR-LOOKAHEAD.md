@@ -94,3 +94,29 @@ stage totals, medians and nearest-rank p95. Track the following separately.
 * Fill ends when the first input is available for verification. Drain
   starts at verification of the last prepared batch and ends with the
   final text decode.
+
+## Offline verification
+
+Keep the same five-file private layout, UTF-8 transfer receipts and
+UTC GPU telemetry as in [the greedy verification](OCR-GREEDY.md#independent-cpu-replay).
+For these runs the folder pattern is
+`ahead53-PANEL-PAIR-STRATEGY` under the same results root. Use
+`smoke`, `bn` or `print`, a pair number from 1 through 6, then
+`serial` or `lookahead`. Keep the previous greedy controls in place.
+
+```bash
+python3 -B -m unittest discover -s eval -p test_ocr_lookahead.py
+python3 -B eval/ocr_lookahead.py "$RESULTS" --bn "$BN_VAL" --smoke
+python3 -B eval/ocr_lookahead.py "$RESULTS" --bn "$BN_VAL" --print "$PRINT_DEV"
+```
+
+The verifier pins both preceding controls per panel and reconstructs
+cache, token and timing counts for every new process. For each job it
+checks that the preparation interval fits after the previous hash and
+before processor reuse, or within the current serial wait. It derives
+actual overlap by intersecting worker and owner intervals. The timing
+summary uses the measured wall on each run. A paired ratio is serial
+time divided by lookahead time. The pooled ratio divides sums over the
+same six pairs. Higher than one favors lookahead. Only full panels with
+`all_exact` true receive ratios. Interpret hash-adjusted and generation
+ratios separately from inclusive throughput.
