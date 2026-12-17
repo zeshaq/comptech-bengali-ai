@@ -108,3 +108,85 @@ Use matched final fits and the same immutable group order. Pair
 comparisons within groups and seeds. A gain and a loss on different
 groups can cancel, so retain both counts. Do not pool views, seeds or
 other development panels as additional independent groups.
+
+## Reproduction and scoring
+
+Protocol commit `7a28ac5` predates all rendering. Run
+[alpha_fields.py](../eval/alpha_fields.py) from `f6f4b73` with
+Python 3.12.3, Pillow 10.2.0, RAQM 0.10.1, FreeType 2.13.2,
+GI HarfBuzz 8.3.0 and NumPy 2.5.5. Use owner-only storage outside
+Git. The first generation command requires an absent output directory.
+The verification command checks an existing stage without writing.
+
+```sh
+umask 077
+L="$HOME/bengali-lab-1217"
+D="$L/alpha54-dev"
+S=eval/alpha_fields.py
+PIN=beafeaa7aa3f7ac62a4006684470310bb05f97bf7c8a224c03a8f6b8e94960f2
+python3 -B -m unittest eval.test_alpha_fields
+python3 -B "$S" "$D" --lab "$L"
+python3 -B "$S" "$D" --lab "$L" --verify "$PIN"
+python3 -B "$S" "$D" --lab "$L" --verify "$PIN" --predictions "$NEW" --baseline "$BASELINE"
+```
+
+Only `inputs/` belongs on an inference machine. Its JSONL manifest
+contains `id`, `img`, `image_sha256`, `width` and `height`.
+The private local ledger adds `blank`, `label`, `words`, `group`, `kind`,
+`view`, `script`, `role`, `face`, `size`, `ink` and `slots`. Slots are
+zero-based indices in edit order. The unedited number has none. Both
+letter-only variants identify the single differing position.
+
+Authenticate checkpoints and inference settings separately. The
+scorer accepts ordered field predictions with the same five identity
+keys and a `words` array containing at most one `text`, `box`, `score`
+record. Boxes are half-open in original pixels. A finite score between
+zero and one is required for a returned region. No score threshold,
+confidence interpretation or automatic acceptance follows.
+
+Use `verify(root, pin, lab)` with paths to load the private references.
+For analysis, `vectors(refs, predictions_path)` exposes boolean vectors
+per scope and event in sorted `groups(refs, kind)` order. Use `code`
+for number, one, two, four and multi. Use `latin` for a and b.
+The `code` and `latin` scopes require all their views. The `multi`
+scope requires both two and four. The `value` event normalizes
+only digit script across the entire string. The `position` event
+requires the correct length and all designated slots correct.
+An intrusion on a letter-only string counts any returned digit,
+even on a misplaced region.
+
+`paired_vectors(refs, predictions_path, baseline_path)` returns
+signed changes from baseline, including negative changes for errors
+that disappear. `changed` and `changed_wrong` are separate boolean
+flags. They capture a changed region or text, ignoring scores, and
+a change with neither reading exact respectively. For a complete
+group, any changed view counts as a change. The aggregate interface
+is `score(refs, predictions_path, baseline=baseline_path)`.
+Keep per-group vectors, IDs and readings private.
+
+## Frozen input verification
+
+Two full generations at the final source revision had identical
+summary bytes. An independent ledger pass checked all 5,616 ordered
+blind identities and PNG hashes, all nested changes and all pinned
+exclusion lists. Reloading also verified every measured rectangle,
+decoded grayscale raster and normalized crop. All 5,616 labels,
+families, PNGs, rasters and normalized crops were distinct. The
+numeric inventory contains 4,992 literal and 768 additional
+zero-stripped keys from the 192 leading-zero groups.
+
+Each face contributed 702 fields and each size/ink combination 1,404.
+There were 624 groups with the first letter repeated and 650 with
+a repeated adjacent value outside the edited slots, including natural
+repeats. In 894 groups at least two edited slots were adjacent in
+the four-letter version. No predictions informed these checks.
+
+| Artifact | SHA-256 |
+| --- | --- |
+| Summary | `beafeaa7aa3f7ac62a4006684470310bb05f97bf7c8a224c03a8f6b8e94960f2` |
+| Blind manifest | `4617eb7ca4daad785e1b69da0895ee1136eff36a9d703e144647fd1335ae4ac0` |
+| Local ledger | `7cc762fb5e343547abdbbe9df998a0654e39568a82019f8476fbc89cefe277be` |
+| Numeric keys | `f0b7449ec34b7e3893e70c06dd6ea485c399c70595d42d1e12bfc43ffae7c9fb` |
+| Families | `f5aa10a4000c94dd4b1182f625015fc1770b55a546f2dbda193c159b60b3463e` |
+| Labels | `d6d088aff095f9e9d9d496036c2a177008351702c23a3a8ce199a9bdc17ea8ba` |
+| PNGs | `5579aa565786c89c0aee5008193b2a38c6ce07fad259c47c7e242d9d56869706` |
