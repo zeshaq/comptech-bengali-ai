@@ -14,6 +14,7 @@ from gcer import levenshtein_ops, norm, seg
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 import bench_ocr as bench
 
+GRAPH_RUNNER = "27b4a23821fb147a3635fdbe8810bd50c68f3fff0b3ef1b8bcf7f972b1c82aba"
 UNTRIMMED = "dfcac7c6bb47abeec62950342f6f6ca86483deeef7ac7453109514df90f1e5e7"  # 5ea3074
 TRIMMED = "511bfd4720fd01fac3f1f833b71eb8cb724126ebb30d2692e9a1568e8eb9c6d5"  # f8c3cd8
 
@@ -45,12 +46,29 @@ def check_batches(summary, rows, batches, trimmed):
             raise ValueError(f"Inconsistent benchmark statistic: {k}")
 
 
-def load_run(directory, manifest, *, allow_trimmed=False, allow_adapter=False):
+def check_experiment(info):
+    keys = {"strategy", "cache_floor", "captures", "replays", "script_sha256"}
+    if (not isinstance(info, dict) or set(info) != keys
+            or info["script_sha256"] != GRAPH_RUNNER or info["strategy"] not in ("static", "graph")
+            or info["cache_floor"] != 512):
+        raise ValueError("Unreviewed OCR cache experiment")
+    captures, replays = info["captures"], info["replays"]
+    if (type(captures) is not int or type(replays) is not int
+            or not 0 <= captures <= replays or bool(captures) != bool(replays)
+            or (info["strategy"] == "static" and replays)):
+        raise ValueError("Invalid CUDA graph counters")
+
+
+def load_run(directory, manifest, *, allow_trimmed=False, allow_adapter=False, allow_experiment=False):
     summary = json.loads((directory / "summary.json").read_text(encoding="utf-8"))
     rows = read_rows(directory / "predictions.jsonl")
     trimmed = summary["script_sha256"] == TRIMMED
     if not trimmed and summary["script_sha256"] != UNTRIMMED:
         raise ValueError("Unreviewed OCR runner")
+    if "decode_experiment" in summary:
+        if not allow_experiment or trimmed or "adapter_sha256" in summary:
+            raise ValueError("Unexpected OCR cache experiment")
+        check_experiment(summary["decode_experiment"])
     if trimmed and not allow_trimmed:
         raise ValueError("This scorer needs untrimmed text")
     if "adapter_sha256" in summary and (not allow_adapter or summary["repo"] != bench.MODELS["v1"].repo
@@ -131,17 +149,21 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("input", type=Path, help="Directory with the original rendered manifest")
     parser.add_argument("runs", nargs="+", type=Path, help="List the singleton reference run first")
+    parser.add_argument("--experimental", action="store_true", help="Accept pinned graph/static runs")
     args = parser.parse_args()
     manifest = read_rows(args.input / "manifest.jsonl")
     baseline = settings = None
     for run in args.runs:
-        summary, rows = load_run(run, manifest)
+        summary, rows = load_run(run, manifest, allow_experiment=args.experimental)
         current = tuple(summary[key] for key in ("prompt", "decode", "dtype", "input_sha256", "script_sha256"))
         if settings is not None and current != settings:
             parser.error("Incompatible inputs, runner or generation settings")
         settings = current
-        print(json.dumps(dict(repo=summary["repo"], revision=summary["revision"],
-                              batch_size=summary["batch_size"], metrics=score(rows, baseline))))
+        result = dict(repo=summary["repo"], revision=summary["revision"],
+                      batch_size=summary["batch_size"], metrics=score(rows, baseline))
+        if "decode_experiment" in summary:
+            result["decode_experiment"] = summary["decode_experiment"]
+        print(json.dumps(result))
         if baseline is None:
             baseline = rows
 

@@ -19,7 +19,7 @@ class LineTests(unittest.TestCase):
         test = set(render.texts("test"))
         self.assertEqual((len(dev), len(test)), (32, 64))
         self.assertFalse({t for _, t in dev} & {t for _, t in test})
-        for split, n in [("dev", 128), ("test", 256), ("negative", 16)]:
+        for split, n in [("dev", 128), ("test", 256), ("negative", 16), ("stress", 35)]:
             samples = list(render.samples(split))
             self.assertEqual(len(samples), n)
             self.assertEqual(len({r["id"] for _, r in samples}), n)
@@ -53,6 +53,16 @@ class LineTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             score.measure(dict(sample, split="test"))
 
+    def test_experimental_runner_and_counters(self):
+        script = Path(__file__).resolve().parents[1] / "scripts/bench_ocr_graph.py"
+        self.assertEqual(hashlib.sha256(script.read_bytes()).hexdigest(), score.GRAPH_RUNNER)
+        info = dict(strategy="graph", cache_floor=512, captures=1, replays=11, script_sha256=score.GRAPH_RUNNER)
+        score.check_experiment(info)
+        for change in [dict(strategy="static"), dict(captures=0), dict(replays=True), dict(cache_floor=42),
+                       dict(script_sha256="0" * 64)]:
+            with self.subTest(change=change), self.assertRaises(ValueError):
+                score.check_experiment(dict(info, **change))
+
     def test_reject_incomplete_or_altered_runs(self):
         ref = dict(id="a", ref=self.row["ref"], image_sha256="fake")
         manifest = [ref]
@@ -70,6 +80,12 @@ class LineTests(unittest.TestCase):
             predictions = root / "predictions.jsonl"
             predictions.write_text(json.dumps(row))
             self.assertEqual(score.load_run(root, manifest)[1], [row])
+            info = dict(strategy="static", cache_floor=512, captures=0, replays=0, script_sha256=score.GRAPH_RUNNER)
+            (root / "summary.json").write_text(json.dumps(dict(summary, decode_experiment=info)))
+            with self.assertRaisesRegex(ValueError, "Unexpected OCR cache"):
+                score.load_run(root, manifest)
+            self.assertEqual(score.load_run(root, manifest, allow_experiment=True)[1], [row])
+            (root / "summary.json").write_text(json.dumps(summary))
             for rows in [[], [row, row], [dict(row, ref="x")], [dict(row, engine="other")],
                          [dict(row, image_sha256="other")], [dict(row, tokens=4)], [dict(row, hyp="x")],
                          [dict(row, prompt_tokens=9)], [dict(row, truncated=True)]]:

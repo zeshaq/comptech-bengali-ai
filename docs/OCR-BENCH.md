@@ -191,3 +191,46 @@ contains digits. These diagnostics cannot validate full numeric values.
 The main metrics still penalize punctuation and spacing changes.
 `alphanumeric` on negative controls means at least one Unicode letter or
 number. Even a punctuation-only response counts as `nonempty`.
+
+## Optional CUDA graph experiment
+
+Keep `bench_ocr.py` as the default and rollback target. The separate
+`scripts/bench_ocr_graph.py` runner is an offline experiment for a single
+process and one model. Its decode hook is specific to PaddleOCR-VL,
+PyTorch 2.8.0+cu128 and Transformers 5.14.1. It checks these pins on load.
+It does not serve requests, modify model files or load external kernels.
+
+Use the same lab container command with **both** scripts in `CODE`.
+Substitute `/bench/bench_ocr_graph.py` for `/bench/bench_ocr.py` and add
+`--strategy static` for the control, then `--strategy graph` in another fresh
+run. Use identical images, ordering and batch size. Keep the ordinary
+dynamic-cache benchmark as a third control. Use `dev` for measurement and
+`stress` for cache replacement and a final partial batch.
+
+```bash
+python3 eval/render_ocr_lines.py stress "$HOME/ocr-stress"
+python3 eval/score_ocr_lines.py --experimental "$HOME/ocr-dev" \
+  "$DYNAMIC/run" "$STATIC/run" "$GRAPH/run"
+cmp "$STATIC/run/predictions.jsonl" "$GRAPH/run/predictions.jsonl"
+python3 -m unittest discover -s scripts -p 'test_bench_ocr_graph.py'
+```
+
+The extra `stress` set reorders 35 development images, enlarging two to
+increase the input lengths. Run it at batch 8. Compare raw prediction files
+on the static control and graph path, including token counts. Inspect
+`decode_experiment` in each summary. The ordinary runner SHA remains in
+`script_sha256` and the experimental wrapper has a separate pinned SHA in
+`decode_experiment.script_sha256`. The synthetic scorer accepts and labels
+experimental summaries only with `--experimental`. Other callers reject
+them by default.
+
+Both experimental modes use a static KV cache with a 512-token initial
+floor. Transformers can replace it for larger prompts or a different batch
+size. Static and dynamic caches can produce different BF16 text. The graph
+path captures only one-token decode after two warmup steps per new cache.
+Image processing and prompt prefill stay eager. Before each replay, copy
+the current token IDs, position IDs and attention mask into fixed buffers.
+A new cache discards the old graph. The summary counts captures and replays
+including warmup. A run with zero replays provides no graph performance
+evidence. Never share this mutable cache or graph between simultaneous
+requests. Revalidate after changing the model or software versions.
