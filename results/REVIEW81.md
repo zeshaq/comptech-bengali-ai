@@ -36,7 +36,7 @@ opinions. No output was joined, repaired, retrained or rescored.
 | Unflagged total | 395 | 202 | 178 | 57 | 53 |
 | Unflagged per 100 reference fields | 12.86 | 6.58 | 5.79 | 1.86 | 1.73 |
 | Bands with unflagged errors | 256 | 105 | 90 | 30 | 27 |
-| Missed or wrong ordinary words | 1,559 | 1,115 | 1,054 | 286 | 262 |
+| Missed or wrong nonnumeric words | 1,559 | 1,115 | 1,054 | 286 | 262 |
 
 Joint avoided 149 unflagged errors relative to Single while withholding
 367 additional correct fields. Of the 34 remaining failed fields, 30
@@ -110,8 +110,9 @@ The outcomes of manual reviews are unknown.
 
 Paired percentage-point changes below use 5,000 joint draws of 256
 whole source groups with replacement in digest order, PCG64 seed
-8101, and linear 2.5th and 97.5th percentiles. Unflagged errors use
-the fixed field denominator. The review column uses all bands.
+8101, and linear 2.5th and 97.5th percentiles. Each draw divides unflagged
+errors by all reference fields in that draw, including referrals.
+The review column uses all bands.
 
 | Later minus earlier | Automatically correct fields | Unflagged errors | Bands referred | Correct automatic pages |
 | --- | ---: | ---: | ---: | ---: |

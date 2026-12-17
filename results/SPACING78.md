@@ -1,6 +1,6 @@
 # Comparing nearby gaps in printed text
 
-**Keep the existing control.** Relative recovered 270 ordinary lines
+**Keep the existing control.** Relative recovered 270 ordinary partitions
 and disrupted 117, a net gain of 153 out of 4,096. It still joined
 six pairs of codes that every reader had separated and read correctly.
 Five other joins disappeared. The extra join on balance fails a
