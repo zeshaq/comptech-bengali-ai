@@ -60,7 +60,7 @@ class LineTests(unittest.TestCase):
         batch = dict(n=1, tokens=5, padded_input_width=10, seconds=1.5, generate_seconds=1.0)
         row = dict(self.row, engine=snap.repo, revision=snap.revision, tokens=5, prompt_tokens=10)
         summary = dict(repo=snap.repo, revision=snap.revision, empty=0, truncated=0,
-                       **score.bench.summarize([batch]), script_sha256="a" * 64, batch_size=1,
+                       **score.bench.summarize([batch]), script_sha256=score.UNTRIMMED, batch_size=1,
                        prompt=score.bench.PROMPT, decode=score.bench.DECODE, dtype="torch.bfloat16", seed=42,
                        input_sha256=hashlib.sha256(json.dumps(manifest, sort_keys=True).encode()).hexdigest())
         with tempfile.TemporaryDirectory() as tmp:
@@ -78,7 +78,7 @@ class LineTests(unittest.TestCase):
                     score.load_run(root, manifest)
 
             predictions.write_text(json.dumps(row))
-            for changes in [dict(revision="xyz"), dict(adapter_sha256="0"*64),
+            for changes in [dict(revision="xyz"), dict(adapter_sha256="0"*64), dict(script_sha256="0"*64),
                             dict(batch_size=True), dict(seconds=2.0), dict(seed=0)]:
                 (root / "summary.json").write_text(json.dumps(dict(summary, **changes)))
                 with self.subTest(changes=changes), self.assertRaises(ValueError):

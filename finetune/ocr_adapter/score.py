@@ -6,7 +6,7 @@ from pathlib import Path
 import random
 import sys
 
-from prepare import digest, records, ROOT
+from prepare import digest, records, ROOT, REFERENCE_SHA
 sys.path.insert(0, str(ROOT / "eval"))
 from gcer import levenshtein_ops, seg, conj_class
 from hw_score import hn
@@ -57,6 +57,8 @@ def paired_interval(left, right, samples=2000):
 
 
 def score(root, run):
+    if digest(root / "manifest.jsonl") not in REFERENCE_SHA.values():
+        raise ValueError("reference labels or split changed")
     labels = [r for r in records(root / "manifest.jsonl") if r["kind"] == "line"]
     manifest = [dict(id=r["id"], img=Path(r["img"]).name, image_sha256=digest(root / r["img"]))
                 for r in labels]

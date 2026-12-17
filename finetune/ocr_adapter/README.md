@@ -127,3 +127,20 @@ nonempty answers on paper separately. A control contains no true text, so
 do not assign it a grapheme error rate. Do not select a release from these
 measurements. Changes in the prompts or models require a fresh independent
 test before a release decision.
+
+Run the two development inference commands from above (stock v1 and
+`predict.py` with each completed adapter directory) with batch 8 and
+`/data` pointing in turn to each eligible folder. Use
+`$STAGE/dev`, `$STAGE/rehearsal/val`, `$STAGE/paper/dev` and the original
+printed development folder from OCR-BENCH. Keep all predictions private.
+Use this command for each folder with the matching outputs.
+
+```sh
+python3 finetune/ocr_adapter/development.py "$INPUT" "$V1_RUN" "$FIRST_RUN" "$MIXED_RUN"
+python3 -B -m unittest discover -s finetune/ocr_adapter -p test_score.py
+```
+
+The scoring commands require the exact reference manifests from the
+project data revision. Changing a label, writer or bucket invalidates the
+pin even if the image bytes are unchanged. A digest check guards against
+accidental changes. It does not authenticate a report from an untrusted host.

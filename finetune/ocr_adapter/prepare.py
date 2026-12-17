@@ -9,6 +9,14 @@ import shutil
 ROOT = Path(__file__).resolve().parents[2]
 
 
+# The inference inputs intentionally omit labels. Pin the private scoring
+# references separately to detect edits to labels, slices or cluster IDs.
+REFERENCE_SHA = {
+    "hwtestset": "406f045bb93b9f3e0794a982d157039410a02e897fa88791b64cc92933ce148f",
+    "testsets/bps_lines": "a2f724782c32ea8c303f401217978a3aa1777d0acc67e4a2d9a2b52040d2efdd",
+}
+
+
 def records(path):
     with path.open(encoding="utf-8") as f:
         yield from map(json.loads, f)
@@ -63,6 +71,8 @@ def stage(root, out):
     sources = [("train/bps_lines", False), ("testsets/bps_lines", True), ("hwtestset", True)]
     for source, test in sources:
         directory = root / source
+        if test and digest(directory / "manifest.jsonl") != REFERENCE_SHA[source]:
+            raise ValueError("unexpected reference revision")
         for row in records(directory / "manifest.jsonl"):
             if row["kind"] != "line":
                 continue

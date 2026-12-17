@@ -1,0 +1,36 @@
+"""No training runtime or datasets required."""
+import tempfile
+from pathlib import Path
+import unittest
+
+import development
+import score
+
+
+class ScoreTests(unittest.TestCase):
+    def test_reference_drift_is_fatal_before_loading_images(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "manifest.jsonl").write_text('{"ref":"changed"}\n')
+            with self.assertRaisesRegex(ValueError, "reference labels"):
+                score.score(root, root)
+            with self.assertRaisesRegex(ValueError, "development manifest"):
+                list(development.evaluate(root, [root]))
+
+    def test_invented_text_and_blank_are_separate(self):
+        made_up = score.measure("১২", "অন্য")
+        self.assertEqual((made_up["low_overlap"], made_up["empty"]), (1, 0))
+        blank = score.measure("১২", "")
+        self.assertEqual((blank["low_overlap"], blank["empty"]), (0, 1))
+        self.assertEqual(blank["g_err"], 2)
+        self.assertEqual(score.measure("১২", "12")["g_err"], 2)
+
+    def test_bootstrap_is_paired(self):
+        ref = [("A", score.measure("১২", "১২"))]
+        self.assertEqual(score.paired_interval(ref, [("A", score.measure("১২", "১৩"))]), [50, 50])
+        with self.assertRaises(ValueError):
+            score.paired_interval(ref, [("B", score.measure("১২", "১২"))])
+
+
+if __name__ == "__main__":
+    unittest.main()

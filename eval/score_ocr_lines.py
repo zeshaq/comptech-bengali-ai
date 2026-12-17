@@ -14,6 +14,7 @@ from gcer import levenshtein_ops, norm, seg
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 import bench_ocr as bench
 
+UNTRIMMED = "dfcac7c6bb47abeec62950342f6f6ca86483deeef7ac7453109514df90f1e5e7"  # 5ea3074
 TRIMMED = "511bfd4720fd01fac3f1f833b71eb8cb724126ebb30d2692e9a1568e8eb9c6d5"  # f8c3cd8
 
 
@@ -48,6 +49,8 @@ def load_run(directory, manifest, *, allow_trimmed=False, allow_adapter=False):
     summary = json.loads((directory / "summary.json").read_text(encoding="utf-8"))
     rows = read_rows(directory / "predictions.jsonl")
     trimmed = summary["script_sha256"] == TRIMMED
+    if not trimmed and summary["script_sha256"] != UNTRIMMED:
+        raise ValueError("Unreviewed OCR runner")
     if trimmed and not allow_trimmed:
         raise ValueError("This scorer needs untrimmed text")
     if "adapter_sha256" in summary and (not allow_adapter or summary["repo"] != bench.MODELS["v1"].repo
