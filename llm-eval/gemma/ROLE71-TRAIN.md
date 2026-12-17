@@ -127,3 +127,30 @@ cross-field coincidences can remain. Validation measures transfer between
 two authored inventories under shared syntax. These data cannot establish
 general receipt accuracy, robustness to OCR errors, unseen-format handling
 or safety of any automatic action.
+
+## Private stage receipt
+
+Generator and seven passing tests were frozen at `ac87164`. A second
+process reproduced all five files byte for byte. A separate readback
+recovered all 241,920 training and 24,192 internal validation occurrences,
+including their exact spans using the public scanner. Maximum line lengths
+were 72 and 63 NFC codepoints. Current and inactive occurrences balanced
+exactly for each observed combination of field, line position, line length,
+span offsets and digit profile.
+
+The two splits shared zero complete pages, complete lines, literal-masked
+candidate templates or typed semantic values. The training set contained
+4,398 masked candidate templates and the internal validation set 1,748.
+Counting pages by zero, one, two or three unique answers gave
+5,077 / 15,063 / 15,123 / 5,057 in training and
+493 / 1,521 / 1,527 / 491 in internal validation.
+
+| Artifact | SHA-256 |
+| --- | --- |
+| Generator | `ebf5bbb0cdd793937cb989e81657c15b56bf5299aec2f134632c7c7ec908ff0e` |
+| Syntax module | `5d7f9ea5170882f63a8748e9569b8984a2078e09cbf4bc9ee4e64d1d08e3a3a9` |
+| Summary | `784de0b0df9bed24b83d0521efb4775686d2d40fa4ac4a18ac7549611d084b2d` |
+| Training rows | `17aff9750529d2354e0f25677cab37e5990f2f472d15996dff9a8658aeca680b` |
+| Training annotations | `71c6f630b25f7afd2d232a0e45d827b1d49be02c4ba825b59c59d181c3e185d5` |
+| Development rows | `f7a3c3eef48a4d15d13cfc58e8abc86a50e676475fc2b9eb3ff77ac23987e07f` |
+| Development annotations | `18d1b68a574e5872efd1fdbd5efa1c715257140c409c0b28e807290ecd9c4c55` |
