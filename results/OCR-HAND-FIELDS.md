@@ -19,6 +19,17 @@ with paper blanks and matched blank, normal, faint and small probes. Keep
 this comparison developmental. The numeric vocabulary omits ২ and ৭,
 and isolated glyph composites cannot establish accuracy on natural lines.
 
+## Training quality review
+
+The [source review](BPS-TRAINING-QUALITY.md) verified that all 271
+selected sheet and class pairs were already present in the 3,044
+training composites. This comparison changes their presentation and
+frequency. Before training, a reviewer saw the declared classes and
+flagged six pairs with extra ink and three ambiguous ones. Those nine
+affect 12 placements on nine rows. The inspection found no definite
+class error. Keep the frozen training stage intact and report these
+limitations with any comparison.
+
 ## Training input
 
 The [generator](../finetune/ocr_adapter/hand_fields.py) first reproduced

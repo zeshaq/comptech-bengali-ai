@@ -24,6 +24,13 @@ all 109 inputs. None returned an empty answer or hit the decoder cap.
 | v1 fields | 72 | 96 | 3.74% | 188 | 41 | 88 | 4.67% | 133 |
 | Base text + vision | 50 | 263 | 10.25% | 168 | 24 | 227 | 12.04% | 118 |
 
+Exactness uses the project handwriting normalization. An independent
+recalculation matched all 42 combinations of model, folder and subset.
+Punctuation spacing accounts for all 27 additional normalized matches
+on the stock printed base (11 raw to 38 normalized). On the strict
+subset it rose from four to 19. The other six arms retained the same
+exact counts with and without normalization.
+
 Each adapter used the full split. See [text-only training](OCR-VERIFIED-TRAINING.md),
 [printed fields](OCR-FIELD-CONTRAST.md) and [visual attention](OCR-VISION-TRAINING.md).
 The v1 text adapter gained one edit overall but lost three exact lines.

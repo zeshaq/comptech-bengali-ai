@@ -1,6 +1,6 @@
 # Adapting the visual encoder for Bangla handwriting
 
-**Adding four visual attention blocks improved handwriting on the
+**Adapting the last four visual attention blocks improved handwriting on the
 printed parent.** On the full split, 181 of 499 lines were exact,
 up from 146 with the text adapter alone. Gains concentrated in one
 writer folder. The existing v1 control still read 311 lines exactly.
@@ -12,7 +12,7 @@ Use the [visual recipe](../finetune/ocr_adapter/README.md#adapting-visual-attent
 and [five-suite verifier](../finetune/ocr_adapter/study.py). The earlier
 [text-only study](OCR-VERIFIED-TRAINING.md) used the base parent at
 `1429249a4aff1455812af052e58701cf2462684c`. Both new trials use the
-same parent, initial text updates, training rows, order, target labels,
+same parent, text-adapter initialization procedure, rows, order, labels,
 512 blank controls, AdamW schedule, rank and two epochs. Neither uses
 the short printed-field intervention. The visual arm updates the query,
 key, value and output projections of the final four of 27 visual blocks,
