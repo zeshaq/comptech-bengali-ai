@@ -247,7 +247,7 @@ ISSUED = {
         "এখানে দেওয়া রসিদটির নিজস্ব নম্বর",
         "এই রসিদখানাকে দেওয়া নিজস্ব নম্বর",
         "রসিদ হিসেবে এই কাগজটির নিজস্ব ক্রমিক",
-        "খাতায় এই রসিদের জন্য রাখা নিজস্ব নম্বর",
+        "খাতায় নথিভুক্ত এই রসিদের নিজস্ব নম্বর",
         "এই রসিদের পরিচয় হিসেবে যে নম্বর দেওয়া হল",
         "বই থেকে কাটা এই রসিদখানার ক্রমিক নম্বর",
         "এই রসিদ জারির সময় একে দেওয়া নম্বর",
@@ -274,7 +274,7 @@ ISSUED = {
         "সব সমন্বয়ের পর এই ক্রয়ের মোট",
         "এবারের গোটা কেনাকাটার চূড়ান্ত ব্যয়",
         "এই রসিদে সব মিলিয়ে চূড়ান্ত ক্রয়মূল্য",
-        "সকল খরচ ধরে এই কেনাকাটার শেষ মোট",
+        "সব খরচ ধরে এই পুরো কেনার চূড়ান্ত মোট",
         "এই বিক্রিতে ছাড় ও করসহ চূড়ান্ত মোট",
         "এই বিলে সব সমন্বয় শেষে সর্বমোট মূল্য",
         "এই কেনাকাটায় খরচ হল সব মিলিয়ে যত",
@@ -286,13 +286,13 @@ ISSUED = {
         "যা যা ছাড় ছিল বাদ দিয়ে সব খরচসহ এই ক্রয়ের মোট",
         "এই রসিদের সব পণ্য, কর, মাশুল আর ছাড় মিলিয়ে সর্বমোট",
         "এই কেনায় খরচের চূড়ান্ত যোগফল, সব সমন্বয় করা আছে",
-        "কর আর খরচ যোগ করে ছাড় বাদে এই বিক্রির সর্বশেষ মোট মূল্য",
+        "সব খরচ ও কর যোগ করে ছাড় কেটে নেওয়ার পর এই গোটা ক্রয়ের মোট",
         "কিস্তির অঙ্ক নয়, এই গোটা কেনাকাটার শেষ মোট দাম",
         "এই ক্রয়ের চূড়ান্ত মোট খরচ, শুধু বাকি টাকাটা নয়",
         "জমার অঙ্কের সঙ্গে গুলিয়ে ফেলবেন না, এটি গোটা কেনার শেষ মোট",
         "নগদ যা নেওয়া হল তা নয়, এই কেনাকাটার চূড়ান্ত মোট খরচ",
         "শুধু পণ্যের দাম নয়, সব সমন্বয় শেষে এই ক্রয়ের সর্বমোট",
-        "বকেয়া আলাদা, এই রসিদের গোটা কেনাকাটার চূড়ান্ত মূল্য",
+        "কিছু বাকি থাকুক বা না থাকুক, এই গোটা কেনার চূড়ান্ত মোট",
         "এই রসিদে চূড়ান্ত মোট খরচ, অগ্রিম দিয়েছেন কি না তা নির্বিশেষে",
         "সব ছাড় ও প্রযোজ্য মাশুল মেলানোর পরে এই রসিদের গোটা কেনার দাম",
         "পাওনা বা ফেরত নয়, এই কেনাকাটায় সব মিলে খরচের চূড়ান্ত অঙ্ক",
@@ -313,7 +313,7 @@ ISSUED = {
         "বিক্রেতা প্রথমবার এই রসিদ ইস্যু করেন যে তারিখে",
         "এই কেনাকাটার রসিদ প্রথম ইস্যু করার ক্যালেন্ডার তারিখ",
         "ক্রেতার নামে এই রসিদটি প্রথম যেদিন জারি করা হয়েছিল",
-        "রসিদ খাতায় এই রসিদের প্রথম ইস্যুর জন্য লেখা তারিখ",
+        "রসিদ খাতায় নথিভুক্ত এই রসিদের প্রথম ইস্যুর তারিখ",
         "কেনার প্রমাণ হিসেবে এ রসিদ প্রথম জারির তারিখ",
         "এই কাগজে যে রসিদ আছে সেটির একেবারে প্রথম ইস্যুর দিন",
         "এই ক্রয়ের রসিদটি যে দিনটিতে প্রথম ইস্যু হয়েছিল",
@@ -327,7 +327,7 @@ ISSUED = {
         "আবেদন কবে করা হয়েছিল তা নয়, প্রথম যে দিন এই রসিদ জারি হয়",
         "মেয়াদ গণনার তারিখ থেকে আলাদা, এই রসিদ প্রথম ইস্যুর তারিখ",
         "এই রসিদ প্রথম জারি করার দিন, পরে কবে ছাপা হল তা নয়",
-        "পণ্যের চালান নয়, এই বিক্রির রসিদটি প্রথম ইস্যু করার তারিখ",
+        "চালান জারির দিন নয়, এই বিক্রির রসিদ প্রথম ইস্যুর তারিখ",
         "ক্রয়ের দিন দিয়ে অনুমান নয়, এ রসিদ প্রথম জারির লিখিত তারিখ",
     ),
 }
@@ -336,15 +336,15 @@ ISSUED = {
 # or exchanging the values here does not impose an order on the pair.
 OTHER = {
     NUMBER: (
-        "সরবরাহকারীর রসিদের নম্বর",
+        "সরবরাহকারীর আলাদা রসিদের নম্বর",
         "আলাদা চালানটির ক্রমিক নম্বর",
         "অন্য দোকানের রসিদের নম্বর",
         "সঙ্গে আনা অন্য রসিদের নিজস্ব ক্রমিক",
         "অন্য বিক্রির রসিদের পরিচিতি নম্বর",
         "সংযুক্ত পরিবহন রসিদের নিজস্ব নম্বর",
         "মাল পাঠানোর পৃথক চালানের নিজস্ব নম্বর",
-        "বাইরের প্রতিষ্ঠানের দেওয়া রসিদের নম্বর",
-        "সঙ্গে দেওয়া মেরামতের রসিদ যে নম্বরে জারি হয়েছে",
+        "বাইরের প্রতিষ্ঠানের আলাদা রসিদের নম্বর",
+        "মেরামতের পৃথক রসিদ যে নম্বরে জারি হয়েছে",
         "এই রসিদের সঙ্গে রাখা ক্রয়াদেশটির পরিচায়ক নম্বর",
         "এখানে উল্লেখ করা আলাদা কেনাকাটার রসিদের নম্বর",
         "পণ্য বদলের আলাদা রসিদটি শনাক্ত করার নিজস্ব ক্রমিক",
@@ -376,9 +376,9 @@ OTHER = {
         "সঙ্গের চালান প্রথম ইস্যুর তারিখ",
         "ভিন্ন কেনার রসিদ প্রথম জারির তারিখ",
         "আলাদা বিলটি প্রথম ইস্যু করার তারিখ",
-        "সরবরাহকারীর রসিদের প্রথম জারির দিন",
+        "সরবরাহকারীর আলাদা রসিদ প্রথম জারির দিন",
         "অন্য বিক্রির রসিদ প্রথম যে দিন জারি হয়",
-        "সঙ্গে থাকা পরিবহন রসিদের প্রথম ইস্যুর তারিখ",
+        "সঙ্গে থাকা পৃথক পরিবহন রসিদের প্রথম ইস্যুর তারিখ",
         "অন্য দোকানের রসিদটি যে তারিখে প্রথম জারি হয়েছিল",
         "পৃথক কেনাকাটার প্রমাণপত্র প্রথমবার ইস্যু করা হয় যেদিন",
         "অন্য বিক্রেতার পাঠানো চালানটি প্রথম ইস্যু করার দিন",
@@ -387,7 +387,7 @@ OTHER = {
         "মেরামতের আলাদা রসিদটি যে তারিখে প্রথম ইস্যু করা হয়েছে",
         "এই রসিদ নয়, সঙ্গে থাকা অন্য রসিদটি প্রথম জারি করার তারিখ",
         "দলিল হিসেবে আনা অন্য দোকানের বিলটি প্রথম যেদিন জারি করা হয়",
-        "অন্য কেনাকাটার কাগজে যে রসিদ আছে সেটি প্রথম ইস্যুর তারিখ",
+        "অন্য কেনাকাটার কাগজে যে রসিদ আছে সেটির প্রথম ইস্যুর তারিখ",
     ),
 }
 
@@ -439,7 +439,7 @@ ABOVE = {
         "খুচরা ফেরত দেওয়ার আগে জমা টাকা", "ফেরত অংশসহ ক্রেতার দেওয়া মোট নগদ",
         "এই রসিদ মেটাতে যত নগদ দিলেন, ফেরতসহ",
         "ক্রেতা যা দিয়েছেন, খুচরা ফেরানোর আগের মোট",
-        "চূড়ান্ত মোটের চেয়ে বেশি যে অঙ্কের নোট গুনে নেওয়া হল",
+        "ফেরত দেওয়ার আগে ক্রেতা মোট যে পরিমাণ নগদ দিয়েছেন",
         "ফেরতের টাকাটুকু বাদ দেওয়ার আগে ক্রেতার কাছ থেকে নেওয়া মোট নগদ",
     ),
     DATE: (
@@ -455,9 +455,9 @@ QUALIFIERS = (
     ("{} (ভুক্তি বহাল)", "{} (ভুক্তি বাতিল)"),
     ("{} (লেখাটি ঠিক আছে)", "{} (লেখাটি তুলে নেওয়া হল)"),
     ("{} (তথ্যটি বহাল)", "{} (তথ্যটি প্রত্যাহৃত)"),
-    ("{} (বাদ দেওয়া হয়নি)", "{} (বাদ দেওয়া হয়েছে)"),
+    ("{} (এই ঘরের লেখাটি বাদ দেওয়া হয়নি)", "{} (এই ঘরের লেখাটি বাদ দেওয়া হয়েছে)"),
     ("{} (এই ঘরটি কার্যকর)", "{} (এই ঘরটি বাতিল)"),
-    ("{} (কাটা হয়নি)", "{} (কেটে দেওয়া হয়েছে)"),
+    ("{} (এই লাইনের লেখাটি কাটা হয়নি)", "{} (এই লাইনের লেখাটি কেটে দেওয়া হয়েছে)"),
     ("{}, এই তথ্য বাতিল হয়নি", "{}, এই তথ্য বাতিল হয়েছে"),
     ("{}, এই লেখাটি রাখা হল", "{}, এই লেখাটি বাদ গেল"),
     ("{}, কথাটি প্রত্যাহার করা হয়নি", "{}, কথাটি প্রত্যাহার করা হয়েছে"),
@@ -466,7 +466,7 @@ QUALIFIERS = (
     ("এই ঘরের তথ্য কার্যকর, {}", "এই ঘরের তথ্য বাতিল, {}"),
     ("বাতিল নয় এই তথ্য, {}", "বাতিল এই তথ্য, {}"),
     ("যে লেখাটি রেখে দেওয়া হল, {}", "যে লেখাটি বাদ দেওয়া হল, {}"),
-    ("বহাল রাখা তথ্যটি হল {}", "বাতিল করা তথ্যটি হল {}"),
+    ("বহাল রাখা তথ্য ({})", "বাতিল করা তথ্য ({})"),
     ("এই ভুক্তি বহাল রইল, {}", "এই ভুক্তি বাতিল হল, {}"),
 )
 
@@ -691,7 +691,7 @@ NOTICE = (
 
 
 def ancillary():
-    # Vary both non-claim lengths without consulting candidate positions or roles.
+    # Construct the two non-claim inventories independently of the six claims.
     names = [a+" "+b for a,b in product(*SHOP)]
     notes = [a+"। "+b+"।" for a,b in product(*NOTE)]
     random("names").shuffle(names)
@@ -703,11 +703,7 @@ def ancillary():
     return signs, notices
 
 
-def generate():
-    plan = design()
-    placed, attempt = layout(plan)
-    entries = {f: rows_for_field(plan, f) for f in FIELDS}
-    signs, notices = ancillary()
+def pages(plan, placed, entries, signs, notices, shift):
     records = []
     for g,row in enumerate(plan):
         target, = [f for f in FIELDS if row[f] in CHANGES]
@@ -716,7 +712,8 @@ def generate():
             lines = [""]*8
             positions = {k: [9-i if r else i for i in pair] for k,pair in placed[g].items()}
             sign, note = positions["noise"]
-            lines[sign-1], lines[note-1] = signs[g], notices[g]
+            h = (g+shift) % len(plan)
+            lines[sign-1], lines[note-1] = signs[h], notices[h]
             candidates, answers, reasons = {}, {}, {}
             for f in FIELDS:
                 items = []
@@ -733,7 +730,44 @@ def generate():
         for _, ref in bundle:
             ref["group"] = group
         records.extend(bundle)
-    return sorted(records, key=lambda p: p[0]["id"]), attempt
+    return sorted(records, key=lambda p: p[0]["id"])
+
+
+def extremes(records, field):
+    """Cases where the answer or its rival is uniquely shortest or longest on the page."""
+    counts = Counter()
+    for page, ref in records:
+        chosen = ref["answers"][field]
+        if chosen is None:
+            continue
+        other, = [c["line"] for c in ref["candidates"][field] if c["line"] != chosen]
+        for unit, length in (("char", len), ("word", lambda s: len(s.split()))):
+            widths = [length(line) for line in page["lines"]]
+            for tag, location in (("answer",chosen), ("other",other)):
+                width = widths[location-1]
+                if widths.count(width) == 1:
+                    counts[unit+"_min_"+tag] += int(width == min(widths))
+                    counts[unit+"_max_"+tag] += int(width == max(widths))
+    return counts
+
+
+def covered(counts):
+    return len(counts) == 8 and min(counts.values()) > 0
+
+
+def generate():
+    plan = design()
+    placed, attempt = layout(plan)
+    entries = {f: rows_for_field(plan, f) for f in FIELDS}
+    signs, notices = ancillary()
+    # Keep every pair of headings and notes. Use the first common cyclic
+    # displacement with all whole-page extremes represented. No change
+    # to any claim, value, position, label, source group or edit.
+    for shift in GROUPS:
+        records = pages(plan, placed, entries, signs, notices, shift)
+        if all(covered(extremes(records,f)) for f in FIELDS):
+            return records, dict(layout=attempt, ancillary_shift=shift)
+    raise ValueError("Incomplete whole-page length coverage")
 
 
 def value_key(field, raw):
@@ -867,7 +901,7 @@ def check_group(bundle, changes):
 
 def count_field(records, positions, f):
     by_key, captions = {}, Counter()
-    extremes, tied, qualified = Counter(), Counter(), Counter()
+    tied, qualified = Counter(), Counter()
     plain = set(map(nfc,ISSUED[f]))
     reasons, roles, directed, pairs, neither = (Counter() for _ in range(5))
     lengths, gaps, sides, values, marks = (Counter() for _ in range(5))
@@ -905,13 +939,6 @@ def count_field(records, positions, f):
         lengths["words_short" if len(x.split())<len(y.split()) else "words_long"] += 1
         for k,text in enumerate((x,y)):
             labels[k].append(len(text))
-        for unit, length in (("char", len), ("word", lambda s: len(s.split()))):
-            widths = [length(line) for line in lines]
-            for tag, location in (("answer",chosen), ("other",other)):
-                width = widths[location-1]
-                if widths.count(width) == 1:
-                    extremes[unit+"_min_"+tag] += int(width == min(widths))
-                    extremes[unit+"_max_"+tag] += int(width == max(widths))
         a,b = [value_key(f,literal(lines,c)) for c in (winner,rival)]
         if a == b:
             tied[rival["role"]] += 1
@@ -934,14 +961,15 @@ def count_field(records, positions, f):
             "Broken length, side or numeric balance")
     require(f != TOTAL or sizes == {str(w)+"_"+k: n//2 for k,n in values.items() for w in (3,4)},
             "Amount magnitude assignment changed")
-    require(len(extremes) == 8 and min(extremes.values()) > 0, "Exclusion by whole-page length")
+    overall = extremes(records,f)
+    require(covered(overall), "Exclusion by whole-page length")
     return dict(reasons=reasons, occurrences=roles, chosen_by_position=slots, distance=gaps,
                 each_directed_pair_before_reversal=2, canonical_earlier_merged_distinct=first,
                 distinct_literals=len(by_key), distinct_labels=len(captions), most_used_label=max(captions.values()),
                 numeric_relation=values, amount_width=sizes, length_relation=lengths,
                 line_lengths={k: dict(min=min(v),sum=sum(v),max=max(v))
                               for k,v in zip(("selected","other"),labels,strict=True)},
-                unique_extremes=extremes, current_wording=qualified, tied_rival=tied,
+                unique_extremes=overall, current_wording=qualified, tied_rival=tied,
                 value_side=sides, separator=marks)
 
 
@@ -975,7 +1003,7 @@ def artifacts():
     pages = b"".join(pack(p) for p,_ in records)
     refs = b"".join(pack(r) for _,r in records)
     summary = dict(version=VERSION, generator_sha256=digest(Path(__file__).read_bytes()),
-                   binder_sha256=BINDER, layout_attempt_zero_based=trial,
+                   binder_sha256=BINDER, allocation_zero_based=trial,
                    inputs_sha256=digest(pages), references_sha256=digest(refs), counts=counts)
     files = {"inputs/pages.jsonl": pages, "references.jsonl": refs, "summary.json": pack(summary)}
     return files, records

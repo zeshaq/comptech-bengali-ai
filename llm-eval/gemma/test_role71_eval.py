@@ -30,8 +30,8 @@ class PanelTests(unittest.TestCase):
         refs = self.files["references.jsonl"]
         self.assertEqual(sha256(blind).hexdigest(), summary["inputs_sha256"])
         self.assertEqual(sha256(refs).hexdigest(), summary["references_sha256"])
-        self.assertEqual(summary["inputs_sha256"], "ff3946add673f1442f32960a04dc7f06899dd6313768c0a6c589ffe4cd59b479")
-        self.assertEqual(summary["references_sha256"], "ff9e4ba24573efca57223ea423bada9385b3bcf1e178e5c23742f6851f2a6bd1")
+        self.assertEqual(summary["inputs_sha256"], "2cbac8b5ca639375d0b6eb024a495a5a97aedf945edc6c4446118972e009f11f")
+        self.assertEqual(summary["references_sha256"], "a312e4a09f4a0c7de576a48a7188d5e3563033c64b400327e82586effbadd734")
         self.assertEqual(len(self.records), 384)
         for row, ref in zip(map(json.loads, blind.splitlines()), map(json.loads, refs.splitlines()), strict=True):
             self.assertEqual(set(row), {"id", "lines"})
@@ -41,6 +41,18 @@ class PanelTests(unittest.TestCase):
             self.assertTrue(key == row["id"] == ref["id"])
             keys.append(key)
         self.assertEqual(keys, sorted(set(keys)))
+
+    def test_independently_reviewed_claims(self):
+        # Before and after rotating complete note/heading pairs, all 2,304
+        # typed lines, positions, reference decisions and spans must match.
+        typed = []
+        for page, ref in self.records:
+            item = {k: v for k, v in ref.items() if k not in ("id", "group")}
+            item["strings"] = [page["lines"][c["line"]-1]
+                               for f in panel.FIELDS for c in ref["candidates"][f]]
+            typed.append(panel.pack(item))
+        self.assertEqual(sha256(b"".join(sorted(typed))).hexdigest(),
+                         "531232975199763a7908046413f8b3a4673ac005c5db9aeb11c69f4c8cc45ff6")
 
     def test_positions_and_cue_balance_without_reversal(self):
         for f in panel.FIELDS:

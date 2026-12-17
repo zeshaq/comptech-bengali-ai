@@ -113,3 +113,102 @@ group count and assumes only one direction of abstention edits. Use a
 separate comparison driver here. `role71_eval.verify(root, pin)` checks a
 trusted summary digest, reproduces the entire stage without writing,
 and returns aligned (page, reference) pairs for offline measurement.
+
+## Construction and independent review
+
+The protocol was frozen at `86fe570` before the grammar. Each field uses
+28 unordered pairs of candidate positions. Put one unchanged ineligible
+group on each pair. Sixteen pairs get two additional groups, each
+supporting both states in opposite directions. On eight more, replace one
+of those groups by two sources with one eligible state each. On the
+remaining four, use a role exchange and two one-state sources in opposite
+directions. Three disjoint sets of four pairs each cover every position
+once per set. These twelve pairs take the four-group allocation. Match the
+three fields' allocations without reusing a position on any page. The
+third seeded attempt admits a full matching. Flipping all assignments
+for a field on one unordered pair preserves its directed totals. Use this
+freedom to minimize the sum of squared deviations from 56 in the two
+canonical orientations below.
+
+Pair wording by the length constraints and favor less-used stems. Draw
+three- and four-digit amounts in equal proportions within each comparison
+direction. A preliminary construction linked the amount gap to the type of
+secondary claim. Both signs now use the same magnitude ranges and gaps
+within a width. The first short headings also ruled out every shortest
+line. Before sealing the corpus, vary header and notice length and
+require at least one case of each field's choice and its competitor as
+uniquely shortest and longest, by characters and whitespace words.
+
+Independent Bengali review clarified the difference between revoking a
+written entry and deducting a charge, the identity of a separate supplier
+receipt, completed adjustments, cash tendered and actual first issue.
+Regenerate the length-matched combinations after these edits. Use the
+first common cyclic displacement of the 96 heading and notice pairs
+satisfying whole-page coverage, three places forward. No claim is
+dropped or rewritten by that displacement. The reviewer rechecked the
+final combinations. The tests bind the same 2,304 typed occurrences,
+positions, decisions and offsets before and after rotation.
+
+## Residual cues before measurement
+
+Each field has 164 distinct literals. The 224 unique selections divide
+112/112 for literal side, shorter/longer text by code points and
+fewer/more whitespace words. Each distance from one to seven lines
+accounts for respectively 56, 48, 40, 32, 24, 16 and 8. Sixty-four
+choices have equal-valued competitors, 40 withdrawn entries and 24
+unrelated roles. In each field the full occurrence inventory includes
+416 current and 112 explicitly withdrawn entries. The remaining 240 are
+other roles. The maximum line length is 114 code points.
+
+To check an order cue, mask lines by field type, giving the two other
+lines either a common code or distinct codes. Use the lexicographically
+earlier mask of each layout and its reversal. The table counts earlier
+selections for 112 unique states per field. Reuse counts include edits
+and reversed order. Each mean uses 224 selected or 224 competing lines.
+
+| Field | Earlier, merged / distinct | Labels / maximum uses | Mean code points, selected / other |
+| --- | ---: | ---: | ---: |
+| Identifier | 56 / 55 | 144 / 16 | 59.34 / 61.81 |
+| Total | 55 / 55 | 147 / 20 | 64.04 / 63.71 |
+| First issue | 55 / 57 | 145 / 20 | 67.12 / 67.73 |
+
+Whole-page length cues remain. Each cell below counts **selected / other**
+lines among the same 224 pairs. Require a strict extreme across all eight
+lines, excluding ties. A shortest-by-word-count cue is markedly asymmetric
+for total and date. A unique extreme can still be a correct selection
+for any field. Treat these counts as design diagnostics. Reused wording,
+negation markers and correlated label lengths can still aid a model.
+
+| Field | Shortest characters | Longest characters | Fewest words | Most words |
+| --- | ---: | ---: | ---: | ---: |
+| Identifier | 36 / 40 | 12 / 8 | 36 / 46 | 4 / 4 |
+| Total | 20 / 50 | 6 / 24 | 4 / 32 | 22 / 38 |
+| First issue | 6 / 30 | 26 / 28 | 4 / 30 | 22 / 14 |
+
+No comparison with another author's undisclosed wording was made.
+Independent authorship alone cannot rule out shared phrases, values or
+presentation choices. Grammar, values and controls are benchmark design,
+without any evidence of prevalence on real receipts.
+
+## Reproduction
+
+Use CPython 3.12.3 in this directory. Set `LAB` to an owner-only local
+directory outside Git. The create command requires a fresh destination.
+The verification command is read-only. Files and source receipts below
+are SHA-256 digests computed by deterministic in-memory reconstruction.
+
+```sh
+umask 077
+python3 -B -m unittest -v test_role71_eval
+python3 -B role71_eval.py "$LAB/role71-test"
+PIN=9a53589f647509aa5db05cad2b6497cc4628f41e8c9d31db65c2c2f3cd334ee4
+python3 -B role71_eval.py "$LAB/role71-test" --verify "$PIN"
+```
+
+| Content | SHA-256 |
+| --- | --- |
+| Generator | `66f56f32913227d69c2b603d8b18a109d8743832c72d6d09c5f2ea9ec6c7606f` |
+| Syntax binder | `5d7f9ea5170882f63a8748e9569b8984a2078e09cbf4bc9ee4e64d1d08e3a3a9` |
+| Blind pages | `2cbac8b5ca639375d0b6eb024a495a5a97aedf945edc6c4446118972e009f11f` |
+| Local references | `a312e4a09f4a0c7de576a48a7188d5e3563033c64b400327e82586effbadd734` |
+| Summary | `9a53589f647509aa5db05cad2b6497cc4628f41e8c9d31db65c2c2f3cd334ee4` |
