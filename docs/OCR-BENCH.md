@@ -1,0 +1,126 @@
+# Offline OCR benchmark
+
+Use [the model operations checklist](MODEL-OPERATIONS.md) first. This runner
+loads the two local PaddleOCR-VL snapshots used on 17 December 2026.
+It has no server, no model repository Python and no application caller.
+Product requests go through AI Gateway. Document Reader owns page and line
+preparation, geometry, response validation and evidence.
+
+| Flag | Hub repository | Pinned revision |
+| --- | --- | --- |
+| `base` | [hasanmdsadadul/PaddleOCR-VL-1.6-Bangla](https://huggingface.co/hasanmdsadadul/PaddleOCR-VL-1.6-Bangla/tree/1429249a4aff1455812af052e58701cf2462684c) | `1429249a4aff1455812af052e58701cf2462684c` |
+| `v1` | [zeshaq/comptech-paddleocr-bangla](https://huggingface.co/zeshaq/comptech-paddleocr-bangla/tree/89dff80b34cb7c70e914d75deb67d3ab414a3c02) | `89dff80b34cb7c70e914d75deb67d3ab414a3c02` |
+
+Both have a CC BY-SA 4.0 licence file and an upstream Apache 2.0 notice in
+`LICENSE-PaddleOCR-VL-1.6`. Keep both and review terms before any deployment
+or redistribution. This benchmark grants no release approval.
+
+## Inputs
+
+Use Python 3.11, PyTorch 2.8.0 (CUDA 12.8), Transformers 5.14.1, Accelerate
+1.13.0 and Pillow 11.0.0 for inference. The lab mounts the previously
+prepared environment at `/deps`. Each snapshot contains exactly the top-level
+`.json`, `.safetensors`, `.model` and `.jinja` files at its pinned revision,
+under `LAB/<repository basename>/<revision>/`. Optional `README.md`, `LICENSE`
+and `LICENSE-PaddleOCR-VL-1.6` files are ignored by the digest. Stage only
+these files. A Hub cache with links, Python, subdirectories or extra files
+will fail verification. The pinned digests were computed after verifying
+the original manifest's LFS SHA-256 and Git blob hashes. For each filename
+in sorted order, append its UTF-8 bytes, one zero byte and the 32 raw bytes
+of its file SHA-256 to the snapshot SHA-256.
+
+Provide a read-only directory with images and a UTF-8 `manifest.jsonl`.
+Each line needs a unique string `id` and an `img` path relative to that
+directory. A supplied `image_sha256` must match the file. Other fields
+such as `ref`, `kind` and `condition` are copied to the predictions locally.
+The model sees only the RGB image followed by `OCR:`. Keep all inputs,
+predictions and logs outside Git. Use invented or cleared data only.
+
+## Reproduction on the lab host
+
+Copy `scripts/bench_ocr.py` from the reviewed commit into a new, private
+directory on the host. Set `CODE` to its absolute directory, `INPUT` to
+the absolute path to the read-only test set and `GPU_UUID` to a reserved
+device ID including the `GPU-` prefix. Check reservations and recheck for
+active jobs. A local advisory lock alone cannot establish availability.
+Start with batch size one and inspect headroom before trying larger batches.
+
+```bash
+set -euo pipefail
+umask 077
+lab="$HOME/bangla-eval-20261217"
+model=base
+batch=1
+exec 9>"$lab/$GPU_UUID.lock"
+flock -n 9
+test "$(nvidia-smi -i "$GPU_UUID" --query-gpu=uuid --format=csv,noheader)" = "$GPU_UUID"
+active=$(nvidia-smi -i "$GPU_UUID" --query-compute-apps=pid --format=csv,noheader)
+test -z "$active"
+nvidia-smi -i "$GPU_UUID"
+out=$(mktemp -d "$lab/ocr-${model}-b${batch}.XXXXXX")
+echo "$out"
+sudo -n docker run --rm --user "$(id -u):$(id -g)" --read-only --network none \
+  --cap-drop ALL --security-opt=no-new-privileges --tmpfs /tmp:rw,nosuid,size=2g \
+  --shm-size 1g --gpus "device=$GPU_UUID" -e USER=ze -e HOME=/tmp \
+  -e HF_HUB_OFFLINE=1 -e HF_HUB_DISABLE_PROGRESS_BARS=1 \
+  -e OMP_NUM_THREADS=4 -e PYTHONDONTWRITEBYTECODE=1 \
+  -v "$lab/PaddleOCR-VL-1.6-Bangla:/lab/PaddleOCR-VL-1.6-Bangla:ro" \
+  -v "$lab/comptech-paddleocr-bangla:/lab/comptech-paddleocr-bangla:ro" \
+  -v "$lab/deps:/deps:ro" -v "$CODE:/bench:ro" -v "$INPUT:/input:ro" -v "$out:/out" \
+  pytorch/pytorch@sha256:417bd75df6365104c283ea4c1651fb3530d9eb5a4c2fafa51943cff2a94e6385 \
+  /deps/env/bin/python -u /bench/bench_ocr.py --lab /lab --model "$model" \
+  --input /input --out /out/run --batch-size "$batch"
+exec 9>&-
+```
+
+Run the block as a script so the lock closes on any failure. Each invocation
+creates a fresh output. Keep the previous `out/` directory intact. Use
+`--limit N` only for development. It selects the first N rows.
+
+## Measurements
+
+The processor left-pads batches. Decoding starts at the padded input width,
+uses BF16, greedy generation, KV caching and a 256-token cap. Useful output
+tokens include the first EOS and exclude later batch padding. A response
+hitting the cap without EOS is marked `truncated`. Empty and truncated
+responses stay in the predictions. Exceptions abort the run. Only score a
+successful process with a complete `summary.json` and all expected rows.
+
+* `predictions.jsonl` adds `hyp`, `engine`, `revision`, `image_sha256`, `tokens`
+  and `truncated` in manifest order.
+* `batches.jsonl` records counts, padded width and synchronized timings.
+  `generate_seconds` covers model generation on prepared GPU tensors.
+  `seconds` spans image opening through text decoding. It excludes result
+  writing, initial file verification, model loading and a separate warmup on
+  the first batch. The first batch is then run again for measurement.
+* `summary.json` reports hashes, hardware, decoding, total counts, warmup,
+  summed timings and throughput from total examples or useful tokens over
+  summed batch seconds. Percentiles use nearest ranks of batch durations.
+  They describe completion of a whole batch, with no queueing or transport.
+  Peak allocated and reserved memory are PyTorch allocator measurements
+  after resetting peak counters following warmup. They include resident
+  weights and exclude some driver and non-PyTorch allocations.
+
+Batched BF16 output may differ from singleton output. Compare identical
+inputs and score both. An increased batch size does not simulate independent
+concurrent gateway requests.
+
+## Loader checks
+
+The built-in v1 vision configuration needs `return_dict=True`. Set the flag
+in memory to avoid tuple output without modifying the snapshot. In
+Transformers 5.14.1 the generic default RoPE validator in
+`modeling_rope_utils.py` warns about `mrope_section`. PaddleOCR's own
+attention in `models/paddleocr_vl/modeling_paddleocr_vl.py` reads that key
+and `apply_multimodal_rotary_pos_emb` repeats the list to split 128 channels
+as `[16,24,24,16,24,24]`. On each snapshot an instrumented run of eight
+invented lines plus one warmup, batch size four, observed 756 calls with
+`[16,24,24]` and 128-channel heads. Keep the setting and the warning
+visible. The runner rejects changed section sizes, head dimension, RoPE
+type or theta. Recheck on any dependency upgrade.
+
+CPU checks require no weights or GPU.
+
+```bash
+python3 -m unittest discover -s scripts -p 'test_bench_ocr.py'
+```
