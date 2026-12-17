@@ -36,6 +36,7 @@ checks. Keep the original reading available to both callers.
 | [Identifiers with letters](../results/PRINTED-ALPHA.md) | Practicing one letter in a number raised exact readings of both multi-letter variants from 53.66% to 82.80% across three paired fits. | Each fit lost two to five ordinary lines and three digit sequences on the earlier panel. The new fields each contained one known identifier. |
 | [Reader code areas](../results/READER-FIELDS.md) | Suppressing internal cuts in known one-value rectangles raised exact mixed-trained reads from 3,019–3,028 to 4,083–4,091 of 4,096. | Every two-code control was merged. Agreement on all returned fragments still left 380 of 1,064 split fields per mixed model unresolved. |
 | [Spacing](../results/PRINTED-LINE-CONTEXT.md) | Measuring gaps relative to the line improved fully correct lines from 1,942 to 2,649 of 4,608 with the same recognizer. | Only 51 of 960 unevenly spaced lines were correct. Every method had [errors above a 0.99 score](../results/SPACING-CONFIDENCE.md). |
+| [Separating codes](../results/PRINT-TRACKING.md) | With context and varied digit spacing, joins fell from 55 to eight of 512 pairs. On [fresh ordinary lines](../results/PRINT-SPACING59-RESULTS.md), varying word spacing gained 238 correct partitions. | Compact layouts lost 61 of 1,024 correct partitions. Six genuine pairs merged after every reader had previously read both codes correctly. |
 | [Reader page placement](../results/READER-RECEIPT-PAGES.md) | On 96 synthetic receipts with known rotations, Reader found 768 of 768 lines. The scratch model read and placed 2,930 of 2,976 words correctly. | Only 58 receipts were fully correct. Versions and JSON came from an offline harness. No native service or usage receipt. |
 | [Reader file formats](../results/READER-FORMATS.md) | Across 32 invented pages, 29 were fully correct from PNG, JPEG and TIFF and 30 from PDF. | Eleven of 384 numbers were wrong. Eight had word and line scores of at least 0.99. The same 32 pages were encoded four ways. |
 | [Handwriting](../results/OCR-VERIFIED-TRAINING.md) | On 499 prepared development lines, v1 improved from 488 to 447 grapheme edits after rehearsal. | One folder explains 39 of 41 fewer edits. On [75 lines with less wording overlap](../results/BN-UNUSED-PAGES.md), the same adapter made 88 edits against v1’s 83. On [111 real pages](../results/BONGABDO-SEVEN.md), stock v1 led seven models with both fixed layouts. With v5 it made 32.91% grapheme errors and no page was exact. |
@@ -100,12 +101,14 @@ cells. The [scorecard and protocols](../results/README.md) retain both.
   errors after mixed training. Keep suggestions separate from the
   original evidence. The [known-rectangle trial](../results/READER-FIELDS.md)
   recovered nearly all split identifiers but merged every two-code
-  control. Next compare one widely spaced value against two adjacent
-  codes on ordinary lines with surrounding words and no field hint.
+  control. [Training on both cases](../results/PRINT-TRACKING.md)
+  improved placed words by 1.20 points. [Varying ordinary spaces](../results/PRINT-SPACING59-RESULTS.md)
+  recovered more narrow and uneven lines. Test whether local context
+  can preserve compact lines and avoid new joins at the same time.
   [Extra Latin practice](../results/PRINTED-RETENTION.md) helped
   retain ordinary words. [Single-letter training](../results/PRINTED-ALPHA.md)
-  improved recognition of multi-letter codes. Compare typefaces and
-  nearby digit shapes on new fields, checking that ordinary readings are
+  improved recognition of multi-letter codes. Compare [typefaces and
+  nearby digit shapes](../results/TYPE63-FIELDS.md) on new fields, checking that ordinary readings are
   preserved. Keep visually ambiguous pairs separate.
 * Start with printed pages. Reader now supports offline rendering of
   PDF, JPEG and TIFF samples. The four-format study verified the

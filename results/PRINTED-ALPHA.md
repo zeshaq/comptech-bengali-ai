@@ -101,6 +101,20 @@ also changed value. Across all code views, 711→714 equal-length
 readings changed digit script. Ordinal position is a diagnostic only.
 Insertions and deletions may cancel even in equal-length answers.
 
+The [position-level follow-up](../eval/alpha_shape_analysis.py) traced
+the 714 affected one-letter-trained readings to 269 distinct fields
+from 103 sources. All three readers made script changes on 200 of those
+fields. In 101 of the 714 readings the raw score reached 0.99.
+Of 958 changed digit positions, 903 went from ASCII 8 to Bengali ৪
+(four), 54 in the reverse direction and one from ASCII 6 to Bengali
+zero. The 8 → ৪ substitution was the only difference on 453 readings.
+It occurred 897 times on Lato inputs. For the 1,713 comparable Lato
+8 positions with equal-length answers in both arms, 93 such errors
+appeared and 93 disappeared. Neither the original assignment nor this
+retrospective analysis separates typeface from neighboring glyphs,
+digit context or effective width. The [next development design](TYPE63-FIELDS.md)
+holds the spelling fixed across active typefaces.
+
 ## Ordinary words and earlier probes
 
 The older development inputs remained fixed. Across 2,048 positive
@@ -143,6 +157,7 @@ set -C
 python3 -B -m unittest eval.test_alpha_study eval.test_alpha_fields
 python3 -B eval/alpha_study.py "$PRIVATE" > "$PRIVATE/scores/alpha54.json"
 python3 -B eval/alpha_digit_errors.py "$PRIVATE"
+python3 -B eval/alpha_shape_analysis.py "$PRIVATE"
 ```
 
 Use a fresh destination for the aggregate. The second command
@@ -157,3 +172,4 @@ strata. It also matched the ordinary and probe counts.
 | Ten-model lock | `7339bc131ec5b11054f76c87e0407683ce484c84f8f7e55cc22c2687da874589` |
 | Aggregate including final LF | `ef9abdfa4b7966952242e5272fac15ace7b69eb1409730d2df81cb0eb1faea8f` |
 | Secondary digit counts | `4550cd779400c8202549f8414762a820c9e314435bc6513c6c0a3b7ac3e272a4` |
+| Position and typeface follow-up | `3b68a33aac753aa5a0a7ebb2b231e77957a3428f72686bcfcb03c47ff6e3e686` |

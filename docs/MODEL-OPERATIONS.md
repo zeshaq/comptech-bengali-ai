@@ -27,6 +27,10 @@ device before any new work.
   Suppressing cuts in [one known value](../results/READER-FIELDS.md)
   merged every two-code control. Keep ordinary cuts on lines.
   Never infer field completeness from agreement on fragments.
+  [Digit spacing practice](../results/PRINT-TRACKING.md) reduced
+  adjacent-code joins. [Varying ordinary word gaps](../results/PRINT-SPACING59-RESULTS.md)
+  introduced six new joins on previously correct pairs. Measure both
+  missed and extra boundaries by spacing and keep a compact control.
   [Practicing alphanumeric codes](../results/PRINTED-ALPHA.md) improved
   multi-letter fields but lost three correct ordinary digit sequences
   per fit. Keep the original reader and the numeric controls.
