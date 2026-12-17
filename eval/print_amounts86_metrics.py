@@ -1,6 +1,6 @@
 """Score study 86 from the caller's sealed, digest-ordered references and decoded lists.
 
-The caller authenticates the files, value exclusions and robust region
+The caller authenticates the files, value exclusions and original ink region
 projection, and uses print_tracking_metrics.decode to bind each row in order.
 Here every region counts. No output is joined, normalized beyond NFC,
 thresholded away, or corrected. As in study 83, digit diagnostics require
