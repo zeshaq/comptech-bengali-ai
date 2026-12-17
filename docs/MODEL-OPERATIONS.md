@@ -30,10 +30,15 @@ device before any new work.
 The [offline contract drill](../results/reader-gateway.md) used Gateway
 `bd35eb84c6`. Its private model policy requires owner approval of the
 exact weights and lock and permits Apache 2.0 or MIT. See Gateway's
-`docs/comptech/plan-document-reader.md` at `2684d995ea` for the proposed
-trial. Reader independently checked the crop request budgets. The current
-example grant would stop every tested page at the fourth line request.
-No direct application-to-model path, hosted fallback or grant was added.
+`docs/comptech/plan-document-reader.md` at `de75435d9a` for its separate
+synthetic trial. A [follow-up with Reader](../results/READER-BODY-PROBE.md)
+at `614b730` checked both example callers. The dedicated parser can accept
+the six pages and 28 crops for each caller under explicit fixture grants.
+It requires the synthetic model name, valid identities and trace fields.
+A page approval does not cover a line image. The example counters stop
+every tested page at the fourth line request. The default configuration
+enables no Reader policy. No direct application-to-model path, hosted
+fallback or grant was added.
 
 | Snapshot | Evidence and action |
 | --- | --- |
