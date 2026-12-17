@@ -159,3 +159,33 @@ Degradation combines a 1.2° rotation, Gaussian blur, half-size resampling and
 a JPEG round trip. All variants of each string stay together in manifest
 order. They are repeated observations of one source. These synthetic trials
 do not measure handwriting, naturally noisy scans or end-to-end accuracy.
+
+## Scoring synthetic lines
+
+Run the scorer in the model worktree. Keep each complete run with its
+manifest. List the singleton run first to count differences in raw and
+normalized text. Use the same model if comparing batch sizes. Run the
+text-free controls separately, with their own manifest.
+
+```bash
+python3 eval/score_ocr_lines.py "$HOME/ocr-test" "$SINGLETON/run" "$BATCHED/run"
+python3 eval/score_ocr_lines.py "$HOME/ocr-negative" "$CONTROL/run"
+python3 -m unittest discover -s eval -p 'test_ocr_lines.py'
+python3 eval/test_gcer.py
+```
+
+The scorer checks record order, input digest, labels, image hashes, revision
+and totals. It prints per-slice aggregate counts only. Sum line-level
+Levenshtein edits and divide by total reference units. `cp` uses code
+points, `g` uses `gcer.seg` graphemes including spaces, and `w` uses
+whitespace-separated words. All use `gcer.norm` for NFC, whitespace and
+danda normalization. `exact` compares the normalized strings. No punctuation,
+spelling or script corrections are applied.
+
+For a digit-bearing reference, `digit_changes` counts a line once if the
+sequence of decimal digits differs, including dropped, reordered, extra
+or script-substituted digits. `invented_digits` counts lines where only
+the prediction contains digits. Neither is a numeric value validator.
+The main metrics still penalize punctuation and spacing changes.
+`alphanumeric` on negative controls means at least one Unicode letter or
+number. Even a punctuation-only response counts as `nonempty`.
