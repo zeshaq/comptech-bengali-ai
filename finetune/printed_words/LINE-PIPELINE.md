@@ -1,0 +1,68 @@
+# One-batch CPU lookahead for printed OCR
+
+[line_pipeline.py](line_pipeline.py) is an offline timing experiment.
+Keep the checked blind manifest, original ordered batches of 32 including
+the final short batch, model, precision, CUDA settings, observer and line
+factory fixed within each comparison. Use the same reserved device and
+fresh network-disabled processes. Preserve the [original collector](OBSERVATIONS.md)
+and record a distinct experimental summary.
+
+* `serial` performs ordinary loading and observation on the caller thread.
+* `prefetch` uses one CPU worker to verify PNG bytes, decode and construct
+  the next batch of lines while the caller observes the current one.
+* `contexts` also materializes each line's cut views and ratios on that
+  worker. The proxy delegates region extraction and word cropping to the
+  original line. No model, hook or CUDA operation runs on the worker.
+
+Pass a pure CPU function of the input pixels, such as `ink.Line.observe`
+or `adaptive_ink.AdaptiveLine.observe`. Each line must own stable data and
+produce deterministic, independent views. The caller owns all paths,
+hardware checks, checkpoint validation, warm-up and synchronization
+before timing. For example, after the unchanged warm-up use
+
+```python
+rows, profile = line_pipeline.collect(
+    folder, items, model, device, line_factory=factory,
+    observe=observe_confidence.observe, synchronize=torch.cuda.synchronize,
+    mode=mode, batch=32,
+)
+projection = observe_confidence.write_observations(path, rows)
+```
+
+Include `profile` and the observation and projection hashes in the private
+run summary. Independently bind all code including the factory, the
+manifest and checkpoint, run settings, device and CUDA allocator peaks.
+The order digest uses the collector's canonical JSONL encoding of
+`dict(batch=batch, items=items)`. Only the current and next prepared
+batches are live. Completed observations remain in order in memory.
+A failure cancels pending work where possible and joins the worker.
+
+Wall time includes thread startup, first fill, every image read and
+digest check, CPU preparation, observation, ordered row assembly,
+per-batch synchronization and pool shutdown. The first and last
+`batch_seconds` include fill and teardown respectively. These intervals
+measure completion cadence. They exclude initial manifest and bundle
+checks, model load, warm-up and file serialization. `wait_seconds` includes
+the initial fill. Producer wall time in `prepare_seconds` can overlap
+`observe_seconds`, so do not add them. Linux RSS values are process
+high-water marks, including initialization.
+
+On the scoring machine call `line_pipeline.verify(serial_path, candidate_path, items)`
+with two independent private observation files. It requires identical bytes
+and ordered identities and recomputes both collector hashes, including
+empty readings, boxes, CTC scores and rejected cut logits. Compare the
+returned hashes and counts against both trusted run summaries. Keep
+factory-specific geometry checks separate. Abort the speed comparison on
+any discrepancy.
+
+Use the same development images in forward and reverse mode order and
+report full wall throughput, wait, memory and per-run variation. Reduced
+wait alone can hide extra contention. On 193 invented crops the synthetic
+CPU-only observer in [the tests](test_line_pipeline.py) gave byte-identical
+outputs by factory across modes but slower wall time with lookahead.
+A GPU comparison remains necessary. No service or confidence change follows.
+
+```sh
+CUDA_VISIBLE_DEVICES='' OMP_NUM_THREADS=1 python3 -B -m unittest discover \
+  -s finetune/printed_words -p test_line_pipeline.py -v
+```
