@@ -15,7 +15,6 @@ import os
 from pathlib import Path
 from random import Random
 import re
-from tempfile import TemporaryDirectory
 import unicodedata as ud
 
 import line_roles_control as binder
@@ -672,14 +671,43 @@ def group_id(keys):
     return digest("\n".join(sorted(keys)).encode())
 
 
+LETTERHEAD = (
+    "যে দোকান থেকে এই পণ্য কিনেছেন তার নাম {}", "বিক্রেতার নাম, {}",
+    "এই কাগজটি কেনার প্রমাণ হিসেবে দিয়েছে {}",
+    "এই রসিদে বিক্রেতা হিসেবে যে প্রতিষ্ঠানের নাম নথিভুক্ত আছে তা হল {}",
+    "ক্রেতার অনুরোধে এই রসিদ যে প্রতিষ্ঠান দিয়েছে তার নাম {}",
+    "পণ্যের বিষয়ে যোগাযোগের জন্য বিক্রয় প্রতিষ্ঠানের নাম, {}",
+    "বিক্রির হিসাব আর এই রসিদের নকল যে দোকানে রাখা আছে তার নাম {}",
+    "এই কাগজে লেখা পণ্যের বিক্রেতা এবং বিক্রির পর সেবার দায়িত্বে থাকা প্রতিষ্ঠান, {}",
+)
+NOTICE = (
+    "", "সবার জন্য দোকানের তরফ থেকে অনুরোধ। ",
+    "ক্রেতার সুবিধার জন্য মনে করিয়ে দিচ্ছি। ", "ক্রেতাদের জন্য কয়েকটি কথা। ",
+    "কাউন্টার ছাড়ার আগে একটু সময় নিন। ",
+    "কেনাকাটার পর কয়েকটি কথা মনে রাখার অনুরোধ রইল। ",
+    "সেবার মান বজায় রাখতে আপনার সহযোগিতা একান্ত কাম্য। ",
+    "দোকান থেকে চলে যাওয়ার আগে একবার চোখ বুলিয়ে নিতে অনুরোধ করছি। ",
+)
+
+
+def ancillary():
+    # Vary both non-claim lengths without consulting candidate positions or roles.
+    names = [a+" "+b for a,b in product(*SHOP)]
+    notes = [a+"। "+b+"।" for a,b in product(*NOTE)]
+    random("names").shuffle(names)
+    random("notes").shuffle(notes)
+    signs = [nfc(LETTERHEAD[i%8].format(s)) for i,s in enumerate(names)]
+    notices = [nfc(NOTICE[i%8]+s) for i,s in enumerate(notes)]
+    random("header").shuffle(signs)
+    random("notice").shuffle(notices)
+    return signs, notices
+
+
 def generate():
     plan = design()
     placed, attempt = layout(plan)
     entries = {f: rows_for_field(plan, f) for f in FIELDS}
-    signs = [nfc(a+" "+b) for a,b in product(*SHOP)]
-    notices = [nfc(a+"। "+b+"।") for a,b in product(*NOTE)]
-    random("header").shuffle(signs)
-    random("notice").shuffle(notices)
+    signs, notices = ancillary()
     records = []
     for g,row in enumerate(plan):
         target, = [f for f in FIELDS if row[f] in CHANGES]
@@ -706,3 +734,307 @@ def generate():
             ref["group"] = group
         records.extend(bundle)
     return sorted(records, key=lambda p: p[0]["id"]), attempt
+
+
+def value_key(field, raw):
+    """Semantic comparison keys. Preserve literal equality as a separate check."""
+    if field == NUMBER:
+        return int(re.split("[-/]",raw)[1])
+    if field == TOTAL:
+        major, _, minor = re.sub("[৳ ,]|টাকা", "", raw).partition(".")
+        return int(major)*100 + int(minor.ljust(2,"০"))
+    a, b, c = map(int, re.split("[-/.]",raw))
+    return (date(a,b,c) if a > 31 else date(c,b,a)).toordinal()
+
+
+def parts(lines, item):
+    line = lines[item["line"]-1]
+    x,sep,y = re.split(r" ([:=—|]) ", line)
+    left = item["start"] < len(x)
+    caption, display = (y,x) if left else (x,y)
+    return caption, (left, sep, re.sub("[০-৯]", "#", display))
+
+
+def allowed_forms(field):
+    # Validate the assigned labels against authoring banks. Never choose
+    # a line by these strings or pass this information to a selector.
+    changes = {(nfc(a.format(base)), nfc(b.format(base)))
+               for a,b in QUALIFIERS for base in ISSUED[field]}
+    forms = {ACTIVE: {nfc(s) for s in ISSUED[field]} | {a for a,_ in changes},
+             REVOKED: {b for _,b in changes}, UNRELATED: set(map(nfc, OTHER[field]))}
+    for role, stems in ((SMALL[field],BELOW[field]), (LARGE[field],ABOVE[field])):
+        forms.setdefault(role,set()).update(map(nfc,stems))
+    if field == TOTAL:
+        forms["component"].update(map(nfc, NEAR_COMPONENT))
+    require(len(set.union(*forms.values())) == sum(map(len,forms.values())), "Ambiguous surface form")
+    return forms, changes
+
+
+def clean_line(line):
+    return bool(type(line) is str and line and len(line) <= 128 and nfc(line) == line
+                and line == line.strip() and line.isprintable()
+                and re.fullmatch(r"[\u0980-\u09ff। /,.:=|—“”()\[\]-]+", line))
+
+
+def check_page(page, ref, forms):
+    lines = page["lines"]
+    require(page.keys() == {"id","lines"} and len(lines) == 8 and all(map(clean_line,lines))
+            and page_id(lines) == page["id"] == ref["id"], "Invalid blind page or ID")
+    require(ref.keys() == {"id","group","order","state","target","change","answers","reasons","candidates"}
+            and ref["target"] in FIELDS and ref["change"] in CHANGES
+            and all(type(ref[k]) is int and ref[k] in (0,1) for k in ("state","order"))
+            and all(tuple(ref[k]) == FIELDS for k in ("answers","reasons","candidates")),
+            "Broken reference schema")
+    text = "\n".join(lines)
+    bindings, selected = binder.scan(text), binder.bind(text,ref["answers"])
+    positions = {}
+    for f in FIELDS:
+        pair = ref["candidates"][f]
+        require(len(pair) == len(bindings[f]) == 2, "Missing candidate")
+        for item, span in zip(pair, bindings[f], strict=True):
+            require(item.keys() == {"line","start","end","role","current"}
+                    and all(type(item[k]) is int and item[k] == v for k,v in span.items())
+                    and item["current"] is (item["role"] == ACTIVE)
+                    and parts(lines,item)[0] in forms[f].get(item["role"],()), "Changed typed claim")
+        positions[f] = tuple(x["line"] for x in pair)
+        require(parts(lines,pair[0])[1] == parts(lines,pair[1])[1], "Different presentation within pair")
+        values = [literal(lines,p) for p in pair]
+        a,b = [value_key(f,v) for v in values]
+        require((a == b) == (values[0] == values[1]), "Nonliteral numeric equality")
+        for p,x,y in zip(pair,(a,b),(b,a),strict=True):
+            if p["role"] in ("earlier","component"):
+                require(x < y, "Component too large or chronology impossible")
+            if p["role"] in ("later","tender"):
+                require(x > y, "Tender too small or chronology impossible")
+        act = [span for item,span in zip(pair,bindings[f],strict=True) if item["current"]]
+        why = ("absent", "unique", "duplicate" if a == b else "conflict")[len(act)]
+        require(why == ref["reasons"][f] and selected[f] == (act[0] if len(act) == 1 else None),
+                "Incorrect abstention or binding")
+    indices = [j for seq in positions.values() for j in seq]
+    other = set(range(1,9)) - set(indices)
+    require(len(other) == 2 and sum(lines[k-1].endswith("।") for k in other) == 1
+            and not any(c.isdecimal() for k in other for c in lines[k-1]), "Invalid note positions")
+    positions["noise"] = tuple(sorted(other, key=lambda k: lines[k-1].endswith("।")))
+    return positions
+
+
+def check_group(bundle, changes):
+    require(set(bundle) == set(product(range(2),repeat=2)), "Incomplete source")
+    page, ref = bundle[0,0]
+    f, op = ref["target"], ref["change"]
+    require(group_id(p["id"] for p,_ in bundle.values()) == ref["group"]
+            and all((r["target"],r["change"]) == (f,op) for _,r in bundle.values()), "Changed source")
+    for state in (0,1):
+        p,x = bundle[state,0]
+        q,y = bundle[state,1]
+        require(q["lines"] == p["lines"][::-1] and x["reasons"] == y["reasons"], "Not an exact reversal")
+        for key in FIELDS:
+            flipped = [dict(item,line=9-item["line"]) for item in x["candidates"][key][::-1]]
+            require(flipped == y["candidates"][key], "Shifted reversal evidence")
+    # Reversals checked above. Inspect changes in the original order.
+    after, end = bundle[1,0]
+    before_lines, after_lines = page["lines"], after["lines"]
+    old, new = ref["candidates"][f], end["candidates"][f]
+    touched = {i for i,(a,b) in enumerate(zip(before_lines,after_lines,strict=True),1) if a != b}
+    focus = {x["line"] for x in old}
+    require(touched <= focus == {x["line"] for x in new}
+            and all(ref["candidates"][key] == end["candidates"][key] for key in FIELDS if key != f),
+            "Other field changed")
+    roles = [ref["reasons"][f],end["reasons"][f]]
+    a, b = ref["answers"][f], end["answers"][f]
+    x = [literal(before_lines,item) for item in old]
+    y = [literal(after_lines,item) for item in new]
+    u = [parts(before_lines,item) for item in old]
+    v = [parts(after_lines,item) for item in new]
+    require([s for _,s in u] == [s for _,s in v], "Changed formatting")
+    if op.startswith("swap"):
+        swap = op == "swap_roles"
+        require(roles == ["unique"]*2 and len(touched) == 2 and x[0] != x[1]
+                and (a != b) == swap and y == (x if swap else x[::-1])
+                and v == (u[::-1] if swap else u), "Invalid exchange")
+    else:
+        added = op.startswith("create_")
+        other = "absent" if op in ("withdraw","reinstate") else op.split("_")[1]
+        expected = ["unique",other]
+        require(roles == (expected if added or op == "withdraw" else expected[::-1])
+                and x == y and len(touched) == 1, "Invalid withdrawal or reactivation")
+        i = int(old[1]["line"] in touched)
+        pair = (u[i][0],v[i][0])
+        require((pair[::-1] if added or op == "reinstate" else pair) in changes[f],
+                "Change was not a local status edit")
+    return f,op
+
+
+def count_field(records, positions, f):
+    by_key, captions = {}, Counter()
+    extremes, tied, qualified = Counter(), Counter(), Counter()
+    plain = set(map(nfc,ISSUED[f]))
+    reasons, roles, directed, pairs, neither = (Counter() for _ in range(5))
+    lengths, gaps, sides, values, marks = (Counter() for _ in range(5))
+    slots, first, labels, sizes = Counter(), [0,0], [[],[]], Counter()
+    for (page,ref), locs in zip(records,positions,strict=True):
+        lines = page["lines"]
+        pair, pos = ref["candidates"][f], locs[f]
+        why, chosen = ref["reasons"][f], ref["answers"][f]
+        reasons[why] += 1
+        for c in pair:
+            roles[c["role"]] += 1
+            label = parts(lines,c)[0]
+            captions[label] += 1
+            if c["current"]:
+                qualified["plain" if label in plain else "with_statement"] += 1
+            key = value_key(f,literal(lines,c))
+            require(by_key.setdefault(key, ref["group"]) == ref["group"], "Reused semantic value")
+        if not ref["state"] and not ref["order"]:
+            pairs[pos] += 1
+            if ref["target"] != f and chosen is None:
+                neither[pos] += 1
+        if chosen is None:
+            continue
+        winner, rival = sorted(pair, key=lambda c: not c["current"])
+        other = rival["line"]
+        slots[chosen] += 1
+        gaps[abs(chosen-other)] += 1
+        if not ref["order"]:
+            directed[chosen,other] += 1
+            for j in (0,1):
+                first[j] += int(direction(locs, bool(j)) == (chosen < other))
+        x,y = lines[chosen-1], lines[other-1]
+        require(len(x) != len(y) and len(x.split()) != len(y.split()), "Tied lengths")
+        lengths["characters_short" if len(x)<len(y) else "characters_long"] += 1
+        lengths["words_short" if len(x.split())<len(y.split()) else "words_long"] += 1
+        for k,text in enumerate((x,y)):
+            labels[k].append(len(text))
+        for unit, length in (("char", len), ("word", lambda s: len(s.split()))):
+            widths = [length(line) for line in lines]
+            for tag, location in (("answer",chosen), ("other",other)):
+                width = widths[location-1]
+                if widths.count(width) == 1:
+                    extremes[unit+"_min_"+tag] += int(width == min(widths))
+                    extremes[unit+"_max_"+tag] += int(width == max(widths))
+        a,b = [value_key(f,literal(lines,c)) for c in (winner,rival)]
+        if a == b:
+            tied[rival["role"]] += 1
+        comparison = "lower" if a < b else "higher" if a > b else "equal"
+        values[comparison] += 1
+        if f == TOTAL:
+            sizes[str(len(str(a//100)))+"_"+comparison] += 1
+        left, mark, _ = parts(lines,winner)[1]
+        sides["left" if left else "right"] += 1
+        marks[mark] += 1
+    all_pairs = {(x,y): 2 for x,y in product(range(1,9), repeat=2) if x != y}
+    require(reasons == dict(unique=224, absent=64, conflict=48, duplicate=48)
+            and slots == dict.fromkeys(range(1,9),28) and directed == all_pairs
+            and neither == dict.fromkeys(PAIR,1) and set(pairs.values()) == {3,4}
+            and Counter(x for pair,n in pairs.items() for x in pair for _ in range(n)) == dict.fromkeys(range(1,9),24),
+            "Broken position or answer balance")
+    require(values == dict(lower=80, higher=80, equal=64)
+            and lengths == dict(characters_short=112, characters_long=112, words_short=112, words_long=112)
+            and sides == dict(left=112,right=112) and marks == dict.fromkeys(SEPS,56),
+            "Broken length, side or numeric balance")
+    require(f != TOTAL or sizes == {str(w)+"_"+k: n//2 for k,n in values.items() for w in (3,4)},
+            "Amount magnitude assignment changed")
+    require(len(extremes) == 8 and min(extremes.values()) > 0, "Exclusion by whole-page length")
+    return dict(reasons=reasons, occurrences=roles, chosen_by_position=slots, distance=gaps,
+                each_directed_pair_before_reversal=2, canonical_earlier_merged_distinct=first,
+                distinct_literals=len(by_key), distinct_labels=len(captions), most_used_label=max(captions.values()),
+                numeric_relation=values, amount_width=sizes, length_relation=lengths,
+                line_lengths={k: dict(min=min(v),sum=sum(v),max=max(v))
+                              for k,v in zip(("selected","other"),labels,strict=True)},
+                unique_extremes=extremes, current_wording=qualified, tied_rival=tied,
+                value_side=sides, separator=marks)
+
+
+def audit(records):
+    require(len(records) == len({p["id"] for p,_ in records}) == 384
+            and [p["id"] for p,_ in records] == sorted(p["id"] for p,_ in records),
+            "Unexpected page count or ordering")
+    forms, changes = {}, {}
+    for f in FIELDS:
+        forms[f],changes[f] = allowed_forms(f)
+    bundles, positions, support = defaultdict(dict), [], Counter()
+    for page, ref in records:
+        positions.append(check_page(page,ref,forms))
+        support[sum(x is not None for x in ref["answers"].values())] += 1
+        bundle = bundles[ref["group"]]
+        pair = ref["state"],ref["order"]
+        require(pair not in bundle, "Repeated state")
+        bundle[pair] = page,ref
+    counts = Counter(check_group(rows,changes) for rows in bundles.values())
+    require(counts == dict.fromkeys(product(FIELDS,CHANGES),4) and support == {0:36,1:108,2:156,3:84},
+            "Incorrect edit or support distribution")
+    return dict(groups=len(bundles), pages=len(records), pages_by_support=support,
+                max_line=max(len(line) for p,_ in records for line in p["lines"]),
+                by_field={f: count_field(records,positions,f) for f in FIELDS})
+
+
+def artifacts():
+    require(digest(Path(binder.__file__).read_bytes()) == BINDER, "Changed syntax binder")
+    records, trial = generate()
+    counts = audit(records)
+    pages = b"".join(pack(p) for p,_ in records)
+    refs = b"".join(pack(r) for _,r in records)
+    summary = dict(version=VERSION, generator_sha256=digest(Path(__file__).read_bytes()),
+                   binder_sha256=BINDER, layout_attempt_zero_based=trial,
+                   inputs_sha256=digest(pages), references_sha256=digest(refs), counts=counts)
+    files = {"inputs/pages.jsonl": pages, "references.jsonl": refs, "summary.json": pack(summary)}
+    return files, records
+
+
+def private(path, *, directory):
+    st = path.lstat()
+    require(not path.is_symlink() and st.st_uid == os.getuid() and not st.st_mode & 0o077
+            and (path.is_dir() if directory else path.is_file() and st.st_nlink == 1), "Expected owner-only path")
+
+
+def location(root):
+    path = Path(root).absolute()
+    require(path.resolve() == path and not any((p/".git").exists() for p in (path,*path.parents)),
+            "Stage outside Git on a direct local path")
+    private(path.parent, directory=True)
+    return path
+
+
+def stage(root):
+    """Require a new directory. Do all design checks before creating it."""
+    root = location(root)
+    require(not os.path.lexists(root), "Destination exists")
+    files,_ = artifacts()
+    root.mkdir(mode=0o700)
+    (root/"inputs").mkdir(mode=0o700)
+    for name,raw in files.items():
+        with os.fdopen(os.open(root/name, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600), "wb") as out:
+            out.write(raw)
+    pin = digest(files["summary.json"])
+    verify(root,pin)
+    return pin
+
+
+def verify(root, pin):
+    """Check the external summary digest, exact inventory, private modes and full byte replay."""
+    require(type(pin) is str and re.fullmatch("[0-9a-f]{64}",pin), "Expected a trusted SHA-256")
+    root = location(root)
+    private(root,directory=True)
+    private(root/"inputs",directory=True)
+    require({p.name for p in root.iterdir()} == {"summary.json","inputs","references.jsonl"}
+            and {p.name for p in (root/"inputs").iterdir()} == {"pages.jsonl"}, "Unexpected inventory")
+    summary = root/"summary.json"
+    private(summary,directory=False)
+    require(digest(summary.read_bytes()) == pin, "Changed stage receipt")
+    files,records = artifacts()
+    for name,expected in files.items():
+        private(root/name,directory=False)
+        require((root/name).read_bytes() == expected, "Stage differs from deterministic reconstruction")
+    return records
+
+
+if __name__ == "__main__":
+    cli = argparse.ArgumentParser(description=__doc__)
+    cli.add_argument("root",type=Path)
+    cli.add_argument("--verify",metavar="SUMMARY_SHA256")
+    args = cli.parse_args()
+    if args.verify is None:
+        print(stage(args.root))
+    else:
+        verify(args.root,args.verify)
+        print(args.verify)
