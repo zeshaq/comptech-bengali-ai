@@ -91,7 +91,8 @@ all change together.
 
 ### Where the improvement came from
 
-An independent review paired the detections after scoring. The two
+An independent review [paired the detections](../eval/hand_overlap74.py)
+after scoring. The two
 methods matched the same 681 labeled lines. The learned crops made
 **96 more edits** on those lines. The overall gain came from recovering
 16 previously missed lines. Three lines that v5 had read correctly
