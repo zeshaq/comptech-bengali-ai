@@ -47,6 +47,11 @@ class ReceiptTests(unittest.TestCase):
                 self.assertTrue(trial.prompt.endswith(original.prompt))
                 self.assertEqual(original, replace(trial, prompt=original.prompt))
 
+    def test_load_test_replays_only_development(self):
+        rows = cases.load_test()
+        self.assertEqual(len({case.key for case in rows}), 320)
+        self.assertEqual([case.prompt for case in rows], [case.prompt for case in cases.development()] * 20)
+
     def test_strict_json(self):
         valid = gold(self.missing)
         for text in ("\x60\x60\x60json\n" + valid + "\n\x60\x60\x60", valid + " trailing", valid + valid,

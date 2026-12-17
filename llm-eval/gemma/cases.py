@@ -80,6 +80,11 @@ def role_development():
     return [replace(case, prompt=ROLE_RULE + case.prompt) for case in development()]
 
 
+def load_test():
+    """Repeat development prompts for timing, never as additional accuracy samples."""
+    return [replace(case, key=f"{i:02}-{case.key}") for i in range(20) for case in development()]
+
+
 def evaluation():
     """Frozen synthetic test split. Sources only go to the model. No prompt selection."""
     cases = []
@@ -151,4 +156,5 @@ def wording():
 
 
 SPLITS = {"smoke": smoke, "dev": development, "date-dev": date_development,
-          "role-dev": role_development, "receipts": evaluation, "wording": wording}
+          "role-dev": role_development, "load": load_test,
+          "receipts": evaluation, "wording": wording}
