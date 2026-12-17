@@ -337,6 +337,24 @@ class VisibleBoundaries(unittest.TestCase):
             self.assertEqual((x["automatic_exact_fields"], x["silent_boundary_fields"],
                               x["silent_pages"]), (0, 1, 1))
 
+    def test_raised_lowered_or_heavy_sign(self):
+        for mark in ("⁺", "⁻", "₊", "₋", "➕", "➖", "\ufb29"):
+            for j in (0, 1):
+                a = case("৮৫")
+                values = ["৮৫"]
+                values.insert(j, mark)
+                a.update(predictions=words(values), matches=[(1-j, 0)])
+                audit = m.audit(**a)
+                self.assertEqual((audit["automatic_exact_fields"], audit["silent_boundary_fields"],
+                                  audit["silent_pages"]), (0, 1, 1))
+                a["output_states"] = {j: "review"}
+                self.assertEqual(m.audit(**a)["silent_pages"], 1)
+                a["field_states"] = {0: "review"}
+                self.assertEqual(m.audit(**a)["silent_pages"], 0)
+            changed = case("+", "৮৫")
+            changed["predictions"][0]["text"] = mark
+            self.assertEqual(m.audit(**changed)["silent_sign_fields"], 1)
+
     def test_sign_on_visible_separated_label(self):
         for affix in ("+", "−", "−\u200b", "\ufe0f−\u034f", "−:"):
             a = case("Amount:", "৪", groups=[[1]])

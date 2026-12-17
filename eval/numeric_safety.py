@@ -203,7 +203,9 @@ def _inverted(mapping):
     return bad
 
 
-_POLARITY = frozenset("+-−±∓﹢﹣＋－‐‑‒–—―")
+# Include superscript, subscript, small and fullwidth forms without
+# compatibility folding any of the text used for credit.
+_POLARITY = frozenset("+-−±∓﹢﹣＋－‐‑‒–—―⁺⁻₊₋➕➖\ufb29")
 _SIGNS = _POLARITY | frozenset("()（）")
 _MARKS = frozenset(".,٫٬，．")
 _BOUNDARY = _SIGNS | _MARKS | frozenset(":/%٪﹪％‰‱৳$€£₹")
