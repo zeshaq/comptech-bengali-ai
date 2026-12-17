@@ -67,6 +67,13 @@ def _image(path):
     raw = path.read_bytes()
     with Image.open(BytesIO(raw)) as im:
         _require(im.format == "JPEG" and im.mode == "RGB")
+        # The reviewed files contain a basic JFIF header only. Never stage a new
+        # EXIF, XMP, comment or embedded thumbnail along with the pixels.
+        _require(len(im.applist) == 1 and im.applist[0][0] == "APP0")
+        header = im.applist[0][1]
+        _require(len(header) == 14 and header.startswith(b"JFIF\0") and header.endswith(b"\0\0"))
+        _require(set(im.info) <= {"jfif", "jfif_version", "jfif_unit", "jfif_density"})
+        _require(raw.endswith(b"\xff\xd9"))
         pixels = (im.size, sha256(im.tobytes()).digest())
     return sha256(raw).hexdigest(), pixels
 

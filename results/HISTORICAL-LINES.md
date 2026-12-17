@@ -108,3 +108,55 @@ Each draw recomputes the pooled GER difference in percentage points.
 Report sorted entries 250 and 9,749, zero-based, as a descriptive 95%
 interval. The small set of pages, repeated source styles and historical
 reuse limit generalization. Do not treat lines as independent writers.
+
+## Locked workstation comparison
+
+The [local driver](../eval/historical_runs.py) runs the following sequence
+once. Compare base with v1, each final adapter with its own stock parent,
+each field recipe with the same parent's paired recipe and the vision
+tail with the paired base. The first two recipes use the
+[verified handwriting inputs](OCR-VERIFIED-TRAINING.md). Training
+never uses these historical lines.
+
+1. Printed base and handwriting v1.
+2. Full paired base and v1 with 512 blank controls.
+3. Full field base and v1 replacing 256 blanks with synthetic printed fields.
+4. Full base with the last four vision attention blocks adapted as well.
+
+Keep an independent copy of the public training report and measured
+Safetensors digest for each adapter. Recheck both against the
+[training verifier](../finetune/ocr_adapter/study.py). Freeze all
+five digests together with the dataset, group sizes, label denominators,
+software and comparison order in the private lock before prediction.
+Check both parent packages. Aggregate scoring rechecks the bindings,
+strictly increasing run times and the complete ordered inputs.
+
+The [CPU harness](../scripts/bench_ocr_cpu.py) uses native Transformers
+5.25.1, PyTorch 2.14.0+cu132, Pillow 13.0.0 and tokenizers 0.23.3 in
+the local image pinned in the driver. Its entrypoint runs Python only.
+Disable networking, Docker log collection, repository code, Hub access
+and GPUs. Use eight CPU threads on cores 42–49 of the workstation,
+one interop thread and 18 GiB per container. Use one fresh process per
+model, BF16, SDPA, left padding, batch eight, seed 42, greedy `OCR:`
+with a 256-token cap and dynamic cache. Repeat the first batch after
+warmup and require identical answers and counters.
+
+Run only on the workstation, with owner-only workspace directories
+outside Git. The launcher checks for a basic JPEG header and requires
+temporary blind inputs. It removes its temporary copies on exit. Keep
+the original inputs and private raw results local. The reported times
+exclude startup and warmup.
+
+```sh
+umask 077
+python3 -B eval/historical_runs.py "$TESTSETS" "$ADAPTERS" "$WORK/lock.json" \
+    --run "$MODELS" "$WORK/runs"
+python3 -B eval/historical_runs.py "$TESTSETS" "$ADAPTERS" "$WORK/lock.json" \
+    --score "$WORK/runs" > "$WORK/aggregate.json"
+```
+
+Compare the [two development controls](../eval/ocr_cpu.py) by identical
+input pixels and batch order before interpreting the private results.
+Hardware, Torch, Transformers and supporting libraries changed together.
+Use the workstation controls for all paired private comparisons. Keep
+estimates from historical services and GPU development runs separate.
