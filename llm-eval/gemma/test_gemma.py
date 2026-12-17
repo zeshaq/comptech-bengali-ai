@@ -13,7 +13,7 @@ import cases
 import snapshot
 from inference import EOS, SCHEMA, Vllm, decode
 from run import main, prompt_ids
-from score import (INPUTS, SCORER, case_fingerprint, decoding, fingerprint,
+from score import (INPUTS, SCORER, case_fingerprint, comparison_key, decoding, fingerprint,
                    receipt_score, rescore, span, summarize, wording_score)
 
 
@@ -117,6 +117,7 @@ class ReceiptTests(unittest.TestCase):
             "started": "2026-12-17T00:00:00+00:00", "code": "a" * 40,
             "repository": repo, "revision": revision, "file_digest": digest,
             "scorer": SCORER, "batch_size": 2, "engine": "transformers", "cuda": "12.8",
+            "gpus": ["L40S", "L40S"],
             "packages": dict.fromkeys(("torch", "tokenizers", "transformers",
                                       "compressed-tensors", "accelerate"), "1.0"),
             "decoding": decoding(["smoke"]),
@@ -134,6 +135,7 @@ class ReceiptTests(unittest.TestCase):
             self.assertEqual(rescore(root)[1], summary["splits"])
             for change in ({"batch_size": 1}, {"batch_size": True}, {"revision": "x" * 40},
                            {"engine": "different"}, {"packages": {}}, {"file_digest": None},
+                           {"gpus": []}, {"gpus": ["L40S"]}, {"cuda": None},
                            {"splits": {"smoke": {"cases": case_fingerprint(items)}}},
                            {"decoding": decoding(["dev"])}):
                 (root / "settings.json").write_text(json.dumps(manifest | change))
@@ -152,6 +154,16 @@ class ReceiptTests(unittest.TestCase):
             (root / "summary.json").write_text(json.dumps(summary))
             with self.assertRaisesRegex(ValueError, "incomplete"):
                 rescore(root)
+
+    def test_comparison_requires_code_runtime_and_split_order_parity(self):
+        manifest = {"code": "a" * 40, "engine": "vllm", "batch_size": 4, "cuda": "13.2",
+                    "packages": {"vllm": "0.35.0"}, "gpus": ["L40S", "L40S"],
+                    "splits": {"dev": {}, "receipts": {}}, "decoding": decoding(["dev", "receipts"])}
+        key = comparison_key(manifest)
+        for change in ({"code": "b" * 40}, {"splits": {"receipts": {}, "dev": {}}},
+                       {"engine": "transformers"}, {"engine_options": {"cuda_graphs": True}},
+                       {"gpus": ["L40S"]}, {"batch_size": 1}):
+            self.assertNotEqual(key, comparison_key(manifest | change))
 
     def test_invalid_measurements(self):
         rows = [{"key": c.key, "text": gold(c), "tokens": 10, "stopped": True} for c in cases.smoke()]
