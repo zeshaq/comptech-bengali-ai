@@ -125,7 +125,10 @@ grapheme and whitespace-word edits, exact gains and losses, changes to
 raw, stripped and normalized text, output lengths, caps, blanks and
 decimal sequences. Compare decimal values digit by digit and count
 script-only changes separately. Use raw text for the digit checks to
-retain evidence the handwriting normalizer might remove.
+retain evidence the handwriting normalizer might remove. In the two
+same-decoder comparisons, also count output changes by whether that
+image's audited BF16 projection changed. This is a descriptive
+cross-tabulation since the feature audit runs in its own process.
 
 Treat repeat predictions as repeated measurements of the same examples.
 For each within-sweep quality comparison, calculate paired percentile
