@@ -3,7 +3,10 @@
 **Keep the existing routes.** The native Reader request still fails at AI
 Gateway. The offline replay verified the two application identities and
 accounting. It involved no deployment, real issuer, live model service or
-network connection.
+network connection. These observations apply to the Comptech data-plane
+profile. Gateway revision `ae5bda992c` records that CD and DevSecOps retain
+a separate full image. Verify the target image and its policy before relying
+on these checks in a cluster.
 
 The [drill](../eval/reader_gateway.py) reads immutable Git exports from
 Document Reader `f3cbe4e89ec487f38dee2d31a015659ff6f024df` and Comptech AI
@@ -77,6 +80,50 @@ changed to `cc-by-sa-4.0`. Keep both OCR checkpoints outside the live stack
 under this policy. Neither a private host nor an upstream Apache notice
 changes the gateway's model approval.
 
+## Line request budgets
+
+Reader `95ab266cddf4993e5901908e07efc4d68795dae4` added the scripted
+`printed-lines` operation. The [preflight](../eval/reader_preflight.py)
+recreated all six frozen `synthetic-line-pages-1` layouts and 28 crops,
+with the exact prepared pixels, inline base64 and JSON serialization.
+It used the `scripted-ocr` placeholder, 32-character call, correlation
+and crop nonce values, and Gateway's `limits.estimate`. No requests were
+sent. Both example applications have independent limits of 3 requests per
+minute, 80,000 tokens per minute and 240,000 per day. These are proposed
+test values. There is no active Reader grant in this experiment.
+
+**A fresh three-request window would stop every line-based page at crop
+four.** The pages need four or five calls each. One page fits the example
+token budget before any usage reports. Across all six pages the sum of the
+initial reservations for crops exceeds one minute's allowance. Reservations
+are half the full JSON bytes rounded up, plus 2,048 answer tokens per call.
+Later usage reports can change these charges.
+
+| Example application | Input | JSON bytes per call | Reserved per call | Reserved per page | All six pages |
+| --- | --- | ---: | ---: | ---: | ---: |
+| digidoc north AIX-020 | Prepared page | 12,910–20,446 | 8,503–12,271 | 8,503–12,271 | 61,529 |
+| digidoc north AIX-020 | Ordered crops | 3,344–6,024 | 3,720–5,060 | 16,782–22,974 | 121,754 |
+| DataMesh south AIX-021 | Prepared page | 12,911–20,447 | 8,504–12,272 | 8,504–12,272 | 61,535 |
+| DataMesh south AIX-021 | Ordered crops | 3,345–6,025 | 3,721–5,061 | 16,786–22,979 | 121,782 |
+
+An independent capture of Reader's `read_lines` with a scripted in-memory
+responder gave the same 28 request sizes and total reservations per caller.
+Gateway still rejects these image bodies before token admission. If an
+approved protocol becomes available, budget all crops before starting a page.
+Measure the real template and credential path under the agreed deadline.
+
+The separate offline `OCR:` trials at `5ea3074` used a 256-token cap.
+The archived prediction hashes match Reader's `bench/line_pages/README.md`
+and all 68 image hashes matched the reconstructed inputs. Their shorter
+prompt and text-only answers cannot predict structured Gateway usage.
+
+| Model and arm | Input tokens | Output tokens including EOS | Total | Tokens per page |
+| --- | ---: | ---: | ---: | ---: |
+| Printed base, six pages | 1,268 | 84 | 1,352 | 171–324 |
+| Printed base, 28 crops | 5,046 | 284 | 5,330 | 758–986 |
+| Handwriting v1, six pages | 1,268 | 49 | 1,317 | 171–314 |
+| Handwriting v1, 28 crops | 5,046 | 288 | 5,334 | 758–986 |
+
 ## Reproduce
 
 Use Python 3.12 and local clones with the commits above. Supply `--reader`
@@ -92,8 +139,14 @@ py="$work/venv/bin/python"
   fastapi==0.136.3 starlette==1.3.1 httpx==0.28.1 PyYAML==6.0.3
 "$py" -B -m unittest discover -s eval -p test_reader_fixture.py
 "$py" -I -B eval/reader_gateway.py
+"$py" -B eval/reader_preflight.py
 "$py" -B eval/reader_fixture.py prepare "$work/input"
 ```
+
+To verify the offline token totals, append the two archived Reader
+`predictions.jsonl` paths to the preflight command. It accepts only the
+two exact files recorded by Reader. No predictions are needed for the
+example reservation estimates.
 
 For the measured case, use the private `input` directory above as `INPUT`
 in the [lab instructions](../docs/OCR-BENCH.md#reproduction-on-the-lab-host).
