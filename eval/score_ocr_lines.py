@@ -140,11 +140,14 @@ def check_cpu(summary, manifest, rows, batches):
 
 
 def load_run(directory, manifest, *, allow_trimmed=False, allow_adapter=False, allow_experiment=False,
-             adapter_parents=("v1",), spotting=False, allow_offsets=False, cpu=False):
+             adapter_parents=("v1",), spotting=False, allow_offsets=False, cpu=False, token_probe=False):
     summary = json.loads((directory / "summary.json").read_text(encoding="utf-8"))
     rows = read_rows(directory / "predictions.jsonl")
     trimmed = summary["script_sha256"] == TRIMMED
     prompt, decode = bench.PROMPT, bench.DECODE
+    if (("token_probe" in summary) != token_probe
+            or token_probe and (cpu or trimmed or spotting or allow_experiment or allow_offsets)):
+        raise ValueError("Expected a separate token diagnostic")
     if cpu:
         if (summary["script_sha256"] != CPU_RUNNER or spotting or allow_offsets
                 or allow_experiment or allow_trimmed):
@@ -198,7 +201,7 @@ def load_run(directory, manifest, *, allow_trimmed=False, allow_adapter=False, a
     check_batches(summary, rows, batches, trimmed)
     if cpu:
         check_cpu(summary, manifest, rows, batches)
-    if allow_experiment or spotting or allow_offsets:
+    if allow_experiment or spotting or allow_offsets or token_probe:
         check_experiment(summary, rows, batches)
     if "vision_offsets" in summary:
         check_offsets(summary, batches, rows)
