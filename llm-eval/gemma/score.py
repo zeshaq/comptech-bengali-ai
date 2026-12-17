@@ -27,6 +27,7 @@ INPUTS = {
     "receipts": "db41f005b7f1040e646f383296d417e1b314391dbc46696c5bd67e798f52362b",
     "role-test": "c5b73688518381553670b711f1233319e10ba3a38c6d7db0333d37d34aa3ccba",
     "field-dev": "0b58c6d81d31656cf5ff33273dde87c1dc12b04469ebf2fe3696d6daa7eacae1",
+    "field-test": "8ca4b5749a15d83049fac41aa33badfeb6fb9efc95f8651530d74b40d68374e3",
     "wording": "1ea4366fe419310c1313ef86705796d2f801104cb95996b825b1159542cce38d",
 }
 BATCH_SIZES = (1, 2, 4, 8, 16)

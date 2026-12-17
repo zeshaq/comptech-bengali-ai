@@ -40,6 +40,11 @@ class ReceiptTests(unittest.TestCase):
         self.assertEqual(len({case.key for case in local}), len(local))
         self.assertTrue(all(case.prompt == cases.EXTRACT + case.source for case in local))
         dev += local
+        heldout = cases.field_test()
+        self.assertEqual(len(heldout), 64)
+        self.assertEqual(len({case.key for case in heldout}), len(heldout))
+        self.assertTrue(all(case.prompt == cases.EXTRACT + case.source for case in heldout))
+        test += heldout
         self.assertEqual(len({case.source for case in dev + test}), len(dev + test))
         for case in dev + test:
             self.assertTrue(case.prompt.endswith(case.source))

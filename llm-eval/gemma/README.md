@@ -27,6 +27,8 @@ See the [matched and single-card measurements](../../results/GEMMA-GPU-20261217.
   whole-receipt check. Its source file and tokenized prompts are pinned.
 - `field-dev` contains [32 new invented receipts](field_dev.json) used
   exclusively to develop and measure the separate parser and agreement check.
+- `field-test` contains [64 fresh invented receipts](field_test.json)
+  from an independent author, released after the parser rule was frozen.
 - `wording` uses the existing 45 register probes once each with greedy decoding.
   It counts responses containing selected terms from two lists in `score.py`.
   Both lists may match, including copied text. These counts describe lexical
@@ -116,6 +118,16 @@ and the number of correct and wrong model answers referred. For agreement,
 also count correct parser answers lost and parser errors prevented. Retained
 precision is undefined if nothing is retained. Check whether adding the
 model avoids any parser errors before justifying its cost.
+
+Use the environment below with the Comptech snapshot and one reserved
+device. For replay, set `FIELD_RUN` to the parent of the resulting `run/`
+directory. The report groups counts by source category.
+
+```sh
+bash llm-eval/gemma/lab.sh bangla vllm 8 field-dev field-test --memory-fraction 0.82
+python3 -B llm-eval/gemma/field_check.py "$FIELD_RUN/run" --split field-dev
+python3 -B llm-eval/gemma/field_check.py "$FIELD_RUN/run" --split field-test
+```
 
 ## Reproduction
 

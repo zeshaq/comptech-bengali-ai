@@ -104,7 +104,7 @@ def report(cases, rows):
 if __name__ == "__main__":
     cli = argparse.ArgumentParser(description=__doc__)
     cli.add_argument("directory", type=Path)
-    cli.add_argument("--split", choices=["field-dev"], default="field-dev")
+    cli.add_argument("--split", choices=["field-dev", "field-test"], default="field-dev")
     args = cli.parse_args()
     _, summaries = rescore(args.directory)
     if args.split not in summaries:

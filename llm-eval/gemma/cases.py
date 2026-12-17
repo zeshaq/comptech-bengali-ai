@@ -167,6 +167,15 @@ def field_dev():
             for key, category, source, number, amount, issued in rows]
 
 
+def field_test():
+    """Independently authored after the first layout test, released after rule freeze."""
+    raw = Path(__file__).with_name("field_test.json").read_bytes()
+    if hashlib.sha256(raw).hexdigest() != "b134a6ebc3a018066c27d48421c70f18ab2120fb777a0cfb85bbaa01b31eec88":
+        raise ValueError("field test file changed")
+    return [receipt(key, category, source, number, amount, issued)
+            for key, category, source, number, amount, issued in json.loads(raw)]
+
+
 def wording():
     path = Path(__file__).resolve().parents[2] / "gemma-ft/scripts/probe_prompts.json"
     return [Case(p["id"], p["cat"], p["prompt"]) for p in json.loads(path.read_text("utf-8"))]
@@ -175,4 +184,4 @@ def wording():
 SPLITS = {"smoke": smoke, "dev": development, "date-dev": date_development,
           "role-dev": role_development, "load": load_test,
           "receipts": evaluation, "wording": wording, "role-test": role_test,
-          "field-dev": field_dev}
+          "field-dev": field_dev, "field-test": field_test}
