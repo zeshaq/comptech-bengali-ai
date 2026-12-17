@@ -44,7 +44,7 @@ checks. Keep the original reading available to both callers.
 | [Tables](../results/OCR-GRID-RECOGNITION.md) | On 28 synthetic tables the alternate crops improved exact lines from 32 to 138 of 241 and complete tables from zero to 11. | Calls rose from 119 to 201. Eight tilted or surrounded tables remained unresolved and nine correctly structured tables had reading errors. |
 | [Bangla language model](../results/GEMMA-GPU-20261217.md) | In a [new 96-receipt comparison](../results/RECEIPT-CHAIN.md), Google and Comptech Gemma were exact on 81 and 77 original texts, then 77 and 74 OCR texts. | Even on clean text they filled 15 and 19 of 36 absent fields using unique quotations from the wrong roles. |
 | [Field roles](../results/GEMMA-ROLES.md) | On 96 receipt pairs, explicit roles improved Google from 36 to 48 correct pairs and Comptech from 36 to 45. | Every cited claim had a source, but both models filled absent fields and copied extra characters. Only one of 16 conflict pairs was fully correct for each cited run. |
-| [Reader and Gateway](../results/READER-BODY-PROBE.md) | Both caller identities passed the signed local exercise with scripted answers. | No approved private vision release. Neither PaddleOCR checkpoint supplies the required scored word positions. |
+| [Reader and Gateway](../results/READER-BODY-PROBE.md) | Both caller identities passed the signed local exercise with scripted answers. The [response inventory](READER-NATIVE-SHAPES.md) separates envelope acceptance, usage and content validation. | No approved private vision release. Neither PaddleOCR checkpoint supplies the required scored word positions. |
 
 On [six Reader pages](../results/OCR-LAYOUT-AND-LOAD.md), the base
 model made eight mixed-line edits across ten lines with whole-page input.
@@ -229,5 +229,5 @@ This plan follows Document Reader's `docs/roadmap.md` at `0912773`, its `docs/pl
 its `docs/plan-10.md` at `eed69f5`, `bench/fields/advice.md` at
 `22d1667`, `docs/plan-12.md` at `bc5ec6b`,
 and AI Gateway's `docs/comptech/plan-document-reader.md` at
-`f97f66f533`. Those repositories own the application and transport
+`fd8ddc6abb`. Those repositories own the application and transport
 contracts. This repository owns the model comparisons and release evidence.

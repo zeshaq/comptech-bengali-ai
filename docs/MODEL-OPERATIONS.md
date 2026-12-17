@@ -94,9 +94,10 @@ in all four lab snapshots.
 Before any future trial, deliver the exact repository revision, per-file
 SHA-256 and sizes, processor and template digests, licence and notices,
 image and lock digests, served identity and revision, selected GPU UUID,
-memory headroom, limits and rollback target to Gateway. Document native
-model-list, chat and usage field names, types, nesting and nullable fields
-without payload values. Extra fields can prevent readiness or completion
+memory headroom, limits and rollback target to Gateway. Use the
+[response inventory](READER-NATIVE-SHAPES.md) to document native
+model-list, chat and usage field types, nesting and nullable fields
+without payload values or dynamic keys. Extra fields can prevent readiness or completion
 even when null. Keep repository
 code disabled. Verify the approved model offline with an invented page,
 native JSON, real word and line coordinates and scores, the echoed

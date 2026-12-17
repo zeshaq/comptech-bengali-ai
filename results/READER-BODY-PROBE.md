@@ -124,3 +124,26 @@ the native model-list, completion and usage field names, types, nesting
 and nullability. Omit credentials, identifiers, prompt text, pixels and
 output content from the field inventory. Keep the original release and
 routes until both envelope and content checks pass.
+
+### Separate native and Reader checks
+
+A replay at Reader `ba55006` again passed all 12 signed checks with
+each of the pinned Gateway revisions `de75435d9a` and `b4fc4563b1`.
+It attempted no off-loopback connections. All eight Reader code-area
+tests passed in its image-enabled benchmark environment. These checks
+still use the scripted identity and evidence.
+
+The [response inventory and in-memory replay](../docs/READER-NATIVE-SHAPES.md)
+added 11 model-list and 35 chat cases against Gateway `fd8ddc6abb`
+on its Reader branch. The relevant production Python was unchanged
+from `b4fc4563b1`. One native completion grew past 256 KiB during
+rebuilding. Nine others reached Reader and failed evidence validation.
+Reader retained their 423 synthetic tokens. Both the response envelope
+and the inner evidence need independent checks.
+
+The inventory accepts model-list, chat or usage objects and emits
+counts by approved paths, types, nullability and missing fields.
+Unknown keys contribute anonymous counts only. Use it locally on an
+approved build before considering a service trial. It cannot attest
+to a serving identity, approve a licence, certify usage or prove
+geometric correctness.

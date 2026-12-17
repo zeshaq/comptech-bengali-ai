@@ -40,7 +40,7 @@ The [roadmap](../docs/ROADMAP.md) links these findings to product decisions.
 | Is Gemma reliable for extraction? | [Matched Gemma trials](GEMMA-GPU-20261217.md) separate strict JSON, source spans, absent fields, Bangla wording and GPU load. [Paired receipts](RECEIPT-PAGES.md) and [field extraction](RECEIPT-CHAIN.md) separate reading errors from mistakes on clean text. |
 | Can a citation prove the role? | [Controlled receipt pairs](GEMMA-ROLES.md) show where explicit role instructions improved both models, and where a real quote still gave the wrong answer. |
 | What was loaded? | [Snapshot evidence](SNAPSHOT-EVIDENCE.md) verifies all 62 files and records remaining package issues. |
-| Can Reader call the models? | [Gateway drill](reader-gateway.md) reproduces request rejection, attribution, request budgets, outages and scripted rollback. The [opt-in synthetic route](READER-BODY-PROBE.md) accepts matched inputs but still lacks model evidence. |
+| Can Reader call the models? | [Gateway drill](reader-gateway.md) reproduces request rejection, attribution, request budgets, outages and scripted rollback. The [opt-in synthetic route](READER-BODY-PROBE.md) accepts matched inputs but still lacks model evidence. The [response inventory](../docs/READER-NATIVE-SHAPES.md) preserves structure without values. |
 
 ## Historical evaluations
 
