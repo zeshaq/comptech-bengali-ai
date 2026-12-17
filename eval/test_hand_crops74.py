@@ -7,10 +7,7 @@ import unittest
 READY = all(find_spec(k) for k in ("cv2","PIL","numpy"))
 if READY:
     import numpy as np
-    if __package__:
-        from . import hand_crops74 as c
-    else:
-        import hand_crops74 as c
+    from eval import hand_crops74 as c
 
 
 @unittest.skipUnless(READY,"Image stack required")
