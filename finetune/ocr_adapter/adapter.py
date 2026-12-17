@@ -20,8 +20,8 @@ class LowRank(nn.Module):
         self.base = base
         self.down = nn.Parameter(torch.empty(RANK, base.in_features, device=base.weight.device,
                                              dtype=torch.float32))
-      self.up = nn.Parameter(torch.zeros(base.out_features, RANK, device=base.weight.device,
-                                             dtype=torch.float32))
+        self.up = nn.Parameter(torch.zeros(base.out_features, RANK, device=base.weight.device,
+                                           dtype=torch.float32))
         nn.init.kaiming_uniform_(self.down, a=5**0.5)
 
     def forward(self, x):
