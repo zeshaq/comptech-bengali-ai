@@ -30,10 +30,14 @@ class LowRank(nn.Module):
 
 
 def attach(model):
+    if getattr(model, "_ocr_adapter_attached", False):
+        raise ValueError("adapter already applied, reload the original checkpoint")
     model.requires_grad_(False)
     layers = model.model.language_model.layers
     if len(layers) != 18:
         raise ValueError("expected 18 text layers")
+    # Do not let an incomplete merge be retried on partially changed weights.
+    model._ocr_adapter_attached = True
     for layer in layers:
         for name in PROJECTIONS:
             base = getattr(layer.self_attn, name)

@@ -28,6 +28,9 @@ class ScoreTests(unittest.TestCase):
     def test_bootstrap_is_paired(self):
         ref = [("A", score.measure("১২", "১২"))]
         self.assertEqual(score.paired_interval(ref, [("A", score.measure("১২", "১৩"))]), [50, 50])
+        empty = [("A", score.measure("", ""))]
+        with self.assertRaisesRegex(ValueError, "empty references"):
+            score.paired_interval(empty, empty)
         with self.assertRaises(ValueError):
             score.paired_interval(ref, [("B", score.measure("১২", "১২"))])
 

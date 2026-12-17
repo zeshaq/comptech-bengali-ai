@@ -72,6 +72,10 @@ class AdapterTests(unittest.TestCase):
             q = merged.model.language_model.layers[0].self_attn.q_proj
             self.assertIsInstance(q, nn.Linear)
             torch.testing.assert_close(q(x), attn.q_proj(x))
+            before_retry = q.weight.clone()
+            with self.assertRaisesRegex(ValueError, "already applied"):
+                adapter.merge(merged, directory, "v1")
+            torch.testing.assert_close(q.weight, before_retry)
             with self.assertRaises(ValueError):
                 adapter.merge(mock_model(), directory, "base")
             path.write_bytes(b"changed")

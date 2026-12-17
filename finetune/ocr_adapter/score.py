@@ -46,6 +46,8 @@ def paired_interval(left, right, samples=2000):
         if key != other or a["g_ref"] != b["g_ref"]:
             raise ValueError("unpaired samples")
         groups[key].update(diff=b["g_err"] - a["g_err"], n=a["g_ref"])
+    if not groups or any(group["n"] == 0 for group in groups.values()):
+        raise ValueError("cannot bootstrap empty references")
     rng = random.Random(1217)
     pool = list(groups.values())
     draws = []
