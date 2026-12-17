@@ -99,7 +99,7 @@ def report(cases, rows):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("directory", type=Path)
-    parser.add_argument("--split", choices=["dev"], default="dev")
+    parser.add_argument("--split", choices=["dev", "role-test"], default="dev")
     args = parser.parse_args()
     _, summaries = rescore(args.directory)
     if args.split not in summaries:

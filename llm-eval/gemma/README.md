@@ -5,6 +5,8 @@ Google 31B instruction model named on the fine-tune card. It does not open
 an endpoint. Application traffic goes through AI Gateway. Document Reader
 still checks the evidence and owns its own acceptance policy.
 
+See the [matched and single-card measurements](../../results/GEMMA-GPU-20261217.md).
+
 ## Inputs and scoring
 
 - `smoke` replays the two handoff prompts including the original wording.
@@ -20,12 +22,15 @@ still checks the evidence and owns its own acceptance policy.
   field-presence masks in two layouts each, plus format changes, competing
   values, noisy readings and embedded instructions. The synthetic templates
   are correlated. No OCR, private scans or Reader holdouts are involved.
+- `role-test` contains [64 additional invented receipts](role_test.json)
+  from a separate author. This is the one-time holdout for the optional
+  whole-receipt check. Its source file and tokenized prompts are pinned.
 - `wording` uses the existing 45 register probes once each with greedy decoding.
   It counts responses containing selected terms from two lists in `score.py`.
   Both lists may match, including copied text. These counts describe lexical
   choices only. Do not compare directly to the older four-sample probe rate.
 
-Keep both test sets out of training, selection and prompt design. Only
+Keep all test sets out of training, selection and prompt design. Only
 `Case.prompt` reaches the tokenizer. The full case and tokenized prompt lists
 are hashed separately. Choose model, settings and prompt on development data
 before examining either test set.
@@ -44,6 +49,39 @@ answer meets this criterion even if it misses every field. Inspect
 `exact_value`, `correct_null`, `false_fill`, `missing_value` and `wrong_value`
 as well as `grounded`. Invalid responses score zero exact fields and still
 contribute to all denominators. Never turn a correction into a new source.
+
+## Optional whole-receipt review
+
+[The offline check](role_review.py) keeps the entire original response or
+reports a reason for review. It never fills a missing field or rewrites a
+value. Its decision uses only the source text, response and stop flag.
+References enter only after the decision to measure retained errors
+and referrals of correct answers.
+
+The check requires strict JSON, at least one nonnull field, a unique
+span for every nonnull value and a narrow source layout. Each nonempty
+line or Bengali full-stop clause must contain a single recognized role,
+a delimiter and the complete predicted value. Missing roles must be null.
+Repeated roles and unrecognized text trigger review. Values are limited to
+40 code points. Supported shapes are receipt identifiers containing a digit,
+unsigned totals marked with ৳ or টাকা, and calendar-possible day-first
+dates with a four-digit year. Bengali month names are also supported.
+
+This is an abstention experiment on plain text. It cannot authenticate a
+signature, distinguish an altered source, resolve ambiguous numeric date
+conventions or recognize every injected instruction. A plausible value under
+a misleading label can pass. Corrected records and source images still need
+independent checks. This experiment has no Reader or Gateway hook.
+
+To reproduce the single-card check, use the environment below with only
+one reserved GPU and the Comptech snapshot. Use the frozen test only
+for replay, never to refine the check.
+
+```sh
+bash llm-eval/gemma/lab.sh bangla vllm 8 dev role-test --memory-fraction 0.82
+python3 -B llm-eval/gemma/role_review.py "$ROLE_RUN/run" --split dev
+python3 -B llm-eval/gemma/role_review.py "$ROLE_RUN/run" --split role-test
+```
 
 ## Reproduction
 
@@ -129,7 +167,12 @@ bash llm-eval/gemma/lab.sh bangla vllm 1 dev
 bash llm-eval/gemma/lab.sh bangla vllm 4 dev date-dev role-dev
 bash llm-eval/gemma/lab.sh bangla vllm 4 dev --guided
 bash llm-eval/gemma/lab.sh bangla vllm 4 dev --cuda-graphs --memory-fraction 0.82
-bash llm-eval/gemma/lab.sh bangla vllm 8 dev load
+# Sustained short-input measurements
+for batch in 1 8 16; do
+    bash llm-eval/gemma/lab.sh bangla vllm "$batch" dev load --memory-fraction 0.82
+done
+bash llm-eval/gemma/lab.sh bangla vllm 8 dev load --memory-fraction 0.82 --cuda-graphs
+bash llm-eval/gemma/lab.sh bangla vllm 16 dev load
 ```
 
 For the paired test reserve the same two GPUs and keep the engine, batch size

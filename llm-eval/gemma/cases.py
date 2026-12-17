@@ -1,5 +1,6 @@
 """Invented receipts for offline Gemma evaluation. Never train on these cases."""
 
+import hashlib
 import json
 from dataclasses import dataclass, replace
 from pathlib import Path
@@ -150,6 +151,15 @@ def evaluation():
     return cases
 
 
+def role_test():
+    """Separately authored and frozen before review evaluation."""
+    raw = Path(__file__).with_name("role_test.json").read_bytes()
+    if hashlib.sha256(raw).hexdigest() != "d97528caf1bf5c6be698e967d0f28ec9ce1f29cf9467263efe6668704cb666f2":
+        raise ValueError("role test file changed")
+    return [receipt(key, category, source, number, amount, issued)
+            for key, category, source, number, amount, issued in json.loads(raw)]
+
+
 def wording():
     path = Path(__file__).resolve().parents[2] / "gemma-ft/scripts/probe_prompts.json"
     return [Case(p["id"], p["cat"], p["prompt"]) for p in json.loads(path.read_text("utf-8"))]
@@ -157,4 +167,4 @@ def wording():
 
 SPLITS = {"smoke": smoke, "dev": development, "date-dev": date_development,
           "role-dev": role_development, "load": load_test,
-          "receipts": evaluation, "wording": wording}
+          "receipts": evaluation, "wording": wording, "role-test": role_test}
