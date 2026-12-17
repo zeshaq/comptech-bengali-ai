@@ -127,7 +127,9 @@ and v1 missed 38. The average IoU of matched polygons was 0.918 and
 inversion among accepted proposals (199 and 139 ordered pairs).
 Failed pages contribute no proposals. Three six-cell grids for base
 and four for v1 stopped after the first row. On complete grids, both models
-located the two repeated cells separately.
+located the two repeated cells separately. The base got both readings
+right on three of six grids on both passes. v1 did so on one grid in
+the native pass and two grids after rereading.
 
 The base returned nothing for two blanks and non-alphanumeric output
 without locations on the other two. v1 returned alphanumeric text
@@ -137,7 +139,8 @@ page and exhausted the 512-token cap on a mixed page. None of the 428
 crop readings across both models was empty or capped.
 
 A descriptive check after scoring compared decimal sequences on matched
-lines. The base changed none of 54 digit-bearing references on its
+lines. Of 66 digit-bearing lines, the base missed 12 and v1 missed 23
+altogether. The base changed none of 54 digit-bearing references on its
 initial pass and changed one digit sequence on reread. v1 changed
 30 of 43 initially, including 26 changes that preserved the decimal
 values. On reread it changed 25, including 19 with unchanged values.
