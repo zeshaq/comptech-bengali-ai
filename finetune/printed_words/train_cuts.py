@@ -23,6 +23,24 @@ PEAK = .001
 ARMS = ("replay", "narrow")
 
 
+class _NonoverlapPool(torch.autograd.Function):
+    """The fixed 2 x 4 map consists of two disjoint 2 x 2 pooling windows."""
+    @staticmethod
+    def forward(ctx, x):
+        require(x.ndim == 4 and x.shape[-2:] == (2, 4), "Expected two disjoint square windows")
+        return F.adaptive_avg_pool2d(x, (1, 2))
+
+    @staticmethod
+    def backward(ctx, gradient):
+        # Every input has exactly one output parent. No scatter or atomic addition is needed.
+        return gradient.repeat_interleave(2, -2).repeat_interleave(2, -1).mul(.25)
+
+
+class NonoverlapPool(torch.nn.Module):
+    def forward(self, x):
+        return _NonoverlapPool.apply(x)
+
+
 def rate(step, steps):
     warm = min(200, max(1, steps // 12))
     return PEAK * min(1., step / warm) * (.04 + .96 * .5 * (1 + math.cos(math.pi * step / steps)))
@@ -107,6 +125,10 @@ def run(args):
     inputs = {name: torch.from_numpy(x).to("cuda") for name, x in arrays.items()}
     model, _ = read_scratch.load(args.parent, PARENT, "cuda")
     model.reader.requires_grad_(False)
+    pool = model.cuts.features[-2]
+    require(isinstance(pool, torch.nn.AdaptiveAvgPool2d) and pool.output_size == (1, 2),
+            "Unexpected cut architecture")
+    model.cuts.features[-2] = NonoverlapPool()
     model.cuts.features.to(memory_format=torch.channels_last)
     reader = fingerprint(model.reader)
     initial = fingerprint(model.cuts)
@@ -121,6 +143,7 @@ def run(args):
     config = dict(arm=args.arm, parent=PARENT, inputs=args.receipt, seed=data.SEED, batch=BATCH,
                   epochs=EPOCHS, peak=PEAK, reader_sha256=reader, initial_cuts_sha256=initial,
                   parameters=sum(p.numel() for p in model.cuts.parameters()), timestamp=timestamp,
+                  pooling_backward="disjoint-2x2",
                   scripts={n: digest(Path(__file__).with_name(n)) for n in files}, torch=torch.__version__,
                   cuda=torch.version.cuda, cudnn=torch.backends.cudnn.version(), strict=True,
                   device=str(torch.cuda.get_device_properties(0).uuid))

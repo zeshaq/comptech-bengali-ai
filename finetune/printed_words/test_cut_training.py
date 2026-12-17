@@ -54,3 +54,20 @@ class TestCutData(unittest.TestCase):
         self.assertAlmostEqual(trainer.rate(5000, 5000), .00004)
         with self.assertRaisesRegex(ValueError, "Unrecognized"):
             trainer.choose(x, "other", 16)
+
+    @unittest.skipUnless(all(find_spec(n) for n in ("torch", "safetensors")), "Lab Torch required")
+    def test_fixed_pool_vjp(self):
+        import train_cuts as trainer
+        torch = trainer.torch
+        for dtype in (torch.bfloat16, torch.float32, torch.float64):
+            a = torch.randn(3, 64, 2, 4, dtype=dtype).contiguous(memory_format=torch.channels_last)
+            a.requires_grad_()
+            ref = torch.nn.AdaptiveAvgPool2d((1, 2))(a)
+            out = trainer.NonoverlapPool()(a)
+            self.assertTrue(torch.equal(ref, out))
+            g = torch.randn_like(ref)
+            true, = torch.autograd.grad(ref, a, grad_outputs=g)
+            actual, = torch.autograd.grad(out, a, grad_outputs=g)
+            self.assertTrue(torch.equal(true, actual))
+        with self.assertRaisesRegex(ValueError, "windows"):
+            trainer.NonoverlapPool()(torch.zeros(3, 64, 2, 5))
