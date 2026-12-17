@@ -16,9 +16,9 @@ import train_alpha as paired
 from train_alpha import GPU, ROWS, PANEL, SCHEMA, COUNT, previous, base
 
 ARMS = ("noto", "diverse")
-SUMMARY = "76006c31b2bc561670c782b466b3cc0082f25d38315829e20a85cfd64fcf2225"
-ORDER = "48455d5e371d5878590002ac771dcf543d708abeb4057711f86f9eec3927081e"
-DIFFERENT_FRAMES = 4494
+SUMMARY = "9be9fb5727995d5c09389270f9a79a7480b3c00fbfed067227feed6b21d314f0"
+ORDER = "f9e3d7cd0bd3265047bba16e807309a4320b3e47a3889431bed62515f84ed8b2"
+DIFFERENT_FRAMES = 4616
 
 
 def compare(a, b, alphabet, changed, frames):
@@ -37,7 +37,7 @@ def supplement(path, arm, alphabet, device):
             "Use only the frozen typography supplement")
     meta = json.loads(receipt.read_bytes())
     names = {f"{a}.{k}.npy" for a in ARMS for k in SCHEMA}
-    require(meta["count"] == COUNT and meta["alphabet"] == alphabet and meta["version"] == "type63-train-1"
+    require(meta["count"] == COUNT and meta["alphabet"] == alphabet and meta["version"] == "type63-train-2"
             and meta["order_sha256"] == ORDER and meta["alias_limit"] == 24
             and meta["counts"]["changed"] == COUNT//2 and meta["counts"]["different_frames"] == DIFFERENT_FRAMES
             and {p.name for p in path.iterdir()} == {"summary.json", *names}, "Unexpected supplement")

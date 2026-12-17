@@ -4,7 +4,7 @@ The [development panel](../../results/TYPE63-FIELDS.md) and
 [scorer](../../eval/type63_metrics.py) are frozen before fitting. This
 is an offline paired study of known one-word rectangles. It estimates
 transfer from **one** letter in short training codes to **two or four**
-letters in longer unseen codes. It cannot establish page performance.
+letters in unseen codes of length 11–13. It cannot establish page performance.
 
 ## Paired supplement
 
@@ -95,3 +95,23 @@ first draft's eight digest lists as well as the original inventories.
 Draft receipt SHA-256 is
 `76006c31b2bc561670c782b466b3cc0082f25d38315829e20a85cfd64fcf2225`.
 No change to the endpoint, development inputs or optimization.
+
+## Reviewed inputs
+
+The replacement in `type63b-train` has summary SHA-256
+`9be9fb5727995d5c09389270f9a79a7480b3c00fbfed067227feed6b21d314f0`.
+All 3,072 designated prefixes have one leading zero, including 200
+with a letter in the second slot. The 37,807 proposals yielded
+12,288 eligible codes, with no subsequent redraw for rendering.
+An independent CPU review checked 89 baseline digest lists, 384
+cells, actual script runs and both training arrays. No detected
+overlap. The shortest CTC alignment margin after maximum shrink was
+15 frames. Training and development overlap in length at 11.
+
+In the 6,144 changed pairs 3,268 Diverse crops have more frames,
+1,348 fewer and 1,528 the same. The other 6,144 are identical.
+Pre-normalization width exceeds 248 on 720 Noto and 833 Diverse
+examples. The arrays have the same order and targets. The
+[fit seal](../../eval/type63_seal.py) checks the complete panel,
+per-file hashes and original study 54 optimization streams before
+the [blind observer](read_type63.py) can accept a model list.
