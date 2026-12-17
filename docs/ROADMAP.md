@@ -1,10 +1,13 @@
 # Bengali AI roadmap
 
 **First product goal** is a verifiable reading of a printed Bangla and
-English page in Document Reader. A user should be able to select a word,
+English page through Document Reader. In both digidoc and DataMesh a
+user should be able to select a word,
 see the source ink and distinguish the original text from a suggested
 correction. Preserve Bengali and ASCII digits, leading zeroes, punctuation
-and reading order. Flag a doubtful or incomplete reading for review.
+and reading order. Reader reports incomplete or uncertain readings.
+Only digidoc sets quality thresholds, flags pages and decides verdicts.
+DataMesh owns storage, permissions and filtered search for its users.
 
 This is a proposed sequence for 17 December 2026. Existing models and
 application routes stay unchanged. The handwriting, language and GPU
@@ -14,12 +17,18 @@ experiments can run in parallel with work on printed reading.
 
 | Area | Measured result | What still goes wrong |
 | --- | --- | --- |
-| [Printed lines](../results/OCR-GPU-TRIALS.md) | The printed base read 245 of 256 rendered lines exactly at 44.64 lines/s on one L40S at batch 16. | All 11 errors involved mixed scripts. Nine changed the digit sequence even after script conversion. |
+| [Printed lines](../results/OCR-GPU-TRIALS.md) | The printed base matched 245 of 256 lines after normalization (64 strings, four renderings) at 44.64 lines/s on one L40S at batch 16. | All 11 errors involved mixed scripts. Nine changed the digit sequence even after script conversion. |
 | [Handwriting](../results/OCR-VERIFIED-TRAINING.md) | On 499 prepared development lines, v1 improved from 488 to 447 grapheme edits after rehearsal. | One writer folder explains 39 of 41 fewer edits. On [111 real pages](../results/BONGABDO-PAGES.md), the best earlier combination still had 32.48% grapheme error. |
-| [Short fields](../results/OCR-FIELD-CONTRAST.md) | Adding printed fields to full v1 training turned eight of 13 omissions into exact answers. | Five small readings were wrong. Three more blank inputs produced text. |
-| [Tables](../results/OCR-SMALL-GRID.md) | A conservative offline detector raised matched lines from 43 to 173 of 241 on synthetic tables. | Eight tilted or surrounded tables remained unresolved. More crops mean more model calls. |
+| [Short fields](../results/OCR-FIELD-CONTRAST.md) | Replacing 256 blank controls with printed fields in full v1 training turned eight of 13 omissions into exact answers. | Five small readings were wrong. Three more blank inputs produced text. The effect of reducing blanks is unresolved. |
+| [Tables](../results/OCR-SMALL-GRID.md) | An offline detector raised geometrically matched lines from 43 to 173 of 241 on synthetic tables. | Eight tilted or surrounded tables remained unresolved. Proposed calls rose from 119 to 201. Recognition on those crops is untested. |
 | [Bangla language model](../results/GEMMA-GPU-20261217.md) | Google Gemma and Comptech Gemma returned all fields exactly on 46 and 44 of 48 invented receipts. | Both could copy a real date into the wrong field. Preferred Bangladeshi wording does not establish factual accuracy. |
 | [Reader and Gateway](../results/READER-BODY-PROBE.md) | Both caller identities passed the signed local exercise with scripted answers. | No approved private vision release. Neither OCR model supplies the required scored word positions. |
+
+On [six Reader pages](../results/OCR-LAYOUT-AND-LOAD.md), the base
+model made eight mixed-line edits across ten lines with whole-page input.
+With the 28 supplied line crops it made none on mixed lines and no
+Bangla or English edits. This isolates recognition on known boundaries.
+The model still supplied no scored word positions.
 
 The tests use different inputs and units. A cropped-line result cannot
 predict a whole-page result. A correct page transcript can hide merged
@@ -49,27 +58,42 @@ cells. The [scorecard and protocols](../results/README.md) retain both.
   English word errors, mixed-script exactness, missed regions, reading
   order, word containment and changed numeric values separately.
 * For the line operation, demonstrate exactly one line, real positioned
-  words and scores, the requested crop version and measured token usage
-  in strict JSON. Test blanks, omissions, repeats and wrong versions.
+  words with scores and the requested crop version in strict JSON.
+  Check server-measured usage in the Gateway response and each crop
+  receipt. Test blanks, omissions, repeats and wrong versions.
   [Plain text and line polygons](../results/OCR-SPOTTING.md) remain
   useful benchmarks. Never infer missing word positions or invent scores.
 * Start with printed pages. Reader's next coverage includes photos, TIFF
   and PDF, mixed scripts and mapped boxes after rotation. Keep actual
-  model results separate from scripted integration checks.
+  model results separate from scripted integration checks. Change one
+  visible word between two invented pages. The reading and position
+  must track the change while unrelated readings remain stable.
+
+**Exit test** · Before examining release results, agree with each caller
+on the reference set, position tolerance, minimum accuracy and budgets.
+Match words one to one on held-out mixed pages. Divide words that are
+both correctly read and correctly located in the original by all reference
+words, including those on failed pages. Also report extra words, script
+changes, wrong digits and missing pages. Keep any route that fails the
+evidence contract disabled.
 
 ### 3. Qualify one private route · waiting for a candidate
 
 * **Owner and Bengali AI** select an exact eligible vision release and
-  lock. The current Gateway policy requires approved Apache 2.0 or MIT
+  lock. Get owner authorization before downloading, transferring or
+  evaluating it offline. Gateway requires approved Apache 2.0 or MIT
   weights. Both OCR checkpoints and their derivatives remain offline.
   The staged Gemma packages have separate release issues. The verified
   Qwen text control has no approval for vision use or transfer.
 * **Gateway and Reader** can exercise signed calls, per-page budgets,
   cancellations, receipts and independent revocation with synthetic data.
-  **Bengali AI and Gateway** then check the real model-list, chat and
+  Preserve durable records of these checks. In parallel, **Bengali AI
+  and Gateway** check the approved package’s actual model-list, chat and
   usage response fields, offline processor and template, image digest,
-  serving identity and evidence contract against the reviewed package.
-* Only after approval, reserve one idle GPU by UUID and test invented
+  serving identity and evidence contract. Bind both sets of evidence to
+  the proposed release. Rule out direct and hosted fallbacks.
+* After both checks and separate approval for a one-card trial,
+  reserve one idle GPU by UUID and test invented
   pages through **Document Reader → AI Gateway → private model**.
   Compare quality, memory, timeouts and both identities. Demonstrate
   rollback and release the device. Production data, grants and routing
@@ -83,7 +107,8 @@ cells. The [scorecard and protocols](../results/README.md) retain both.
   Measure gains by writer and document, then on complete pages including
   detection failures. Keep the original models as rollback controls.
 * Test whether handwritten numeral examples improve the same short
-  fields at equal training cost. Check digit value and script independently.
+  fields with matched examples and updates. Measure GPU time separately.
+  Check digit value and script independently.
   [Token probabilities](../results/OCR-TOKEN-DIAGNOSTIC.md) may help
   identify risky readings. Measure wrong answers at each coverage level
   before proposing any review rule.
@@ -94,8 +119,9 @@ cells. The [scorecard and protocols](../results/README.md) retain both.
 ### 5. Extract facts and improve Bangladeshi Bangla · parallel research
 
 * Score the original OCR reading, any suggested correction and the
-  extracted value separately. Require a unique source span and the
-  correct field meaning. Missing values should stay absent. Include
+  extracted value separately. Require one identifiable source
+  occurrence with its position and role. The same value may appear in
+  more than one cell. Missing values should stay absent. Include
   distractor dates, names, prices, ambiguous labels and noisy text.
 * Report schema failures and false fills alongside exact documents.
   Compare with deterministic extraction and account for review volume.
