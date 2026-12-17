@@ -12,6 +12,7 @@ requirements and the [runtime guide](../docs/OCR-BENCH.md) for reproduction.
 | --- | --- |
 | Which handwriting examples are reliable? | [Source-page audit](BN-CROP-AUDIT.md) verifies 13,571 crop origins and identifies a leak into the historical training set. [Reconstruction](BN-WRITER9-SENSITIVITY.md) explains 13 empty answers. The [BPS glyph audit](BPS-GLYPH-AUDIT.md) identifies four compromised training sheets. |
 | Can a small adapter read handwritten numbers? | [LoRA training and interference](OCR-ADAPTER-TRIALS.md) and [independent Bengali numerals](BANGLALEKHA-NUMERALS.md) report exact script matches and remaining errors. |
+| How well do real handwritten pages read? | [Bongabdo page comparison](BONGABDO-PAGES.md) reports two layout methods and two frozen models on 111 scans. |
 | How well do adapters transfer? | [Two-parent comparison](OCR-VERIFIED-TRAINING.md) and [short printed fields](OCR-FIELD-CONTRAST.md) measure the trade-off between omissions and false readings. |
 | Can training overlap input preparation? | [One-batch prefetch](OCR-INPUT-PREFETCH.md) compares run time, memory and tensor identity. |
 | How fast is printed OCR? | [Batch and CUDA graph trials](OCR-GPU-TRIALS.md) report output changes, memory and latency alongside throughput. |

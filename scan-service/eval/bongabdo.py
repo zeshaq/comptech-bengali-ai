@@ -144,6 +144,18 @@ def combine(ids, readings):
     return text, stats
 
 
+def changes(left, right):
+    """Keep the pooled interval, count page outcomes and expose sensitivity to capped pages."""
+    interval = paired_interval(left, right)
+    counts = Counter(better=0, tied=0, worse=0, pages_with_cap=0, cap_page_delta=0)
+    for (_, old), (_, new) in zip(left, right, strict=True):
+        delta = new["g_err"] - old["g_err"]
+        counts["better" if delta < 0 else "worse" if delta else "tied"] += 1
+        if old["truncated"] or new["truncated"]:
+            counts.update(pages_with_cap=1, cap_page_delta=delta)
+    return dict(paired_ger_delta_95=interval, **counts)
+
+
 def evaluate(source, folder, runs, workers):
     entries = pages(source)
     manifest, order = read_stage(folder)
@@ -174,9 +186,9 @@ def evaluate(source, folder, runs, workers):
                  for s, k in [("c", "cp"), ("g", "g"), ("w", "w")]}
         print(*key, json.dumps(dict(total, **rates)))
     for tag in METHODS:
-        print(tag, "mixed minus v1 GER pp, 95%", paired_interval(groups["v1", tag], groups["mixed", tag]))
+        print(tag, "mixed minus v1", json.dumps(changes(groups["v1", tag], groups["mixed", tag])))
     for model in ("v1", "mixed"):
-        print(model, "v5 minus v3 GER pp, 95%", paired_interval(groups[model, "v3"], groups[model, "v5"]))
+        print(model, "v5 minus v3", json.dumps(changes(groups[model, "v3"], groups[model, "v5"])))
 
 
 if __name__ == "__main__":
