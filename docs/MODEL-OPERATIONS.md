@@ -14,7 +14,9 @@ device before any new work.
   comparison, and v1 as the historical handwriting control. Retain the
   original digit script. Discard the process to undo a LoRA merge.
   Keep the ordinary cache and batch one as the decoding reference.
-* Before training, follow the [BN-HTRd audit](../results/BN-CROP-AUDIT.md).
+* Before training, check the [source inventory](HANDWRITING-DATA.md),
+  [BPS sheet exclusions](../results/BPS-GLYPH-AUDIT.md) and
+  [BN-HTRd audit](../results/BN-CROP-AUDIT.md).
   The old archive contains shifted line crops, including pixels from a
   reserved word-evaluation page. New experiments must identify the
   parent and source manifests. Track any inheritance from v1 separately.
