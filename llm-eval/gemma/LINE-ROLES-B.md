@@ -60,3 +60,38 @@ a prompt effect cannot be attributed to a single instruction. Repeated
 labels, presentation styles and grammar limit generalization. Synthetic
 instructions inside pages exercise a few distractions. They cannot
 establish security or acceptance for real documents.
+
+## Reproduce the revised pack
+
+The pre-render wording and instructions were sealed at
+`06020a047428de2b9e7d05435b867739326eb172`. From this directory, use
+Python 3.12.3 with an existing owner-only parent outside the repository.
+The creation command needs a new destination. Verification is read-only.
+
+```sh
+python3 -B -m unittest test_line_roles_control test_line_roles_set test_line_roles_b
+python3 -B line_roles_b_set.py "$PRIVATE/select57b"
+python3 -B line_roles_b_set.py --verify "$PRIVATE/select57b"
+```
+
+Only `inputs/pages.jsonl` and `line_roles_b_prompt.py` are needed by the
+blind prompt builder. Use `build(raw)` and `schedule()` from that module
+for all 480 requests per checkpoint. Keep `references.jsonl` and
+`summary.json` on the CPU side. The files retain the schemas in the
+[original protocol](LINE-ROLES.md). The new version is
+`receipt-lines-57-2` and the summary adds `reworded_pages`.
+
+| Artifact | SHA-256 |
+| --- | --- |
+| `inputs/pages.jsonl` | `5c1022b317c6bcdc7f5baa91116d27c16e46757d054043ce359dad4cb98adb66` |
+| `references.jsonl` | `4e8f8bb5a608440ecea8a27344106089e55f9b3fd9754c135423c64496c05cf6` |
+| `summary.json` | `4f3f3bd22d95a3e2e2fe0a469e44e25d03acc6531dad2691be4e2b1a91a9af86` |
+| Scheduled prompt list | `21362dacca0f172e756bbe4f441490c604821f689438f3c3aafedb4d91ced82a` |
+
+The edits affect 92 of 240 pages across 25 of 60 groups. Reversing
+them reconstructs both original source and reference digests. All 1,440
+typed occurrences preserve literal text, line number and role. The syntax
+binder agrees with each revised location. Every field still has 120 unique
+claims, 56 absences, 32 conflicts and 32 duplicates. Each of the eight
+answer positions occurs 15 times for each field. These are source and
+binding checks only. No selector decisions enter the checks.
