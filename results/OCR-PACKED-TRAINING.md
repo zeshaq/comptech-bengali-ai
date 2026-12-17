@@ -59,3 +59,115 @@ orders, input tensor digests and unchanged RNG states. Check all 30,984
 training and 1,992 validation visits, the six source manifests, base,
 runtime, helper and CPU bundle. The new order must differ from the
 historical one. Bind the reviewed file's SHA-256 before continuing.
+
+## Second gate · packed projections
+
+Use `INPUTS` for the private CPU result directory and `INPUT_SHA` for
+the independently reviewed digest of its `inputs.json`. Rebuild from
+the same archive into a fresh location. The [variant builder](../finetune/ocr_adapter/packed_variant.py)
+requires that CPU result to match a fresh derivation of the first
+bundle. It embeds the new order, CPU approval, trainer digests and
+projection runner digest in the generated files. No runtime assignment
+overrides the old pins. Compare the printed digest with an independent
+rebuild and use that value as `GPU_PIN`.
+
+```sh
+python3 -B finetune/ocr_adapter/packed_build.py "$ARCHIVE" "$GPU_CODE" \
+  --cpu "$INPUTS" "$INPUT_SHA"
+```
+
+Use a reserved single L40S with [the usual checks](../docs/OCR-BENCH.md),
+a fresh network-disabled container and the same pinned PyTorch
+2.8.0+cu128, Transformers 5.14.1 and input environment. Mount the new
+tree, replacing the CPU code mount at `/code`. Mount `INPUTS` read-only
+at `/cpu`. Retain the other read-only mounts. Use a new private writable
+parent for every run. Keep all source trees free of bytecode and extra
+files. Set the environment before starting Python, including the same
+tokenizer parallelism setting as in the CPU audit.
+
+```sh
+export OMP_NUM_THREADS=4 RAYON_NUM_THREADS=4 OPENBLAS_NUM_THREADS=1
+export CUBLAS_WORKSPACE_CONFIG=:4096:8
+RUN=/code/finetune/ocr_adapter/packed_run.py
+/deps/env/bin/python -B -u "$RUN" audit --bundle "$GPU_PIN" \
+  --cpu /cpu --lab /lab --data /data --out /out/run
+```
+
+The [runner](../finetune/ocr_adapter/packed_run.py) retains strict Torch
+determinism, deterministic cuDNN and the pinned implementation. The
+projection audit must check every BF16 feature slice while verifying
+frozen vision and projector parameters, zero vision attention dropout,
+phase, grid, surface identity and unchanged random states. It writes
+aggregate hashes and counts only. A failed gate has no usable packed
+receipt. Never run a training comparison on a partial audit.
+
+The following SHA-256s cover compact JSON arrays. The original first
+array contains ordered packed phase, image identity and grid hashes
+from the reviewed audit. The second reorders those keys by the fixed
+permutation and leaves all validation keys in place. These keys bind
+the packing, independently of learned features. A fresh projection
+audit must still establish byte equality.
+
+| Array | SHA-256 |
+| --- | --- |
+| Second training visit's batch indices including the tail | `a3f9a249353e601418271e3df37f7907cee91c9b54aa8fa808f359a6ccebeb9a` |
+| First 2,063 packed keys | `288d1cf8b31ef71e1588241e2caeeed11939743a7f98337ab591528598d25631` |
+| Expected second 2,063 packed keys | `131725aa6eaf11a8ed2b92b60bdbdc02d392f5894badec5fe000e5f9a545d23e` |
+
+Require zero changes and 1,937 training plus 126 validation hits.
+That covers 16,488 images and 5,045,841 visual tokens in the second pass.
+The exact 10,333,882,368-byte payload is below the 12 GiB cap. Verify
+actual available memory including model, workspaces and allocator
+headroom before reuse. The audit must retain a valid `strict.json` and
+`packed.json`. Review these records and the counts independently before
+fixing `PROJECTION_SHA` to the SHA-256 of `audit.json`.
+
+## Paired jobs and comparison
+
+Mount the approved projection result directory read-only at `/audit`.
+Use the same GPU, environment and other mounts as the audit for each
+job. Run one command per fresh container. Recheck occupancy and lock
+each time. Both arms require the same CPU and projection approvals.
+
+```sh
+/deps/env/bin/python -B -u "$RUN" control --bundle "$GPU_PIN" \
+  --cpu /cpu --projections /audit "$PROJECTION_SHA" \
+  --lab /lab --data /data --out /out/run
+
+/deps/env/bin/python -B -u "$RUN" reuse --bundle "$GPU_PIN" \
+  --cpu /cpu --projections /audit "$PROJECTION_SHA" \
+  --lab /lab --data /data --out /out/run
+```
+
+The control runs the complete visual forward at each step. Reuse stores
+the first pass in one ephemeral allocation within one frozen parent and
+process. The second pass retrieves those features at the original
+projection boundary. Image preparation, device transfer, scatter,
+attention, position handling, token selection, text-only adapters, optimizer
+and validation are unchanged. No feature payload goes to disk.
+
+Use a CPU-only container with just the generated code, the two audits and
+the two complete result directories mounted read-only. No model snapshot,
+images or labels are required for comparison.
+
+```sh
+/deps/env/bin/python -B "$RUN" compare --bundle "$GPU_PIN" \
+  --cpu /cpu --projections /audit "$PROJECTION_SHA" \
+  --control /control --cached /cached
+```
+
+The [additional gate](../finetune/ocr_adapter/packed_gpu.py) checks the
+device, bundle, helper and both audit receipts alongside the original
+strict checks. Require 3,874 updates, 355,383 supervised tokens per
+epoch, 256 blank targets per epoch, identical epoch losses and all
+2,506,752 finite FP32 adapter values equal by bytes. Each Safetensors
+file is checked against its own digest. Header ordering can change
+whole-file hashes. Any discrepancy invalidates a speed claim.
+
+Report training wall time including validation and adapter saving,
+excluding initial verification and model loading. Report memory and
+each audit time separately, plus the sum of both measured audits and
+reuse time for a single new run. The projection audit timer starts
+after model loading. Repeat the comparison in reverse order when
+possible. Record the exact bundle and review digests. These tests say
+nothing about accuracy on a held-out corpus.
