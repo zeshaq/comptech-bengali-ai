@@ -9,14 +9,16 @@ import anthropic65_study as study
 from anthropic65_study import guard, requests, read, strict, require, canonical, digest
 
 PLAN = "1bdb33cb30ef85216a9a18fb50b35be6c8553feef851b94d070ac74310624822"
-PROTOCOL = "1965aa76061d0243bcb85ed1e0cc3ffdea027428b8f80c1ddf0a31d7c99a165f"
+PROTOCOL = "2610aecaa8ed73f002350579c3a4dd6893c598aeea6ce1992a660d8b36252766"
 ATTEMPTS = (
     (274, "136-sonnet", "prefix273.sha256", "e9d80ffc258de0734c16c8bf244f8eee478e3d0bd81100494fe0abee4c121aaf",
      "suffix.py", "191c639f930b35fbebea2e1335e7db007ad3b8845e4a8be4d13cc51ad4a19814"),
     (278, "138-sonnet", "prefix276.sha256", "015bbc5bbcb934e3d8c731c7bfda9127602f48896d0c33c828011bfe9cd7edf4",
      "tail.py", "4b52941051d0c3ea355d4504e34ef7a55eb7a1dd752b8789ad1427994f253267"),
+    (380, None, "prefix378.sha256", "8290cf8ffb4c4de32738857f2302a4d94190f75857e73b4a61b1de30bf6b7283",
+     "last.py", "19a2eaa08ccd2dc1c9f83b0b7111094a30e5b3f003ae5e0273218d072046b6db"),
 )
-MISSING = {event[1] for event in ATTEMPTS}
+MISSING = {event[1] for event in ATTEMPTS if event[1] is not None}
 
 
 def slot(i):
@@ -41,7 +43,8 @@ def authenticate(lab):
         data = read(home/inventory)
         require(digest(data) == pin and digest(read(home/code)) == sha, "Unrecognized incident")
         prefix = roster(n)
-        require(name+".start" in prefix and name+".json" not in prefix, "Wrong missing request")
+        if name is not None:
+            require(name+".start" in prefix and name+".json" not in prefix, "Wrong missing request")
         expected = "".join(f"{digest(read(home/'records'/p))}  {p}\n" for p in sorted(prefix)).encode()
         require(data == expected, "Changed pre-interruption record")
     return guard.utc(lock["created"])
