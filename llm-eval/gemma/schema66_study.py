@@ -121,7 +121,7 @@ def score(lab, frozen):
     require(digest(raw) == frozen, "Unfrozen study")
     new, proof = receipt.verify(lab)
     require(raw == canonical(proof), "Response verification failed")
-    ordinary, base = prior.verify(lab, prior.PLAN)
+    ordinary, base = prior.verify(lab)
     require(canonical(base) == read(lab/"anthropic65/frozen-incident.json")
             and digest(canonical(base)) == run.PREVIOUS, "Changed ordinary comparison")
     chosen = run.source.render()[0]

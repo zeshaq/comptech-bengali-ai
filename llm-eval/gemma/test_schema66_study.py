@@ -1,5 +1,7 @@
 import json
 import unittest
+import os
+from pathlib import Path
 
 import schema66_study as s
 
@@ -10,6 +12,16 @@ class TestSchemaStudy(unittest.TestCase):
         pages = s.run.source.original.fixture.build()
         cls.pages = [pages[i] for i in s.run.source.selection(pages)]
         cls.good = [dict(text=json.dumps(ref["answers"]), stopped=True) for _,ref in cls.pages]
+
+    @unittest.skipUnless(os.environ.get("SCHEMA66_LAB"), "requires private frozen responses")
+    def test_offline_replay(self):
+        pin = "3c2c3a7d32b57e36ec47a106f920e69427091f0ed22118891a2b271204301a05"
+        data = s.score(Path(os.environ["SCHEMA66_LAB"]), pin)
+        self.assertEqual(data["combined_micro"], 2385960)
+        self.assertEqual(data["intact_n"], 28)
+        self.assertEqual(data["scores"]["sonnet/schema"]["correct_fields"], 336)
+        self.assertEqual(data["scores"]["haiku/schema"]["status"]["missing"], 1)
+        self.assertEqual(data["scores"]["sonnet/free"]["status"]["missing"], 1)
 
     def test_coverage(self):
         summary, _, _ = s.compute(self.pages, self.good)
