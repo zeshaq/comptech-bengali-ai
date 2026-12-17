@@ -12,8 +12,9 @@ preparation, geometry, response validation and evidence.
 | `v1` | [zeshaq/comptech-paddleocr-bangla](https://huggingface.co/zeshaq/comptech-paddleocr-bangla/tree/89dff80b34cb7c70e914d75deb67d3ab414a3c02) | `89dff80b34cb7c70e914d75deb67d3ab414a3c02` |
 
 Both have a CC BY-SA 4.0 licence file and an upstream Apache 2.0 notice in
-`LICENSE-PaddleOCR-VL-1.6`. Keep both and review terms before any deployment
-or redistribution. This benchmark grants no release approval.
+`LICENSE-PaddleOCR-VL-1.6`. Keep both. The [reviewed AI Gateway
+policy](../results/reader-gateway.md) allows only Apache 2.0 or MIT model
+weights. Both checkpoints remain offline.
 
 ## Inputs
 
@@ -222,7 +223,15 @@ on the static control and graph path, including token counts. Inspect
 `script_sha256` and the experimental wrapper has a separate pinned SHA in
 `decode_experiment.script_sha256`. The synthetic scorer accepts and labels
 experimental summaries only with `--experimental`. Other callers reject
-them by default.
+them by default. Use one invocation per model, device, batch size and
+manifest. The experimental scorer verifies the pinned runtime, both SDPA
+backends and matching controls. It also checks that the warmup's size,
+width and token sum match the first measured batch. To reconstruct graph
+counts, it assumes those two greedy batches have the same longest output.
+The first token comes from prefill. Each remaining step runs through the
+decode hook until the longest output ends. Each cache needs two eager
+steps before its first replay. The scorer rejects unused graphs and
+inconsistent counts.
 
 Both experimental modes use a static KV cache with a 512-token initial
 floor. Transformers can replace it for larger prompts or a different batch
