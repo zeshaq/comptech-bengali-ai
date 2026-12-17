@@ -10,6 +10,8 @@ from unittest.mock import patch
 import numpy as np
 
 import distractors as d
+import repeat_distractors as repeat
+import intruder_distractors as intruder
 
 
 def mask(n):
@@ -180,6 +182,76 @@ class TrainingPairs(unittest.TestCase):
             pair.flush()
             with self.assertRaises(ValueError):
                 d.process(*args, True)
+
+
+class MatchedVariants(unittest.TestCase):
+    def setUp(self):
+        self.bank = {k: mask(k) for k in range(10)}
+
+    def original(self, word):
+        masks = [np.fliplr(mask(k)) for k in word]
+        positive = d.r.render(masks, 7, 43)[1]
+        old, keys, spec = d.matched(masks, 7, 43, positive, self.bank, Counter())
+        row = json.loads(d.r.encode(dict(positive=43, glyphs=keys, **spec)))
+        return masks, positive, old, row
+
+    def test_repeats_and_unchanged_slots(self):
+        for word in ((1,), (0,1,2), (0,0), (0,1,2,3,2,1), (5,5,5,2,2,5)):
+            originals, positive, old, row = self.original(word)
+            image, new, fallback = repeat.repeat_row(word, originals, self.bank, row, old)
+            self.assertEqual(fallback, 0)
+            self.assertEqual(new["glyphs"], [row["glyphs"][word.index(k)] for k in word])
+            self.assertEqual(np.array_equal(old, image), len(set(word)) == len(word))
+            for i, x in enumerate(word):
+                for j, y in enumerate(word):
+                    self.assertEqual(x == y, new["glyphs"][i] == new["glyphs"][j])
+            if len(word) > 1:
+                changed = dict(row, glyphs=[row["glyphs"][0]]*len(word))
+                with self.assertRaisesRegex(ValueError, "Invalid original"):
+                    repeat.repeat_row(word, originals, self.bank, changed, old)
+
+    def test_exact_one_intrusion_before_blur(self):
+        word = (4, 4, 5, 4)
+        masks, pos, old, row = self.original(word)
+        _, matched, _ = repeat.repeat_row(word, masks, self.bank, row, old)
+        for index in range(len(word)):
+            image, item = intruder.replacement(masks, pos, self.bank, matched, index)
+            self.assertEqual(item["intruder"], index)
+            key = matched["glyphs"][index]
+            replace = list(masks)
+            replace[index] = d.fitted(self.bank[key], masks[index].shape)
+            self.assertTrue(np.array_equal(image, d.r.render(replace, 7, 43)[1]))
+            x, y, a, b = matched["boxes"][index][1]
+            delta = image != pos
+            self.assertTrue(delta[y:b, x:a].any())
+            delta[y-2:b+2, x-2:a+2] = False
+            self.assertFalse(delta.any())
+        with self.assertRaises(ValueError):
+            intruder.replacement(masks, pos, self.bank, matched, -1)
+        with self.assertRaises(ValueError):
+            intruder.replacement(masks[:1], pos, self.bank, matched, 0)
+
+    def test_slot_sampling_balance(self):
+        order = d.r.plan({i: dict.fromkeys(range(10)) for i in range(281)})
+        chosen = intruder.choose(order)
+        self.assertEqual(chosen, intruder.choose(order))
+        cells, counts, styles, lengths, kinds = [Counter() for _ in range(5)]
+        for j, (i, kind) in enumerate(d.schedule(order)):
+            _, word, style = order[i]
+            length = len(word)
+            if length > 1:
+                cells[length, kind, style] += 1
+            if j in chosen:
+                self.assertTrue(length > 1 and 0 <= chosen[j] < length)
+                counts[length, kind, style] += 1
+                styles[style] += 1
+                lengths[length] += 1
+                kinds[kind] += 1
+        self.assertEqual(len(chosen), 26976)
+        self.assertTrue(all(abs(n - 2*counts[k]) <= 1 for k, n in cells.items()))
+        self.assertEqual(styles, dict.fromkeys(range(8), 3372))
+        self.assertEqual(lengths, {2:4496, 3:5620, 4:5620, 5:5620, 6:5620})
+        self.assertEqual(kinds, dict(hand=13488, ascii=6744, latin=3372, symbol=3372))
 
 
 if __name__ == "__main__":
