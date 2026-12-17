@@ -79,7 +79,7 @@ requires a new destination outside Git, in an owner-only directory.
 umask 077
 lab="$HOME/bengali-lab-1217"
 export PYTHONPATH="/usr/lib/python3/dist-packages:$HOME/comptech-document-reader/.benchmark-env/lib/python3.12/site-packages"
-python3 -B -m unittest eval.print_panel78_test eval.print_spacing59_test
+python3 -B -m unittest eval.print_panel78_test eval.print_spacing59_test eval.print_spacing59_metrics_test
 python3 -B -m eval.print_panel78 "$lab" "$lab/panel78-dev"
 python3 -B -m eval.print_panel78 "$lab" "$lab/panel78-dev" --verify
 ```
@@ -92,3 +92,30 @@ Count all candidate gaps with the fixed `RobustLine` on those pixels.
 The caller must bind the new manifest and gap count before observation.
 Use `eval.print_panel78.load(root, pin)` with the independently recorded
 SHA-256 of `summary.json` for study 59's group and page interface.
+
+## Frozen input receipt
+
+The stage at generator commit `fab5b9e` has 103,773 candidate gaps,
+at most 51 per band, with 16,384 reference boundaries. The fixed
+foreground detector found signal on every positive band and on zero
+controls. An independent reconstruction and study 59's placement
+checker each verified every page and all 86,016 word placements.
+Replay with a different Python hash seed matched every staged byte.
+Boundary decisions and recognition remain separate measurements.
+
+The stored images yielded 5,120 distinct nonempty ink fingerprints and
+1,280 after removing empty columns. An independent count recovered
+1,120 distinct decimal sequences including both halves and unions.
+Their 39,488 padded spellings across the two digit scripts had no
+matches in the prior word, label, decimal or alias lists. All seven
+study 59 training intersections were empty. The only direct study 59
+development intersections were the expected 62 lexical families and
+143 spelling variants.
+
+| Private aggregate | SHA-256 |
+| --- | --- |
+| `summary.json` | `24f9c73c60e0dfa7c62a1fe62e000f1828ac65195433eb45bed9801a283e324b` |
+| `inputs/manifest.jsonl` | `fc086e95aa8f96e2183a962667c0ac7ea0911294d734590f91684d9edfdc1a97` |
+| `manifest.jsonl` | `98cd08dba0146de2a97527f116da448a310420bea70434d10df7f393d7d33d60` |
+| `pages.jsonl` | `3d1d36718fd562c309c952a06dcc9764fe526111fa1b2cf55a094aca36546398` |
+| `inventories.json` | `381cb3bb9465b7f8f59e294b821166967af032c93dbc218e85c39ee64548399b` |
