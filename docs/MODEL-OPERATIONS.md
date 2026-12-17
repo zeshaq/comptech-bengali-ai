@@ -55,7 +55,7 @@ device before any new work.
   [decoder and CPU replay](../results/HAND-BEAM.md).
   The [training variation study](../results/HAND-VARIATION.md) did
   not establish a clear primary gain. Use the same decoding methods
-  with the [full source pages](../finetune/hand_lines/PAGE67.md).
+  when benchmarking [full handwritten pages](../results/HAND67.md).
   Keep the archived and repeated controls separate.
 * Before training, check the [source inventory](HANDWRITING-DATA.md),
   [BPS sheet exclusions](../results/BPS-GLYPH-AUDIT.md) and
@@ -74,7 +74,9 @@ device before any new work.
   Comptech's responses. Keep strict parsing and count absent fields,
   repeated evidence, conflicts and supported fields separately.
 * Keep [closed cell boundaries](../results/GRID62.md) and repeated
-  readings separate. Agreement on the wrong number is possible.
+  readings separate. [Mixed-digit training](../results/GRID69.md)
+  reduced errors, but two copies still agreed on a truncated prefix.
+  Keep every extra region and test complete values.
 * The [typography experiment](../results/PRINTED-TYPOGRAPHY.md) is
   limited to known fields. Keep the earlier control for ordinary text
   and count wrong digits and compact-code failures on new sources.

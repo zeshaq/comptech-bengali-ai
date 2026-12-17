@@ -71,6 +71,10 @@ fix, use a fresh blind release set for the next decision.
   still need agreement. A speedup needs a repeatable baseline and an
   output parity check.
 
+The [offline scoring guide](PILOT-SCORING.md) specifies the two
+input ledgers and the tested counting rules. The software tests do not
+fulfill any part of the release sample.
+
 ## Where the evidence stands
 
 The [ordinary-spacing trial](../results/PRINT-SPACING59-RESULTS.md)
