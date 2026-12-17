@@ -4,9 +4,9 @@
 both shape and stroke variation to the original training routine saved
 33 grapheme edits across 49,356 repeated reference graphemes. A fresh
 run of the unchanged training method differed from the archive by
-36 edits. Only the separate experiment combining all three models
-with the fixed character prior showed a clear gain over that same
-decoder on the control fits. Test that combination on whole pages
+36 edits. A separate analysis combining all three models
+with the fixed character prior showed a gain over the same decoder
+on the control fits. Test that combination on whole pages
 before drawing a conclusion about handwriting documents.
 
 ## Four ways to train, three seeds each
