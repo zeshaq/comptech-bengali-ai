@@ -8,9 +8,23 @@ and reading order. Reader reports incomplete or uncertain readings.
 Only digidoc sets quality thresholds, flags pages and decides verdicts.
 DataMesh owns storage, permissions and filtered search for its users.
 
-This is a proposed sequence for 17 December 2026. Existing models and
-application routes stay unchanged. The handwriting, language and GPU
-experiments can run in parallel with work on printed reading.
+The proposed sequence starts with printed pages because they let us
+check every word against its location. Handwriting, table extraction,
+Bangla language quality and GPU speed can improve in parallel. Existing
+models and application routes stay unchanged.
+
+## Order of work
+
+| Stage | Demonstration that moves us forward | Status on 17 December 2026 |
+| --- | --- | --- |
+| 1. Establish trustworthy baselines | Reconstruct source splits, count omissions and verify results independently. | Completed for the current comparisons. Some real handwriting labels remain disputed. |
+| 2. Read and locate printed words | Preserve whole identifiers, reading order and source coordinates across page formats. | Active. Script changes still slip past high scores. |
+| 3. Exercise one approved model through Gateway | Show native evidence, real usage and rollback for both caller identities. | Waiting for an eligible package and owner approval. |
+| 4. Extend coverage | Read complete handwritten pages and tables, including missed lines and empty cells. | Parallel research. No handwriting page winner over stock v1. |
+| 5. Extract verifiable facts in Bangla | Show the source location and role for every copied field, abstain on conflict and leave absent fields empty. | Parallel research. Wrong-role quotations remain a problem. |
+
+A faster model still has to pass the same reading, position and evidence
+checks. Keep the original reading available to both callers.
 
 ## What we can demonstrate today
 
@@ -18,7 +32,9 @@ experiments can run in parallel with work on printed reading.
 | --- | --- | --- |
 | [Printed lines](../results/OCR-GPU-TRIALS.md) | The printed base matched 245 of 256 lines after normalization (64 strings, four renderings) at 44.64 lines/s on one L40S at batch 16. | All 11 errors involved mixed scripts. Nine changed the digit sequence even after script conversion. |
 | [Word evidence](../results/PRINTED-SCRATCH.md) | Adding 60,000 new strings raised development accuracy from 4,480 to 4,700 of 4,736 located and correctly read words. | The [independent study](../results/PRINTED-EVIDENCE.md) yielded 61 of 64 clear lines and no correct faint lines. [Fitted line scores](../results/PRINTED-CONFIDENCE.md) still assigned ≥0.99 to a blank. |
+| [Spacing](../results/PRINTED-LINE-CONTEXT.md) | Measuring gaps relative to the line improved fully correct lines from 1,942 to 2,649 of 4,608 with the same recognizer. | Only 51 of 960 unevenly spaced lines were correct. Every method had [errors above a 0.99 score](../results/SPACING-CONFIDENCE.md). |
 | [Reader page placement](../results/READER-RECEIPT-PAGES.md) | On 96 synthetic receipts with known rotations, Reader found 768 of 768 lines. The scratch model read and placed 2,930 of 2,976 words correctly. | Only 58 receipts were fully correct. Versions and JSON came from an offline harness. No native service or usage receipt. |
+| [Reader file formats](../results/READER-FORMATS.md) | Across 32 invented pages, 29 were fully correct from PNG, JPEG and TIFF and 30 from PDF. | Eleven of 384 numbers were wrong. Eight had word and line scores of at least 0.99. The same 32 pages were encoded four ways. |
 | [Handwriting](../results/OCR-VERIFIED-TRAINING.md) | On 499 prepared development lines, v1 improved from 488 to 447 grapheme edits after rehearsal. | One folder explains 39 of 41 fewer edits. On [75 lines with less wording overlap](../results/BN-UNUSED-PAGES.md), the same adapter made 88 edits against v1’s 83. On [111 real pages](../results/BONGABDO-SEVEN.md), stock v1 led seven models with both fixed layouts. With v5 it made 32.91% grapheme errors and no page was exact. |
 | [Short fields](../results/OCR-FIELD-CONTRAST.md) | Replacing 256 blank controls with printed fields in full v1 training turned eight of 13 omissions into exact answers. | Five small readings were wrong. Three more blank inputs produced text. The effect of reducing blanks is unresolved. [Removing stray marks](../results/BPS-MARK-SENSITIVITY.md) lost four exact handwritten fields. |
 | [Tables](../results/OCR-GRID-RECOGNITION.md) | On 28 synthetic tables the alternate crops improved exact lines from 32 to 138 of 241 and complete tables from zero to 11. | Calls rose from 119 to 201. Eight tilted or surrounded tables remained unresolved and nine correctly structured tables had reading errors. |
@@ -66,15 +82,20 @@ cells. The [scorecard and protocols](../results/README.md) retain both.
   useful benchmarks. Never infer missing word positions or invent scores.
 * **Research now** · Use fresh invented lines to test narrow spacing,
   weak contrast and background noise independently. Measure location
-  and reading errors together and charge every false reading on a blank. Keep the [independent line test](../results/PRINTED-EVIDENCE.md)
+  and reading errors together and charge every false reading on a blank.
+  Keep the [independent line test](../results/PRINTED-EVIDENCE.md)
   separate from the page-level release set. Compare raw confidence
   against matched words and account for missed words outside those bins.
+  The [numeral study](../results/PRINTED-NUMERALS.md) holds digit values,
+  punctuation and training exposure fixed while changing script switches.
+  Check for losses on ordinary words and single-script numbers. Reader
+  has a separate plan to compare printed glyphs with source pixels.
+  Keep suggestions separate from the original evidence.
 * Start with printed pages. Reader now supports offline rendering of
-  PDF, JPEG and TIFF samples. Measure recognition and mapped boxes
-  after rotation on the same pages across formats. Keep actual
-  model results separate from scripted integration checks. The first 48 edited pairs all tracked the changed word
-  at its original position. Only 29 pairs were fully correct. Expand the
-  test to unknown orientations and more complex layouts.
+  PDF, JPEG and TIFF samples. The four-format study verified the
+  coordinate path but missed edited digits on two of eight script-switch
+  pairs in every format. Test unknown orientations and more complex
+  layouts. Keep actual model results separate from scripted checks.
 
 **Exit test** · Before examining release results, agree with each caller
 on the reference set, position tolerance, minimum accuracy and budgets.
@@ -118,6 +139,12 @@ evidence contract disabled.
   fields, numeric strings, invented text on blanks and losses on print.
   Measure gains by writer and document, then on complete pages including
   detection failures. Keep the original models as rollback controls.
+  The [branch comparison](../results/OCR-VISION-ABLATION.md) found
+  that visual updates helped the printed parent read handwriting.
+  Joint adaptation lost six printed lines. Compare the same strategy
+  on v1. [Adding margins](../results/BN-DEVELOPMENT-LAYOUT.md) cost
+  three position matches, and [batch order](../results/BN-ORDER-CONTROLS.md)
+  changed 13 readings with identical input pixels.
 * Test whether handwritten numeral examples improve the same short
   fields with matched examples and updates. Measure GPU time separately.
   Check digit value and script independently.
@@ -150,7 +177,13 @@ retry and referral. Test accelerated inference against the ordinary
 cache and training against the serial reference. Document output
 differences even when aggregate error is unchanged. See the
 [GPU trials](../results/OCR-GPU-TRIALS.md), [handwriting batches](../results/BN-GPU-SCHEDULING.md)
-and [training checks](../results/OCR-INPUT-PREFETCH.md).
+and [training checks](../results/OCR-INPUT-PREFETCH.md). Strict
+training with input prefetch preserved all 1,316 readings on the
+development probes. With a [separate fixed batch schedule](../results/OCR-PACKED-TRAINING.md),
+reusing frozen visual features improved training throughput by 30.6%
+with identical learned tensors. Budget another 9.6 GiB of GPU memory.
+At least four comparable runs need to share the verification cost at
+these timings. This option cannot be used while updating vision weights.
 
 **Next decision for the owner** is which eligible vision package, if
 any, to authorize for offline evaluation. Production error tolerances,
@@ -160,7 +193,7 @@ approval is implied by these benchmarks.
 
 ## Coordination references
 
-This plan follows Document Reader's `docs/roadmap.md` at `0912773`
+This plan follows Document Reader's `docs/roadmap.md` at `0912773`, its `docs/plan-8.md` at `a600ef3`,
 and AI Gateway's `docs/comptech/plan-document-reader.md` at
 `f97f66f533`. Those repositories own the application and transport
 contracts. This repository owns the model comparisons and release evidence.

@@ -20,8 +20,16 @@ device before any new work.
   found no improvement over stock v1 on the fixed 111-page layouts.
 * Keep the scratch reader offline. Check the [page results](../results/READER-RECEIPT-PAGES.md)
   and [table recognition](../results/OCR-GRID-RECOGNITION.md) before
-  interpreting individual word scores. Refit and verify confidence on
+  interpreting individual word scores. Eight wrong numbers in the
+  [format comparison](../results/READER-FORMATS.md) passed 0.99 on
+  both line and word scores. Refit and verify confidence on
   disjoint samples after any change to foreground, cuts or recognition.
+* For repeated training use an identical numerical control. [Strict input
+  prefetch](../results/OCR-INPUT-PREFETCH.md) reproduced both learned
+  tensors and all development answers. [Projection reuse](../results/OCR-PACKED-TRAINING.md)
+  requires an audited schedule with unchanged batches and frozen vision.
+  Ordinary reshuffling failed the feature check. Changing batch order
+  can also alter [handwriting inference](../results/BN-ORDER-CONTROLS.md).
 * Before training, check the [source inventory](HANDWRITING-DATA.md),
   [BPS sheet exclusions](../results/BPS-GLYPH-AUDIT.md) and
   [BN-HTRd audit](../results/BN-CROP-AUDIT.md).
@@ -38,7 +46,7 @@ device before any new work.
 The [offline contract drill](../results/reader-gateway.md) used Gateway
 `bd35eb84c6`. Its private model policy requires owner approval of the
 exact weights and lock and permits Apache 2.0 or MIT. See Gateway's
-`docs/comptech/plan-document-reader.md` at `de75435d9a` for its separate
+`docs/comptech/plan-document-reader.md` at `f97f66f533` for its separate
 synthetic trial. A [follow-up with Reader](../results/READER-BODY-PROBE.md)
 at `614b730` checked both example callers. The dedicated parser can accept
 the six pages and 28 crops for each caller under explicit fixture grants.

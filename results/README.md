@@ -7,19 +7,23 @@ network-disabled containers. Neither an adapter nor a serving change has
 been promoted. Keep raw predictions and model artifacts in private lab
 storage. See [model operations](../docs/MODEL-OPERATIONS.md) for release
 requirements and the [runtime guide](../docs/OCR-BENCH.md) for reproduction.
+The [roadmap](../docs/ROADMAP.md) links these findings to product decisions.
 
 | Question | Evidence |
 | --- | --- |
 | Which handwriting examples are reliable? | [Source-page audit](BN-CROP-AUDIT.md) verifies 13,571 crop origins and identifies a leak into the historical training set. [Reconstruction](BN-WRITER9-SENSITIVITY.md) explains 13 empty answers. The [BPS glyph audit](BPS-GLYPH-AUDIT.md) identifies four compromised training sheets. [Numeral inspection](BPS-TRAINING-QUALITY.md) measures how often marks recur. [Paired removal](BPS-MARK-SENSITIVITY.md) isolates 13 detached components. |
 | Can a small adapter read handwritten numbers? | [LoRA training and interference](OCR-ADAPTER-TRIALS.md) and [independent Bengali numerals](BANGLALEKHA-NUMERALS.md) report exact script matches and remaining errors. |
 | How well do real handwritten pages read? | [Bongabdo page comparison](BONGABDO-PAGES.md) reports two layout methods and two frozen models on 111 scans. The [seven-model comparison](BONGABDO-SEVEN.md) fixes those layouts to measure transfer. |
+| Can geometry changes explain handwriting errors? | [Source crops versus automatic pages](BN-DEVELOPMENT-LAYOUT.md) accounts for extra and missed crops. [Batch-order controls](BN-ORDER-CONTROLS.md) isolates reordering and singleton effects. |
 | Which comparisons can measure transfer? | [Unused BN pages](BN-UNUSED-PAGES.md) separates two writer folders. [Other numeral forms](BANGLALEKHA-TRANSFER.md) tests 500 additional forms. The [real-document diagnostic](HISTORICAL-LINES.md) separates conflicting historical crops and preserves digit scripts on the workstation. |
 | How well do adapters transfer? | [Two-parent comparison](OCR-VERIFIED-TRAINING.md), [visual attention](OCR-VISION-TRAINING.md) and [short printed fields](OCR-FIELD-CONTRAST.md) measure the trade-off between omissions and false readings. |
+| Which parts of the updates help? | [Vision and language components](OCR-VISION-ABLATION.md) compares restoring either branch after one joint fit. [Adapter strength](OCR-ADAPTER-STRENGTH.md) reports sensitivity to the scale of the update. |
 | Do handwritten field examples help? | [Matched training protocol](OCR-HAND-FIELDS.md) and [BPS field comparisons](BPS-FIELDS.md) separate ink changes from target changes. |
 | Are confident readings reliable? | [Token diagnostics](OCR-TOKEN-DIAGNOSTIC.md) and [fitted printed word and line scores](PRINTED-CONFIDENCE.md) track mistakes and coverage separately. |
 | Can training overlap input preparation? | [One-batch prefetch](OCR-INPUT-PREFETCH.md) compares run time, memory and tensor identity. [Projection reuse](OCR-PROJECTION-REUSE.md) failed for reshuffled images. The [intact-batch comparison](OCR-PACKED-TRAINING.md) tests a separate training order. |
 | Can a model learn word locations directly? | [Reader trained from scratch](PRINTED-SCRATCH.md) measures correct words and positions together. The [independent evidence study](PRINTED-EVIDENCE.md) includes edited pairs and blanks. [Word boundaries](PRINTED-BOUNDARIES.md) tests narrow spacing, weak ink and marked paper. |
-| How well do complete receipts read? | [Reader preparation and placement](READER-RECEIPT-PAGES.md) tests 96 pages with known rotations. The [content exercise](READER-LINE-CONTENT.md) separates structural acceptance from correctness. |
+| Can we preserve spacing and numbers? | [Five boundary methods](PRINTED-LINE-CONTEXT.md), [line confidence](SPACING-CONFIDENCE.md) and the [mixed-number comparison](PRINTED-NUMERALS.md) measure complementary errors. The [line pipeline](../finetune/printed_words/LINE-PIPELINE.md) checks throughput and numerical agreement. |
+| How well do complete receipts read? | [Reader preparation and placement](READER-RECEIPT-PAGES.md) tests 96 pages with known rotations. The [content exercise](READER-LINE-CONTENT.md) separates structural acceptance from correctness. [Image format replay](READER-FORMATS.md) compares the same notices in PNG, JPEG, TIFF and PDF. |
 | How fast is printed OCR? | [Batch and CUDA graph trials](OCR-GPU-TRIALS.md) report output changes, memory and latency alongside throughput. |
 | Does batching change handwriting? | [Handwriting scheduling](BN-GPU-SCHEDULING.md) compares CUDA graphs and geometry sorting, measuring changed answers separately. |
 | Can vision attention avoid repeated device synchronization? | [Vision offsets](OCR-VISION-OFFSETS.md) checks exact intermediate features, predictions and paired timing. |
