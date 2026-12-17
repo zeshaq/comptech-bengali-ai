@@ -23,9 +23,9 @@ def evaluate(source, runs):
         raise ValueError("expected frozen development manifest")
     manifest = list(records(source / "manifest.jsonl"))
     for run in runs:
-        meta, rows = load_run(run, manifest, allow_adapter=True)
-        if meta["batch_size"] != 8 or meta["repo"] != "zeshaq/comptech-paddleocr-bangla":
-            raise ValueError("expected v1 development run at batch eight")
+        meta, rows = load_run(run, manifest, allow_adapter=True, adapter_parents=("base", "v1"))
+        if meta["batch_size"] != 8:
+            raise ValueError("expected development run at batch eight")
         if split in ("paper", "print"):
             counts = Counter()
             for item in rows:
@@ -33,7 +33,8 @@ def evaluate(source, runs):
         else:
             counts = summarize([(r["writer"], measure(r["ref"], r["hyp"])) for r in rows])
             counts["truncated"] = meta["truncated"]
-        yield dict(run=run.name, split=split, adapter=meta.get("adapter_sha256"), **counts)
+        yield dict(run=run.name, split=split, parent=meta["revision"],
+                   adapter=meta.get("adapter_sha256"), **counts)
 
 
 if __name__ == "__main__":

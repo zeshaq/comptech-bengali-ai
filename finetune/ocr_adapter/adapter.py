@@ -1,4 +1,4 @@
-"""Reversible attention-only LoRA experiment for pinned handwriting v1."""
+"""Attention-only LoRA for either pinned parent. Always merge into a fresh model."""
 from pathlib import Path
 import hashlib
 import json

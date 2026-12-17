@@ -38,8 +38,13 @@ REHEARSAL = (
 )
 
 
-def partitions(data, rehearsal):
+def partitions(data, rehearsal, full=False):
     sources = [BPS, *REHEARSAL] if rehearsal else [BPS]
+    if full:
+        if not rehearsal:
+            raise ValueError("full BN training requires --rehearsal")
+        tag, folder, _, val, ref = REHEARSAL[0]
+        sources[1] = (tag, folder, "4187f02ad4109b586652f641eb7ce6301119130cf17c7138ab28b65c02b97619", val, ref)
     train, dev = [], {}
     for tag, train_dir, train_sha, dev_dir, dev_sha in sources:
         dev[tag] = []
@@ -116,8 +121,8 @@ def run(args):
     args.out.mkdir(mode=0o700, parents=True, exist_ok=False)
     torch.manual_seed(SEED)
     rng = random.Random(SEED)
-    train, dev, sources = partitions(args.data, args.rehearsal)
-    snapshot = bench.MODELS["v1"]
+    train, dev, sources = partitions(args.data, args.rehearsal, args.full)
+    snapshot = bench.MODELS[args.model]
     folder = bench.verify_snapshot(args.lab, snapshot)
     processor, model = bench.load_model(folder, torch, tr)
     probe = [next(r for r in train if str(r["img"]).startswith(source[1] + "/"))
@@ -127,8 +132,9 @@ def run(args):
     params = adapter.attach(model)
     optimizer = torch.optim.AdamW(params.values(), lr=LR, weight_decay=0.01)
     steps = math.ceil(len(train) / BATCH) * EPOCHS
-    config = dict(base_revision=snapshot.revision, torch=torch.__version__,
+    config = dict(base_revision=snapshot.revision, repository=snapshot.repo, torch=torch.__version__,
                   transformers=tr.__version__, gpu=torch.cuda.get_device_name(),
+                  gpu_uuid=str(torch.cuda.get_device_properties(0).uuid),
                   cuda=torch.version.cuda, seed=SEED, batch=BATCH, epochs=EPOCHS,
                   steps=steps, lr=LR, rank=adapter.RANK, sources=sources, examples=len(train),
                   trainable=sum(p.numel() for p in params.values()),
@@ -188,4 +194,6 @@ if __name__ == "__main__":
     for key in ("lab", "data", "out"):
         parser.add_argument("--" + key, type=Path, required=True)
     parser.add_argument("--rehearsal", action="store_true", help="include v1 line replay and paper controls")
+    parser.add_argument("--full", action="store_true", help="use the full verified BN training manifest")
+    parser.add_argument("--model", choices=bench.MODELS, default="v1", help="frozen parent snapshot")
     run(parser.parse_args())

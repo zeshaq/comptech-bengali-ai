@@ -151,3 +151,19 @@ The scoring commands require the exact reference manifests from the
 project data revision. Changing a label, writer or bucket invalidates the
 pin even if the image bytes are unchanged. A digest check guards against
 accidental changes. It does not authenticate a report from an untrusted host.
+
+## Paired initialization study
+
+Use `--model base` and `--model v1` in separate runs of `train.py --rehearsal`.
+Use the same choice with `predict.py`. The revision inside each adapter
+must match the parent. The two starting points have different histories.
+Only the printed base bypasses the known misplaced v1 supervision.
+
+First use the verified 1,549-line sample. Then use a fresh directory and
+add `--full` to both `rehearsal.py` and `train.py --rehearsal` to use all
+11,936 verified BN training lines. This changes the mix and update count.
+Keep BPS and empty controls fixed, with the same AdamW schedule, rank, seed,
+batch size, two epochs and final checkpoint. The four starting-point and
+sample-size combinations are development experiments. Use the same four
+development manifests above and include the two unmodified parents.
+Keep all test splits unmounted, including Bongabdo and BanglaLekha.

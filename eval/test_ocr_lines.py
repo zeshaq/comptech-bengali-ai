@@ -121,6 +121,10 @@ class LineTests(unittest.TestCase):
             predictions = root / "predictions.jsonl"
             predictions.write_text(json.dumps(row))
             self.assertEqual(score.load_run(root, manifest)[1], [row])
+            (root / "summary.json").write_text(json.dumps(dict(summary, adapter_sha256="1" * 64)))
+            with self.assertRaisesRegex(ValueError, "Unexpected adapter"):
+                score.load_run(root, manifest, allow_adapter=True)
+            self.assertEqual(score.load_run(root, manifest, allow_adapter=True, adapter_parents=("base",))[1], [row])
             info = dict(strategy="static", cache_floor=512, captures=0, replays=0, script_sha256=score.GRAPH_RUNNER)
             (root / "summary.json").write_text(json.dumps(dict(summary, decode_experiment=info)))
             with self.assertRaisesRegex(ValueError, "Unexpected OCR cache"):

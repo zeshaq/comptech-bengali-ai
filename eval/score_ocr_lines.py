@@ -90,7 +90,8 @@ def check_experiment(summary, rows, batches):
         raise ValueError("Invalid or unused CUDA graph counters")
 
 
-def load_run(directory, manifest, *, allow_trimmed=False, allow_adapter=False, allow_experiment=False):
+def load_run(directory, manifest, *, allow_trimmed=False, allow_adapter=False, allow_experiment=False,
+             adapter_parents=("v1",)):
     summary = json.loads((directory / "summary.json").read_text(encoding="utf-8"))
     rows = read_rows(directory / "predictions.jsonl")
     trimmed = summary["script_sha256"] == TRIMMED
@@ -100,9 +101,11 @@ def load_run(directory, manifest, *, allow_trimmed=False, allow_adapter=False, a
         raise ValueError("Unexpected OCR cache experiment")
     if trimmed and not allow_trimmed:
         raise ValueError("This scorer needs untrimmed text")
-    if "adapter_sha256" in summary and (not allow_adapter or summary["repo"] != bench.MODELS["v1"].repo
-                                        or not re.fullmatch("[a-f0-9]{64}", summary["adapter_sha256"])):
-        raise ValueError("Unexpected adapter")
+    if "adapter_sha256" in summary:
+        if (not allow_adapter or summary["repo"] not in {bench.MODELS[k].repo for k in adapter_parents}
+                or not isinstance(summary["adapter_sha256"], str)
+                or not re.fullmatch("[a-f0-9]{64}", summary["adapter_sha256"])):
+            raise ValueError("Unexpected adapter")
     if (summary["repo"], summary["revision"]) not in {(s.repo, s.revision) for s in bench.MODELS.values()}:
         raise ValueError("Unknown OCR snapshot")
     if (summary["prompt"] != bench.PROMPT or summary["seed"] != bench.SEED

@@ -26,6 +26,15 @@ def mock_model():
 
 
 class AdapterTests(unittest.TestCase):
+    def test_old_mixed_manifest_rejected(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            folder = Path(tmp)
+            (folder / "manifest.jsonl").write_text("[]")
+            with self.assertRaisesRegex(ValueError, "split"):
+                train.load_split(folder, train.REHEARSAL[0][2])
+            with self.assertRaisesRegex(ValueError, "requires"):
+                train.partitions(folder, rehearsal=False, full=True)
+
     def test_masks_prompt_and_left_padding_but_includes_eos(self):
         x = torch.tensor([[0, 7, 8, 9, 2], [7, 8, 9, 10, 2]])
         mask = train.target_mask(x, [[9], [9, 10]])
