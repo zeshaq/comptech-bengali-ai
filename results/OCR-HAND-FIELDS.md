@@ -63,3 +63,32 @@ Keep sibling source, mask and placement records and the summary private.
 Numeral source [BPS2025 v3](https://data.mendeley.com/datasets/mt6jfkxprj/3)
 by Md Monir Ahammod Bin Atique under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
 Changes include ink extraction, resizing and compositing on synthetic paper.
+
+## Training and scoring
+
+Stage the [entry point](../finetune/ocr_adapter/train_hand_fields.py) beside
+`train.py` and `adapter.py` from `5237448` with that revision's
+`scripts/bench_ocr.py`. Preserve repository paths. The entry point verifies
+those three files, changes only the paper training hash in process and
+restores it on exit. Mount `$NEW_STAGE/train` at `$DATA/paper/train` with
+the other five fields11 partitions unchanged. Use a fresh output directory.
+For the full arm, select the full BN training partition and add `--full`.
+
+```sh
+python3 -B "$SOURCE/finetune/ocr_adapter/train_hand_fields.py" \
+  --lab "$LAB" --data "$DATA" --out "$OUT" --model v1 --fields --rehearsal
+```
+
+The original trainer writes `config.json`, `training.json` and
+`adapter.safetensors`. The additional `hand_fields.json` binds the wrapper,
+schedule, changed input and final report and adapter digests. Keep it next
+to `training.json` for scoring. Independently hash the final adapter.
+
+From the scoring checkout, use
+[score_hand_fields.py](../finetune/ocr_adapter/score_hand_fields.py) with
+the [five-set verification arguments](../finetune/ocr_adapter/STUDY.md)
+and `--study hand-fields20 --model v1`. It checks the receipt and uses a
+private instance of the pinned study verifier with the new manifest hash.
+Historical fields11 verification still requires the printed manifest.
+Run the synthetic CPU checks with
+`python3 -B -m unittest discover -s finetune/ocr_adapter -p test_train_hand_fields.py`.
