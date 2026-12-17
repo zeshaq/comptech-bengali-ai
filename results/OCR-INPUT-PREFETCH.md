@@ -1,9 +1,37 @@
 # OCR adapter input timing · 17 December 2026
 
-**One batch of CPU lookahead reduced wall time from 303.42 to 273.00
-seconds** against the uninstrumented trainer. Training throughput rose
-11.14%. Both runs produced the same adapter file byte for byte. Keep
-prefetch optional until it has also been checked on the current split.
+**CPU lookahead saved 11.12% on the full fields experiment, but the
+resulting weights differed.** Keep prefetch optional. The smaller,
+earlier comparison below saved 10.02% against its uninstrumented
+reference with identical adapter files. The two studies used different
+training sets.
+
+## Full fields control
+
+The [current field study](OCR-FIELD-CONTRAST.md) uses the guarded BPS
+training split, all 11,936 verified rehearsal lines and 512 paper
+examples. We ran the base parent twice at `5237448` on the same L40S,
+first serial, then with one batch of CPU lookahead. The separate CPU
+audit matched ordered input tensors and target masks on all 4,126
+batches. That covers 30,984 training and 1,992 validation image visits.
+Both training processes matched the audited order. Both supervised
+355,383 target tokens in each epoch.
+
+| Input mode | Seconds | Training images/s | Input wait, s | Peak allocated / reserved MiB |
+| --- | ---: | ---: | ---: | ---: |
+| Serial | 1,163.69 | 26.63 | 149.14 | 10,869 / 19,208 |
+| Prefetch | 1,034.29 | 29.96 | 0.24 | 10,869 / 19,208 |
+
+Throughput rose 12.51% in this pair. The exact comparison failed.
+Epoch one training NLL was 0.57827641834 for both runs, but validation
+already differed on BPS (0.439653 vs 0.439768). Epoch two training NLL
+was 0.405384 vs 0.405446. All 144 tensors differed, including 2,506,743
+of 2,506,752 FP32 entries. Relative L2 difference was 0.007921 with
+RMSE 0.00011924 and largest absolute difference 0.00095062. Comparing
+tensors excludes Safetensors metadata order as an explanation. The
+observed differences alone cannot identify their cause.
+
+## Earlier intermediate split
 
 This comparison tests training speed and exact reproduction of one
 optimization run. The BPS training manifest is an intermediate revision.
