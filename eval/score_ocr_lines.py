@@ -4,9 +4,17 @@ import argparse
 from collections import Counter, defaultdict
 import hashlib
 import json
+import math
+import re
+import sys
 from pathlib import Path
 
 from gcer import levenshtein_ops, norm, seg
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
+import bench_ocr as bench
+
+TRIMMED = "511bfd4720fd01fac3f1f833b71eb8cb724126ebb30d2692e9a1568e8eb9c6d5"  # f8c3cd8
 
 
 def read_rows(path):
@@ -14,9 +22,43 @@ def read_rows(path):
         return [json.loads(line) for line in stream]
 
 
-def load_run(directory, manifest):
+def check_batches(summary, rows, batches, trimmed):
+    size = summary["batch_size"]
+    if type(size) is not int or size < 1 or len(batches) != math.ceil(len(rows) / size):
+        raise ValueError("Invalid batch size or count")
+    for i, batch in enumerate(batches):
+        chunk = rows[i * size:(i + 1) * size]
+        if (type(batch["n"]) is not int or batch["n"] != len(chunk)
+                or batch["tokens"] != sum(r["tokens"] for r in chunk)):
+            raise ValueError("Unexpected batch boundaries or token totals")
+        if not trimmed and batch["padded_input_width"] != max(r["prompt_tokens"] for r in chunk):
+            raise ValueError("Inconsistent prompt lengths")
+        for key in ("seconds", "generate_seconds"):
+            t = batch[key]
+            if type(t) not in (float, int) or not math.isfinite(t) or t <= 0:
+                raise ValueError("Invalid batch timing")
+        if batch["generate_seconds"] > batch["seconds"]:
+            raise ValueError("Generation time exceeds total time")
+    for k, value in bench.summarize(batches).items():
+        if type(summary[k]) is not type(value) or not math.isclose(summary[k], value, rel_tol=1e-9):
+            raise ValueError(f"Inconsistent benchmark statistic: {k}")
+
+
+def load_run(directory, manifest, *, allow_trimmed=False, allow_adapter=False):
     summary = json.loads((directory / "summary.json").read_text(encoding="utf-8"))
     rows = read_rows(directory / "predictions.jsonl")
+    trimmed = summary["script_sha256"] == TRIMMED
+    if trimmed and not allow_trimmed:
+        raise ValueError("This scorer needs untrimmed text")
+    if "adapter_sha256" in summary and (not allow_adapter or summary["repo"] != bench.MODELS["v1"].repo
+                                        or not re.fullmatch("[a-f0-9]{64}", summary["adapter_sha256"])):
+        raise ValueError("Unexpected adapter")
+    if (summary["repo"], summary["revision"]) not in {(s.repo, s.revision) for s in bench.MODELS.values()}:
+        raise ValueError("Unknown OCR snapshot")
+    if (summary["prompt"] != bench.PROMPT or summary["seed"] != bench.SEED
+            or json.dumps(summary["decode"], sort_keys=True) != json.dumps(bench.DECODE, sort_keys=True)
+            or summary["dtype"] != "torch.bfloat16"):
+        raise ValueError("Unexpected generation settings")
     digest = hashlib.sha256(json.dumps(manifest, sort_keys=True).encode()).hexdigest()
     if summary["input_sha256"] != digest:
         raise ValueError("Wrong input manifest or image hashes")
@@ -27,12 +69,18 @@ def load_run(directory, manifest):
             raise ValueError("Changed input record or order")
         if row["engine"] != summary["repo"] or row["revision"] != summary["revision"]:
             raise ValueError("Inconsistent model")
-        if row["hyp"] != row["raw_hyp"].strip():
+        if (type(row["tokens"]) is not int or not 1 <= row["tokens"] <= bench.DECODE["max_new_tokens"]
+                or type(row["truncated"]) is not bool
+                or (row["truncated"] and row["tokens"] != bench.DECODE["max_new_tokens"])):
+            raise ValueError("Invalid generation counters")
+        if not trimmed and (type(row["prompt_tokens"]) is not int or row["prompt_tokens"] < 1
+                            or row["hyp"] != row["raw_hyp"].strip()):
             raise ValueError("Inconsistent decoding")
     if (sum(r["truncated"] for r in rows) != summary["truncated"]
             or sum(not r["hyp"] for r in rows) != summary["empty"]
             or sum(r["tokens"] for r in rows) != summary["tokens"]):
         raise ValueError("Prediction totals disagree with the run summary")
+    check_batches(summary, rows, read_rows(directory / "batches.jsonl"), trimmed)
     return summary, rows
 
 

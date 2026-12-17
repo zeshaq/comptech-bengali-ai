@@ -15,6 +15,7 @@ sys.path.insert(0, str(ROOT / "scan-service"))
 sys.path.insert(0, str(ROOT / "eval"))
 from app import segment, segment_v5
 import gcer
+from score_ocr_lines import load_run, read_rows
 
 LINES = (
     "বুধবার থেকে বই বিতরণ শুরু হবে।",
@@ -130,17 +131,11 @@ def prepare(directory):
 
 def score(directory, run):
     trials = json.loads((directory / "geometry.json").read_bytes())
-    manifest = list(map(json.loads, (directory / "crops/manifest.jsonl").read_bytes().splitlines()))
-    summary = json.loads((run / "summary.json").read_bytes())
-    rows = list(map(json.loads, (run / "predictions.jsonl").read_bytes().splitlines()))
-    if summary["n"] != len(manifest) or [k for t in trials for k in t["ids"]] != [m["id"] for m in manifest]:
+    manifest = read_rows(directory / "crops/manifest.jsonl")
+    if [k for t in trials for k in t["ids"]] != [m["id"] for m in manifest]:
         raise ValueError("unexpected inventory")
-    predictions = {}
-    for src, row in zip(manifest, rows, strict=True):
-        if (row["id"] in predictions or row["revision"] != summary["revision"]
-                or not src.items() <= row.items()):
-            raise ValueError("duplicate or mismatched prediction")
-        predictions[row["id"]] = row
+    _, rows = load_run(run, manifest)
+    predictions = {row["id"]: row for row in rows}
     totals = defaultdict(Counter)
     for trial in trials:
         c = totals[trial["kind"], trial["method"]]

@@ -10,6 +10,7 @@ from prepare import digest, records, ROOT
 sys.path.insert(0, str(ROOT / "eval"))
 from gcer import levenshtein_ops, seg, conj_class
 from hw_score import hn
+from score_ocr_lines import load_run
 
 
 def measure(reference, prediction):
@@ -56,16 +57,12 @@ def paired_interval(left, right, samples=2000):
 
 
 def score(root, run):
-    summary = json.loads((run / "summary.json").read_text())
-    rows = list(records(run / "predictions.jsonl"))
     labels = [r for r in records(root / "manifest.jsonl") if r["kind"] == "line"]
-    if not labels or len(labels) != summary["n"] or len({r["id"] for r in labels}) != len(labels):
-        raise ValueError("unexpected reference set")
+    manifest = [dict(id=r["id"], img=Path(r["img"]).name, image_sha256=digest(root / r["img"]))
+                for r in labels]
+    summary, rows = load_run(run, manifest, allow_trimmed=True, allow_adapter=True)
     slices = defaultdict(list)
     for ref, row in zip(labels, rows, strict=True):
-        if (ref["id"] != row["id"] or digest(root / ref["img"]) != row["image_sha256"]
-                or row["revision"] != summary["revision"] or row["engine"] != summary["repo"]):
-            raise ValueError("mismatched prediction or source image")
         metric = measure(ref["ref"], row["hyp"])
         metric.update(truncated=int(row["truncated"]))
         group = ref["writer"] if "writer" in ref else ref["page"]

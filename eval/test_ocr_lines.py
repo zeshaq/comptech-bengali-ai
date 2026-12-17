@@ -53,19 +53,37 @@ class LineTests(unittest.TestCase):
     def test_reject_incomplete_or_altered_runs(self):
         ref = dict(id="a", ref=self.row["ref"], image_sha256="fake")
         manifest = [ref]
-        row = dict(self.row, engine="model", revision="abc", tokens=5)
-        summary = dict(repo="model", revision="abc", n=1, empty=0, truncated=0, tokens=5,
+        snap = score.bench.MODELS["base"]
+        batch = dict(n=1, tokens=5, padded_input_width=10, seconds=1.5, generate_seconds=1.0)
+        row = dict(self.row, engine=snap.repo, revision=snap.revision, tokens=5, prompt_tokens=10)
+        summary = dict(repo=snap.repo, revision=snap.revision, empty=0, truncated=0,
+                       **score.bench.summarize([batch]), script_sha256="a" * 64, batch_size=1,
+                       prompt=score.bench.PROMPT, decode=score.bench.DECODE, dtype="torch.bfloat16", seed=42,
                        input_sha256=hashlib.sha256(json.dumps(manifest, sort_keys=True).encode()).hexdigest())
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
             (root / "summary.json").write_text(json.dumps(summary))
+            (root / "batches.jsonl").write_text(json.dumps(batch))
             predictions = root / "predictions.jsonl"
             predictions.write_text(json.dumps(row))
             self.assertEqual(score.load_run(root, manifest)[1], [row])
             for rows in [[], [row, row], [dict(row, ref="x")], [dict(row, engine="other")],
-                         [dict(row, image_sha256="other")], [dict(row, tokens=4)], [dict(row, hyp="x")]]:
+                         [dict(row, image_sha256="other")], [dict(row, tokens=4)], [dict(row, hyp="x")],
+                         [dict(row, prompt_tokens=9)], [dict(row, truncated=True)]]:
                 predictions.write_text("\n".join(map(json.dumps, rows)))
                 with self.subTest(rows=rows), self.assertRaises(ValueError):
+                    score.load_run(root, manifest)
+
+            predictions.write_text(json.dumps(row))
+            for changes in [dict(revision="xyz"), dict(adapter_sha256="0"*64),
+                            dict(batch_size=True), dict(seconds=2.0), dict(seed=0)]:
+                (root / "summary.json").write_text(json.dumps(dict(summary, **changes)))
+                with self.subTest(changes=changes), self.assertRaises(ValueError):
+                    score.load_run(root, manifest)
+            (root / "summary.json").write_text(json.dumps(summary))
+            for changes in [dict(seconds=True), dict(n=2), dict(generate_seconds=9.0), dict(tokens=4)]:
+                (root / "batches.jsonl").write_text(json.dumps(dict(batch, **changes)))
+                with self.subTest(changes=changes), self.assertRaises(ValueError):
                     score.load_run(root, manifest)
 
 
