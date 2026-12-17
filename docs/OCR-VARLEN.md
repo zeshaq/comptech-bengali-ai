@@ -129,6 +129,9 @@ retain evidence the handwriting normalizer might remove. In the two
 same-decoder comparisons, also count output changes by whether that
 image's audited BF16 projection changed. This is a descriptive
 cross-tabulation since the feature audit runs in its own process.
+Decode lengths on other images can also change the number of padded
+generation steps in a shared batch. This comparison cannot isolate a
+causal effect of an individual image's feature changes.
 
 Treat repeat predictions as repeated measurements of the same examples.
 For each within-sweep quality comparison, calculate paired percentile
@@ -149,3 +152,9 @@ files in the two-arm comparison are byte-identical. Two sweeps cannot
 establish a timing confidence interval. Record allocator peaks separately
 from device headroom. Keep diagnostics offline and exclude all development
 references, images and predictions from the repository.
+
+The CPU scorer pins the revised smoke and both full audits, checks each
+image's prompt count against its projected length plus the common prompt
+overhead, and reconstructs graph captures and replays including warmup.
+Run its synthetic tests with
+`python3 -B -m unittest discover -s eval -p 'test_ocr_varlen.py'`.
