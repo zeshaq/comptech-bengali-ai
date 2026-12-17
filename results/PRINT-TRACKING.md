@@ -94,6 +94,15 @@ ruled negative empty. All methods left all 128 plain negatives empty.
 Both fitted heads treated all 32 **visually ambiguous** controls as one
 code. No intent receives credit on those images.
 
+The [paired join diagnostic](../eval/printed_join_diagnostic.py)
+verified that all eight Expanded joins yielded the exact concatenation
+of the two source codes with a raw score of at least 0.99, for all
+three readers (24 of 24). That includes all nine readings of the three
+newly joined pairs. Those readings remain incorrect. A score for the
+characters in one region cannot certify that it should be one region.
+The [ordinary-spacing follow-up](PRINT-SPACING59-RESULTS.md) retains
+the combined diagnostic digest.
+
 The [prespecified sensitivity check](../finetune/printed_words/TRACKING.md#fit-and-sensitivity-check-before-development-recognition)
 removed 11 groups with possible older zero-padded equivalents of a half
 code. Exact placements went from 39,863 to 40,373 of 42,630, a gain of

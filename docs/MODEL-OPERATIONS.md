@@ -52,7 +52,11 @@ device before any new work.
   For [original line model tests](../finetune/hand_lines/PILOT.md)
   use the reserved training-internal folders and label-overlap analysis.
   Keep [logical character order](../results/HAND-LINES.md) for the
-  next decoding study. All six fits remain offline.
+  [decoder and CPU replay](../results/HAND-BEAM.md).
+  The [training variation study](../results/HAND-VARIATION.md) did
+  not establish a clear primary gain. Use the same decoding methods
+  with the [full source pages](../finetune/hand_lines/PAGE67.md).
+  Keep the archived and repeated controls separate.
 * Before training, check the [source inventory](HANDWRITING-DATA.md),
   [BPS sheet exclusions](../results/BPS-GLYPH-AUDIT.md) and
   [BN-HTRd audit](../results/BN-CROP-AUDIT.md).
@@ -69,6 +73,8 @@ device before any new work.
   false claims even when every unique answer was present inside
   Comptech's responses. Keep strict parsing and count absent fields,
   repeated evidence, conflicts and supported fields separately.
+* Keep [closed cell boundaries](../results/GRID62.md) and repeated
+  readings separate. Agreement on the wrong number is possible.
 * The [typography experiment](../results/PRINTED-TYPOGRAPHY.md) is
   limited to known fields. Keep the earlier control for ordinary text
   and count wrong digits and compact-code failures on new sources.

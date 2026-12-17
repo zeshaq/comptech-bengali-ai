@@ -97,7 +97,10 @@ singles from 1,378 to 1,411 and pairs from 1,437 to 1,470, each out of
 1,536. In a separate diagnostic the independent reviewer found that
 37 of 39 joined readings under Varied gave the exact concatenated
 digits. Of those, 35 had a raw score of at least 0.99. Such readings
-still lose their separate field identities. For 507 of 512 full codes
+still lose their separate field identities. The
+[replay](../eval/printed_join_diagnostic.py) found that 17 of 18
+readings of newly merged pairs gave the exact concatenation with a
+score of at least 0.99. For 507 of 512 full codes
 the reference ink width after normalization exceeded the reader's
 248-pixel content budget. None of the separate codes exceeded it.
 
@@ -171,3 +174,4 @@ Use the [source protocol](PRINT-SPACING59.md) environment and run
 | --- | --- |
 | Model lock | `faef16a1cbd917ee3fa3a939a206499f357bbd499b77bef8ec2baf8199dfb487` |
 | Verified score | `c2e1fa1bc8710b3e5d5e2a6ac909763363a9f2716118f26a7110505f6f9824c8` |
+| Paired join diagnostic with study 52 | `4a4891435c036edae7b695f5a56d49e3c3ed5ed2f6377849c3d6b2eca2f05c46` |

@@ -47,9 +47,11 @@ checks. Keep the original reading available to both callers.
 | [Reader page placement](../results/READER-RECEIPT-PAGES.md) | On 96 synthetic receipts with known rotations, Reader found 768 of 768 lines. The scratch model read and placed 2,930 of 2,976 words correctly. | Only 58 receipts were fully correct. Versions and JSON came from an offline harness. No native service or usage receipt. |
 | [Reader file formats](../results/READER-FORMATS.md) | Across 32 invented pages, 29 were fully correct from PNG, JPEG and TIFF and 30 from PDF. | Eleven of 384 numbers were wrong. Eight had word and line scores of at least 0.99. The same 32 pages were encoded four ways. |
 | [Handwriting](../results/OCR-VERIFIED-TRAINING.md) | On 499 prepared development lines, v1 improved from 488 to 447 grapheme edits after rehearsal. | One folder explains 39 of 41 fewer edits. On [75 lines with less wording overlap](../results/BN-UNUSED-PAGES.md), the same adapter made 88 edits against v1’s 83. On [111 real pages](../results/BONGABDO-SEVEN.md), stock v1 led seven models with both fixed layouts. With v5 it made 32.91% grapheme errors and no page was exact. |
+| [Internal handwriting lines](../results/HAND-VARIATION.md) | The three-model ensemble with a character prior and both training changes read 191 of 564 less familiar lines exactly. | The primary greedy training comparison was inconclusive and only 46 of 75 digit sequences were exact with that ensemble. |
 | [Handwritten numbers](../results/HAND-NUMBERS.md) | Across three paired fits, varying paper, contrast and size raised four-view exactness from 3.39% to 71.40% on 570 new forms. | The varied models gave high-scoring, false readings on 143 of 672 unrelated field observations. [Training a filter](../results/HAND-ROUTING.md) reduced false mixed-field reads but also withheld correct numbers. |
 | [Short fields](../results/OCR-FIELD-CONTRAST.md) | Replacing 256 blank controls with printed fields in full v1 training turned eight of 13 omissions into exact answers. | Five small readings were wrong. Three more blank inputs produced text. With [vision adaptation](../results/OCR-V1-VISION.md) ten small omissions disappeared, but only four became correct. [Removing stray marks](../results/BPS-MARK-SENSITIVITY.md) lost four exact handwritten fields. |
 | [Tables](../results/OCR-GRID-RECOGNITION.md) | On 28 synthetic tables the alternate crops improved exact lines from 32 to 138 of 241 and complete tables from zero to 11. | Calls rose from 119 to 201. Eight tilted or surrounded tables remained unresolved and nine correctly structured tables had reading errors. |
+| [Closed cells](../results/GRID62.md) | On 128 tilted, flat and surrounded table views, the new detector covered all 1,184 cells and increased complete readings from 11 to 44. | Every failed page had a mixed-script number error. The same 11 sources passed across all four views. Two of 16 blank controls produced text. |
 | [Bangla language model](../results/GEMMA-GPU-20261217.md) | In a [new 96-receipt comparison](../results/RECEIPT-CHAIN.md), Google and Comptech Gemma were exact on 81 and 77 original texts, then 77 and 74 OCR texts. | Even on clean text they filled 15 and 19 of 36 absent fields using unique quotations from the wrong roles. |
 | [Field roles](../results/GEMMA-ROLES.md) | On 96 receipt pairs, explicit roles improved Google from 36 to 48 correct pairs and Comptech from 36 to 45. | Every cited claim had a source, but both models filled absent fields and copied extra characters. Only one of 16 conflict pairs was fully correct for each cited run. |
 | [Selecting lines](../results/GEMMA-LINE-ROLES.md) | The deterministic parser got all four versions right for 46 of 60 receipts. Detailed instructions yielded 29 for Google and one for Comptech. | Comptech wrapped 196 of 240 detailed replies in Markdown. Even inside the replies, 139 of 360 unsupported decisions pointed to a real but ineligible line. |
@@ -188,7 +190,8 @@ evidence contract disabled.
   reserve eight training folders and distinguish familiar wording.
   [Reordering left vowels](../results/HAND-LINES.md) reduced conjunct
   recall by 1.55 points on 564 less familiar lines. Keep logical order
-  and check alternative decoding against the original greedy readings.
+  and compare [fixed decoding](../results/HAND-BEAM.md) on full
+  [source pages](../finetune/hand_lines/PAGE67.md) against prepared lines.
   [Token probabilities](../results/OCR-TOKEN-DIAGNOSTIC.md) missed
   wrong values even at 0.99. Report risk at each coverage level by
   document type before deciding whether to propose a review rule.
@@ -239,6 +242,10 @@ reusing frozen visual features improved training throughput by 30.6%
 with identical learned tensors. Budget another 9.6 GiB of GPU memory.
 At least four comparable runs need to share the verification cost at
 these timings. This option cannot be used while updating vision weights.
+
+[Compiled search](../results/HAND-BEAM-TIMING.md) reproduced all
+151,632 returned paths in 18 CPU passes. Isolate the cost of decoding
+the requested ensemble alone, then measure combined GPU and CPU time.
 
 **Next decision for the owner** is which eligible vision package, if
 any, to authorize for offline evaluation. Production error tolerances,
