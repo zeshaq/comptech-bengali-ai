@@ -99,8 +99,8 @@ def encode(processor, folder, batch, verify_prefix=False):
     return x, mask
 
 
-def loss(model, processor, folder, batch):
-    x, mask = encode(processor, folder, batch)
+def loss(model, processor, folder, batch, prepared=None):
+    x, mask = encode(processor, folder, batch) if prepared is None else prepared.take()
     mask = mask.to(model.device)
     x = x.to(model.device).to(torch.bfloat16)
     hidden = model.model(**x, use_cache=False).last_hidden_state
@@ -115,7 +115,7 @@ def batches(rows):
         yield rows[i:i + BATCH]
 
 
-def run(args):
+def run(args, inputs=None):
     if torch.cuda.device_count() != 1:
         raise RuntimeError("expose exactly one reserved GPU")
     args.out.mkdir(mode=0o700, parents=True, exist_ok=False)
@@ -140,6 +140,14 @@ def run(args):
                   trainable=sum(p.numel() for p in params.values()),
                   scripts={Path(f).name: adapter.digest(f)
                            for f in (__file__, adapter.__file__, bench.__file__)})
+    if inputs is not None:
+        config["input_pipeline"] = inputs.metadata()
+
+    def steps_for(rows):
+        if inputs is None:
+            return ((batch, None) for batch in batches(rows))
+        return inputs.stream(batches(rows), lambda batch: encode(processor, args.data, batch))
+
     (args.out / "config.json").write_text(json.dumps(config, indent=2))
     print(json.dumps(config))
     start = time.monotonic()
@@ -149,12 +157,12 @@ def run(args):
         rng.shuffle(train)
         model.train()
         total = count = blank_count = 0
-        for batch in batches(train):
+        for batch, prepared in steps_for(train):
             step += 1
             rate = LR * min(step / 30, 1.0) * (1 + math.cos(math.pi * step / steps)) / 2
             optimizer.param_groups[0]["lr"] = rate
             optimizer.zero_grad(set_to_none=True)
-            value, n = loss(model, processor, args.data, batch)
+            value, n = loss(model, processor, args.data, batch, prepared)
             value.backward()
             torch.nn.utils.clip_grad_norm_(list(params.values()), 1., error_if_nonfinite=True)
             optimizer.step()
@@ -168,8 +176,8 @@ def run(args):
         with torch.inference_mode():
             for tag, rows in dev.items():
                 dev_total = dev_count = 0
-                for batch in batches(rows):
-                    value, n = loss(model, processor, args.data, batch)
+                for batch, prepared in steps_for(rows):
+                    value, n = loss(model, processor, args.data, batch, prepared)
                     dev_total += value.item() * n
                     dev_count += n
                 if not math.isfinite(dev_total):
@@ -185,15 +193,21 @@ def run(args):
                   peak_allocated_mib=torch.cuda.max_memory_allocated() / 2**20,
                   peak_reserved_mib=torch.cuda.max_memory_reserved() / 2**20,
                   adapter_sha256=adapter.digest(path))
+    if inputs is not None:
+        config["input_timing"] = inputs.summary()
     (args.out / "training.json").write_text(json.dumps(config, indent=2))
     print(json.dumps(config))
 
 
-if __name__ == "__main__":
-    parser = argparse.ArgumentParser(description=__doc__)
+def arguments(description=__doc__):
+    parser = argparse.ArgumentParser(description=description)
     for key in ("lab", "data", "out"):
         parser.add_argument("--" + key, type=Path, required=True)
     parser.add_argument("--rehearsal", action="store_true", help="include v1 line replay and paper controls")
     parser.add_argument("--full", action="store_true", help="use the full verified BN training manifest")
     parser.add_argument("--model", choices=bench.MODELS, default="v1", help="frozen parent snapshot")
-    run(parser.parse_args())
+    return parser
+
+
+if __name__ == "__main__":
+    run(arguments().parse_args())
