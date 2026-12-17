@@ -19,9 +19,9 @@ experiments can run in parallel with work on printed reading.
 | [Printed lines](../results/OCR-GPU-TRIALS.md) | The printed base matched 245 of 256 lines after normalization (64 strings, four renderings) at 44.64 lines/s on one L40S at batch 16. | All 11 errors involved mixed scripts. Nine changed the digit sequence even after script conversion. |
 | [Word evidence](../results/PRINTED-SCRATCH.md) | Adding 60,000 new strings raised development accuracy from 4,480 to 4,700 of 4,736 located and correctly read words. | The [independent study](../results/PRINTED-EVIDENCE.md) yielded 61 of 64 clear lines and no correct faint lines. [Fitted line scores](../results/PRINTED-CONFIDENCE.md) still assigned ≥0.99 to a blank. |
 | [Reader page placement](../results/READER-RECEIPT-PAGES.md) | On 96 synthetic receipts with known rotations, Reader found 768 of 768 lines. The scratch model read and placed 2,930 of 2,976 words correctly. | Only 58 receipts were fully correct. Versions and JSON came from an offline harness. No native service or usage receipt. |
-| [Handwriting](../results/OCR-VERIFIED-TRAINING.md) | On 499 prepared development lines, v1 improved from 488 to 447 grapheme edits after rehearsal. | One folder explains 39 of 41 fewer edits. On [75 lines with less wording overlap](../results/BN-UNUSED-PAGES.md), the same adapter made 88 edits against v1’s 83. On [111 real pages](../results/BONGABDO-PAGES.md), the best earlier combination still had 32.48% grapheme error. |
+| [Handwriting](../results/OCR-VERIFIED-TRAINING.md) | On 499 prepared development lines, v1 improved from 488 to 447 grapheme edits after rehearsal. | One folder explains 39 of 41 fewer edits. On [75 lines with less wording overlap](../results/BN-UNUSED-PAGES.md), the same adapter made 88 edits against v1’s 83. On [111 real pages](../results/BONGABDO-SEVEN.md), stock v1 led seven models with both fixed layouts. With v5 it made 32.91% grapheme errors and no page was exact. |
 | [Short fields](../results/OCR-FIELD-CONTRAST.md) | Replacing 256 blank controls with printed fields in full v1 training turned eight of 13 omissions into exact answers. | Five small readings were wrong. Three more blank inputs produced text. The effect of reducing blanks is unresolved. [Removing stray marks](../results/BPS-MARK-SENSITIVITY.md) lost four exact handwritten fields. |
-| [Tables](../results/OCR-SMALL-GRID.md) | An offline detector raised geometrically matched lines from 43 to 173 of 241 on synthetic tables. | Eight tilted or surrounded tables remained unresolved. Proposed calls rose from 119 to 201. Recognition on those crops is untested. |
+| [Tables](../results/OCR-GRID-RECOGNITION.md) | On 28 synthetic tables the alternate crops improved exact lines from 32 to 138 of 241 and complete tables from zero to 11. | Calls rose from 119 to 201. Eight tilted or surrounded tables remained unresolved and nine correctly structured tables had reading errors. |
 | [Bangla language model](../results/GEMMA-GPU-20261217.md) | In a [new 96-receipt comparison](../results/RECEIPT-CHAIN.md), Google and Comptech Gemma were exact on 81 and 77 original texts, then 77 and 74 OCR texts. | Even on clean text they filled 15 and 19 of 36 absent fields using unique quotations from the wrong roles. |
 | [Reader and Gateway](../results/READER-BODY-PROBE.md) | Both caller identities passed the signed local exercise with scripted answers. | No approved private vision release. Neither PaddleOCR checkpoint supplies the required scored word positions. |
 
@@ -69,8 +69,9 @@ cells. The [scorecard and protocols](../results/README.md) retain both.
   and reading errors together and charge every false reading on a blank. Keep the [independent line test](../results/PRINTED-EVIDENCE.md)
   separate from the page-level release set. Compare raw confidence
   against matched words and account for missed words outside those bins.
-* Start with printed pages. Reader's next coverage includes photos, TIFF
-  and PDF, mixed scripts and mapped boxes after rotation. Keep actual
+* Start with printed pages. Reader now supports offline rendering of
+  PDF, JPEG and TIFF samples. Measure recognition and mapped boxes
+  after rotation on the same pages across formats. Keep actual
   model results separate from scripted integration checks. The first 48 edited pairs all tracked the changed word
   at its original position. Only 29 pairs were fully correct. Expand the
   test to unknown orientations and more complex layouts.
@@ -123,9 +124,10 @@ evidence contract disabled.
   [Token probabilities](../results/OCR-TOKEN-DIAGNOSTIC.md) missed
   wrong values even at 0.99. Report risk at each coverage level by
   document type before deciding whether to propose a review rule.
-* Verify cell ownership, spans, repeated values and empty cells. Measure
-  added calls per page. Give Reader reproducible geometry findings for
-  tilted grids and surrounding text before proposing any service change.
+* Preserve cell ownership, spans, repeated values and empty cells while
+  testing tilted grids and surrounding text on new tables. Compare both
+  calls per page and complete tables at the same budget. Give Reader
+  reproducible geometry findings before proposing any service change.
 
 ### 5. Extract facts and improve Bangladeshi Bangla · parallel research
 
@@ -158,7 +160,7 @@ approval is implied by these benchmarks.
 
 ## Coordination references
 
-This plan follows Document Reader's `docs/roadmap.md` at `79ae03c`
+This plan follows Document Reader's `docs/roadmap.md` at `0912773`
 and AI Gateway's `docs/comptech/plan-document-reader.md` at
-`836d5dc2eb`. Those repositories own the application and transport
+`f97f66f533`. Those repositories own the application and transport
 contracts. This repository owns the model comparisons and release evidence.

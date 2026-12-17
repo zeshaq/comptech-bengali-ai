@@ -7,8 +7,8 @@ The [Bengali AI roadmap](ROADMAP.md) connects the research queue to Reader miles
 ## Decision on 17 December 2026
 
 Keep the published releases and current application routes unchanged.
-The [offline results](../results/README.md) cover the four comparisons
-below. These experiments used GPU-0 for Gemma and GPU-1 for OCR after
+The [offline results](../results/README.md) cover the model comparisons
+and integration checks below. These experiments used GPU-0 for Gemma and GPU-1 for OCR after
 checking availability. This allocation was temporary. Recheck each
 device before any new work.
 
@@ -16,6 +16,12 @@ device before any new work.
   comparison, and v1 as the historical handwriting control. Retain the
   original digit script. Discard the process to undo a LoRA merge.
   Keep the ordinary cache and batch one as the decoding reference.
+  The [seven-model page comparison](../results/BONGABDO-SEVEN.md)
+  found no improvement over stock v1 on the fixed 111-page layouts.
+* Keep the scratch reader offline. Check the [page results](../results/READER-RECEIPT-PAGES.md)
+  and [table recognition](../results/OCR-GRID-RECOGNITION.md) before
+  interpreting individual word scores. Refit and verify confidence on
+  disjoint samples after any change to foreground, cuts or recognition.
 * Before training, check the [source inventory](HANDWRITING-DATA.md),
   [BPS sheet exclusions](../results/BPS-GLYPH-AUDIT.md) and
   [BN-HTRd audit](../results/BN-CROP-AUDIT.md).
