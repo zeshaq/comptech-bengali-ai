@@ -132,9 +132,20 @@ bash llm-eval/gemma/lab.sh bangla vllm 4 dev --cuda-graphs --memory-fraction 0.8
 bash llm-eval/gemma/lab.sh bangla vllm 8 dev load
 ```
 
-Use `base` instead of `bangla` after switching both model paths and reserving
-two GPUs for the full BF16 base model. For the paired test use identical
-engine, device count, batch size and split order (`receipts wording`) on both models.
+For the paired test reserve the same two GPUs and keep the engine, batch size
+and split order identical. These paths assume both releases were staged
+using the fresh-copy example above.
+
+```sh
+export GPU_UUIDS="$FIRST_UUID,$SECOND_UUID"
+MODEL_DIR="$STAGING/comptech-gemma-bangla/85e877da0194d48041fcdf91292fa55c21cb1b30" \
+    MANIFEST="$STAGING/bangla.json" \
+    bash llm-eval/gemma/lab.sh bangla vllm 4 dev receipts wording
+MODEL_DIR="$STAGING/gemma-4-31B-it/842da3794eaa0b77d5f08bae87a17459d91ff475" \
+    MANIFEST="$STAGING/base.json" \
+    bash llm-eval/gemma/lab.sh base vllm 4 dev receipts wording
+```
+
 vLLM uses all exposed cards for tensor parallelism, eager generation by
 default and a 0.90 memory target. `--cuda-graphs` requests graph capture
 for uniform decode batches. `--memory-fraction 0.82` reduces the cache
@@ -153,8 +164,9 @@ python3 -B llm-eval/gemma/score.py "$BASE_RUN/run" "$BANGLA_RUN/run"
 ```
 
 Replay checks the current split, completeness, batch boundaries and recorded
-scores. A paired replay also checks case and token hashes, decoding settings
-and batch size, engine options and versions, GPU model and count. Check
+scores. A paired replay also checks code revision, split order, case and
+token hashes, decoding settings, batch size, engine options and versions,
+GPU model and count. Check
 the adjacent device inventory for driver and physical identity.
 Generation timing includes batched inference from token IDs to generated IDs,
 synchronization and host transfer. It excludes model loading, the separate

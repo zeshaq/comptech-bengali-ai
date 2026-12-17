@@ -132,6 +132,11 @@ def validate_settings(manifest):
     engine = manifest.get("engine")
     if engine not in ENGINES:
         raise ValueError("unrecognized engine")
+    devices = manifest.get("gpus")
+    counts = (2,) if engine == "transformers" or pin == CHECKPOINTS["base"] else (1, 2)
+    if (not isinstance(devices, list) or len(devices) not in counts
+            or not all(isinstance(card, str) and card for card in devices) or not manifest.get("cuda")):
+        raise ValueError("missing or inconsistent GPU inventory")
     options = manifest.get("engine_options", {})
     if (options and engine != "vllm" or not options.keys() <= {"cuda_graphs", "memory_fraction"}
             or "cuda_graphs" in options and options["cuda_graphs"] is not True
@@ -157,6 +162,13 @@ def validate_settings(manifest):
 
 def duration(value):
     return type(value) in (int, float) and math.isfinite(value) and value > 0
+
+
+def comparison_key(manifest):
+    # Order matters because earlier splits warm up the same engine.
+    return (manifest["code"], tuple(manifest["splits"].items()), manifest["decoding"],
+            manifest["batch_size"], manifest["engine"], manifest.get("engine_options", {}),
+            manifest["packages"], manifest["cuda"], manifest["gpus"])
 
 
 def summarize(split, batches, evidence_file=None):
@@ -234,10 +246,8 @@ if __name__ == "__main__":
     comparison = None
     for directory in args.directories:
         manifest, summaries = rescore(directory)
-        settings = (manifest["splits"], manifest["decoding"], manifest["batch_size"],
-                    manifest["engine"], manifest.get("engine_options", {}),
-                    manifest["packages"], manifest["cuda"], manifest["gpus"])
+        settings = comparison_key(manifest)
         if comparison is not None and settings != comparison:
-            parser.error("different inputs, tokenization, decoding, batch size, runtime or GPUs")
+            parser.error("different code, ordered inputs, tokenization, decoding, batch size, runtime or GPUs")
         comparison = settings
         print(directory, json.dumps(summaries, indent=2))
