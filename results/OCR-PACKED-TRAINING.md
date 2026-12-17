@@ -205,3 +205,51 @@ three short batches. Neither timing includes GPU training. The
 | Serial and prefetch tensor stream | `5f090e4b582277b26fee0c3b61f020d94baeadfb8331cfee993cbeb3e5c09538` |
 | GPU bundle | `88ecb35716f7308f99b9e0027a147ee541b58bf37222df97f9ac0941421b3f3d` |
 | Projection audit | `23070621c9423a20d684276d7b159c2753c5a069eca34a5bd3aaed0b8fcf4bf0` |
+
+## Paired training results
+
+**Reusing the frozen visual features increased throughput by 30.6%**
+within this schedule. Both orders passed the numerical checks. Across
+the two pairs, the pooled rate rose from 28.50 to 37.23 training
+examples per second, including development and saving time. The mean
+saving was 254.82 seconds per run, or 23.4% of training wall time. A
+second job could use the other card on the same host. These are two
+within-device pairs, with no claim about concurrent serving.
+
+| Run order | Control seconds | Reuse seconds | Throughput ratio | Peak allocated MiB, control → reuse | Peak reserved MiB, control → reuse |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Control then reuse | 1,084.82 | 831.54 | 1.305× | 10,916 → 20,772 | 18,926 → 28,782 |
+| Reuse then control | 1,089.16 | 832.81 | 1.308× | 10,916 → 20,772 | 18,930 → 28,782 |
+
+Both reuse processes independently built an ephemeral cache. Each made
+2,063 live projection calls and reused 2,063 batches covering 16,488
+images. Reuse added 9,856 MiB of peak allocation. The difference between
+the 45,458 MiB device capacity and peak Torch reservation was 16,676 MiB.
+CUDA and other allocations can consume part of that difference. It is
+not a measurement of free memory for a second worker.
+
+The first reuse job plus both audits took **1,740.43 seconds** against
+1,084.82 for training alone in the first control. At the measured mean
+savings, 908.89 seconds of verification take **four** comparable runs to
+recoup. This estimate assumes the same verified inputs, packing, frozen
+parent, runtime and device, with the same audit receipts reusable. It
+excludes operator time and model startup. Recheck the gates on any change.
+Never reuse a projection while updating vision weights.
+
+In both orders and a cross-pair comparison the 3,874 updates, two epochs
+of training and validation loss records and all 2,506,752 finite FP32
+values in 144 learned tensors agreed. An independent parse of the four
+Safetensors files confirmed identical tensor bytes and named shapes.
+Only the last reuse file had a different whole-file digest, due to
+metadata key order. This establishes equivalence to the packed control
+only. The ordinary reshuffle remains a distinct training recipe.
+
+| Evidence | SHA-256 |
+| --- | --- |
+| Forward comparison | `df5947fefac420d93844c758ccba98d843401215e28ef82fc47f4e0b23b264d3` |
+| Reverse comparison | `20d92485d8b2af67de8a14d6549e0e5064d7548c6b35b851f995475c4652c785` |
+| Cross comparison | `4e66aae9865bfe046c53ea9eb81e4b725305fe27438941431d4a1818196bd3bb` |
+| Independent file audit | `8b041d04a253816a590b84fd085a4e9a0a366e4c07ea278b30c3b092653257b3` |
+| Shared tensor data | `3994f5e0c4c73858dc11ec69d3a850a09118769fea9bec5cc3566507c74e19d2` |
+| Both controls and first reuse | `54c3fe729e66ba742d3ea7cab00d3044ca1c080401d26265a9c79abf3ee5c863` |
+| Second reuse | `141481d18f28597afcbdb5219c2b450080d1457b010626e6fa1ee5a143a6b0cd` |
