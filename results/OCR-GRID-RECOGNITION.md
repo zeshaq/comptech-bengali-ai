@@ -114,3 +114,116 @@ python3 -B eval/printed_confidence.py apply "$STAGE/inputs" "$RUN" "$MODEL" "$CO
 python3 -B eval/grid_recognition.py score "$STAGE" --lock-sha "$LOCK" \
   --observations "$RUN/observations.jsonl" --scored "$SCORES/scored.jsonl" --model "$MODEL"
 ```
+
+## First recognition results · 17 December 2026
+
+**The trial read 11 of 28 tables completely in order. Default v5 read
+none completely.** The trial identified the structure of 20 tables, but
+nine of those still had recognition errors. It deferred all eight tables
+with tilt or surrounding text. Neither route completed any of those eight.
+Keep the alternative offline. These results do not support changing the
+default detector or approving a Reader or Gateway deployment.
+
+### Where the readings changed
+
+Each condition has four pages. Arrows show v5 → trial, with the shared
+reference count after the slash. A single count means the totals are equal.
+Calls count crop occurrences. Complete pages require ordered lines **and**
+their positioned words. Digits count exact sequences including script.
+
+| Raw readings | Calls | Exact lines | Exact words | Exact digits | Complete pages |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Full | 12→34 | 0→27 / 34 | 51→60 / 68 | 2→3 / 5 | 0→2 |
+| Faint rules | 12→34 | 0→27 / 34 | 59 / 68 | 7 / 9 | 0→2 |
+| Empty cells | 12→26 | 3→19 / 26 | 38→44 / 52 | 3→5 / 6 | 0→2 |
+| Spanning cells | 15→27 | 4→21 / 27 | 42→47 / 54 | 2 / 3 | 0→3 |
+| Wrapped lines | 32→44 | 19→38 / 44 | 72→81 / 88 | 6→8 / 9 | 0→2 |
+| Tilted | 16 | 0 / 34 | 47 / 68 | 6 / 11 | 0 |
+| Surrounding text | 20 | 6 / 42 | 75 / 92 | 10 / 13 | 0 |
+| **All 28 tables** | **119→201** | **32→138 / 241** | **384→413 / 490** | **36→41 / 56** | **0→11** |
+| Notice | 12 | 8 / 12 | 44 / 48 | 2 / 3 | 2 |
+| Ruled | 12 | 6 / 12 | 38 / 48 | 4 / 6 | 0 |
+| Open grid | 12 | 0 / 34 | 46 / 68 | 2 / 6 | 0 |
+| Detached rules | 12 | 0 / 34 | 51 / 68 | 5 / 6 | 0 |
+| Blank | 0 | — | — | — | 0 |
+| **All 20 controls** | **48** | **14 / 92** | **179 / 232** | **13 / 21** | **2** |
+
+On the 20 replacements, exact lines rose from 26 to 132 of 165 and words
+from 262 to 291 of 330. Of the 107 newly exact lines, v5 had missed 101
+and misread six. Of 31 newly exact words, it had missed 19 and misread 12.
+The trial lost one previously exact line and one word on grids with empty
+cells, plus one word on spanning grids. All three remained located but
+were read incorrectly. The 28 deferrals preserved every crop and match.
+
+Every exact line also had its own exact positioned words in order.
+The trial met the stricter ownership test on **132/233** cell lines,
+**122/223** filled cells and **40/84** anchor rows. All 11 complete
+tables passed the structural checks. No empty cell was tagged across
+eight opportunities. V5 supplies no cell, span or part labels here, so
+it cannot receive ownership credit. Ordinary page completion above
+does not require those labels.
+
+### Raw and Reader content checks
+
+Reader accepted 118/119 v5 and 200/201 trial table crops, and all 48
+control crops per route. On both routes, one empty word in the same
+tilted table caused the study to withhold three lines and 14 predicted
+words. All six reference lines and 12 words stayed in the denominators.
+The tilted group fell to 36/68 exact words and 5/11 exact digit sequences.
+Every other condition was unchanged. All calls passed on 27/28 tables
+per route, including many with incorrect text. A calibrated score estimates
+the correctness of an emitted region. It cannot account for missed fields.
+
+| Tables only | Emitted | Located | Exact | Located but wrong | Missed | Extra | Inversions |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Raw lines | 119→201 | 43→173 | 32→138 | 11→35 | 198→68 | 76→28 | 5→0 |
+| Content lines | 116→198 | 43→173 | 32→138 | 11→35 | 198→68 | 73→25 | 5→0 |
+| Raw words | 565→520 | 443→469 | 384→413 | 59→56 | 47→21 | 122→51 | 88→0 |
+| Content words | 551→506 | 432→458 | 373→402 | 59→56 | 58→32 | 119→48 | 88→0 |
+
+The controls had 68 missed lines, 24 extra lines, 20 missed words and
+53 extra words per route in both views. The four blanks made no calls.
+Neither route had duplicate eligible proposals. Content checks preserved
+the paired gains, losses and page totals. Exact table digit sequences
+after withholding rose from 35 to 40 of 56. For the 25 leading-zero
+targets the figures were 14→17 raw and 13→16 after withholding. Value-only
+counts matched script-sensitive counts throughout. Two raw v5 digit hits
+still contained other text errors, giving 34→41 exact whole words among
+the 56 digit targets. Unmatched predictions containing digits fell from
+85 to 30 raw and from 84 to 29 after withholding. A further 5→2 matched
+words contained unexpected digits in both views.
+
+### Measurement and verification
+
+The 167 v5 and 249 trial occurrences used 164 and 161 distinct PNGs
+respectively, with 84 in common. The observer read the union of **241**
+once. On the 20 replacements alone, the trial reused 77 distinct PNGs
+across 165 calls. Its 33 incorrect lines there came from 15 distinct
+images. Repeated occurrences test placement and order and cannot be
+treated as independent samples.
+
+One warm L40S pass took 0.2753 s across seven batches of 32 and one of
+17, or 875.3 distinct crops/s. Nearest-rank p50 and p95 batch times
+were 34.35 and 47.99 ms. With only eight batches the latter is the
+maximum. Peak PyTorch allocation was 328.0 MiB and reservation 1,102 MiB.
+Timing included PNG loading, ink measurement, inference, observation
+capture and synchronization. It excluded model load (0.1601 s), warm-up,
+layout, file output, score calibration and Reader checks. The pooled pass
+cannot establish a speed difference between routes or service latency.
+
+All 11 new tests passed at `546638e`. The replay checked the pinned
+detector sources, manifests, hashes and original geometry. The score CLI
+verified the locked routes and inputs and recomputed calibrated scores.
+An independent CPU review reproduced all 14 aggregate groups in both
+views, reconstructing 1,028 gaps, 978 regions and all 416 crop footprints.
+OpenCV polygon intersections gave the same assignments, with no competing
+eligible matches and a minimum distance of 0.00331 from the IoU cutoff.
+
+| First run | SHA-256 |
+| --- | --- |
+| Syllable-27 checkpoint | `ec1743266c538b05aeac95ae9a987f253d3c0415a6c6c490efc39d79027448f2` |
+| Observer summary | `fa970328f7f0bd557a2a3a11a0e3efdcf2ddd626e880d0e4447f7335b92fb9ad` |
+| Observations | `88c6060f591b20a2976f2c128ea53c9c8cc3e6747e219b50ea009e41303fffbb` |
+| Calibrated scores | `fdcc47a34a325806d1edb95da0d93292e0521075030d29540f8acffd9a9d7f7b` |
+| Calibration receipt | `04277245b1223f9354a58005c5fcc46f245a6b12ef3bbdcdf8a7047f3be06ab2` |
+| Aggregate JSON | `c5288a06c487f7c363c946f2b2a6a1c2a492619ac557bff5d182a4d5eeeef100` |
