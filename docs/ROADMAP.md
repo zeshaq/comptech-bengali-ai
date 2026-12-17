@@ -200,6 +200,10 @@ evidence contract disabled.
   recall by 1.55 points on 564 less familiar lines. Keep logical order
   and compare [fixed decoding](../results/HAND-BEAM.md) on full
   [source pages](../finetune/hand_lines/PAGE67.md) against prepared lines.
+  [Learning the four crop edges](../results/MARGINS79.md) saved 58
+  grapheme edits and recovered 62 net correct lines inside detector
+  training. Test transfer without refitting, especially on new pages
+  and with the original margin and line count controls.
   The [longer character model](../results/RERANK82.md) recovered 14
   complete lines but lost 16. Of 564 lines only 266 had an exact
   answer among the sixteen candidates. Prioritize the visual model

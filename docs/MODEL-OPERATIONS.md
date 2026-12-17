@@ -83,6 +83,10 @@ device before any new work.
   but introduced errors where both layouts found the same lines.
   Keep v3, v5 and known-box controls and evaluate changed boundaries
   separately from line recovery. Landscape performance remains weak.
+  [Learned crop margins](../results/MARGINS79.md) improved recognition
+  with unchanged match sets inside the detector training corpus. Keep
+  the detector and all three edge models frozen for separate transfer
+  comparisons. Report regressions and unknown geometry as well as gains.
   On the [Bongabdo layout comparison](../results/BONG76.md), most
   savings came from pages with more crops. The same reader made
   703 extra grapheme errors where counts stayed equal. Do not choose
