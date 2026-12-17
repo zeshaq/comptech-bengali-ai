@@ -15,12 +15,12 @@ requirements and the [runtime guide](../docs/OCR-BENCH.md) for reproduction.
 | How well do real handwritten pages read? | [Bongabdo page comparison](BONGABDO-PAGES.md) reports two layout methods and two frozen models on 111 scans. |
 | Which comparisons can measure transfer? | [Unused BN pages](BN-UNUSED-PAGES.md) separates two writer folders. [Other numeral forms](BANGLALEKHA-TRANSFER.md) tests 500 additional forms. The [real-document diagnostic](HISTORICAL-LINES.md) separates conflicting historical crops and preserves digit scripts on the workstation. |
 | How well do adapters transfer? | [Two-parent comparison](OCR-VERIFIED-TRAINING.md) and [short printed fields](OCR-FIELD-CONTRAST.md) measure the trade-off between omissions and false readings. |
-| Can training overlap input preparation? | [One-batch prefetch](OCR-INPUT-PREFETCH.md) compares run time, memory and tensor identity. |
+| Can training overlap input preparation? | [One-batch prefetch](OCR-INPUT-PREFETCH.md) compares run time, memory and tensor identity. [Projection reuse](OCR-PROJECTION-REUSE.md) checks whether second-pass images can safely skip the frozen vision encoder. |
 | How fast is printed OCR? | [Batch and CUDA graph trials](OCR-GPU-TRIALS.md) report output changes, memory and latency alongside throughput. |
 | Does batching change handwriting? | [Handwriting scheduling](BN-GPU-SCHEDULING.md) compares CUDA graphs and geometry sorting, measuring changed answers separately. |
 | Can vision attention avoid repeated device synchronization? | [Vision offsets](OCR-VISION-OFFSETS.md) checks exact intermediate features, predictions and paired timing. |
 | Do page crops retain meaning? | [Reader holdout, layout diagnostics and concurrent load](OCR-LAYOUT-AND-LOAD.md) compare full pages with ordered lines and verify cell identity. |
-| Can the models locate the text themselves? | [Native spotting](OCR-SPOTTING.md) separates missing regions from incorrect readings. [v3 and v5 on the same pages](OCR-SPOTTING-LAYOUT.md) checks merged grid cells. |
+| Can the models locate the text themselves? | [Native spotting](OCR-SPOTTING.md) separates missing regions from incorrect readings. [v3 and v5 on the same pages](OCR-SPOTTING-LAYOUT.md) checks merged grid cells. The [small-grid experiment](OCR-SMALL-GRID.md) reports exact cell assignments and when the detector deferred. |
 | Is Gemma reliable for extraction? | [Matched Gemma trials](GEMMA-GPU-20261217.md) separate strict JSON, source spans, absent fields, Bangla wording and GPU load. |
 | What was loaded? | [Snapshot evidence](SNAPSHOT-EVIDENCE.md) verifies all 62 files and records remaining package issues. |
 | Can Reader call the models? | [Gateway drill](reader-gateway.md) reproduces request rejection, attribution, request budgets, outages and scripted rollback. The [opt-in synthetic route](READER-BODY-PROBE.md) accepts matched inputs but still lacks model evidence. |

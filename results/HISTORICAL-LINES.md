@@ -176,7 +176,7 @@ an empty or capped response on either control.
 | Base print, 128 lines | 113 → 113 | 17 → 17 of 2,596 | 2 / 2 | 5.12 → 135.52 |
 | v1 handwriting, 499 lines | 311 → 321 | 488 → 465 of 11,850 | 67 / 66 | 30.62 → 1,150.72 |
 
-CPU process peak RSS was 2,939 and 5,347 MiB respectively, rounded up.
+CPU process peak RSS was 2,939 and 5,348 MiB respectively, rounded up.
 The two sets of normalized handwriting answers were **180 grapheme
 edits apart**, even though their reference error totals differed by
 only 23. Output token counts changed on 46 handwriting lines and one
