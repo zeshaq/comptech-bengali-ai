@@ -13,6 +13,14 @@ MANIFEST = dict(id="reader", img="fixture.png", image_sha256=IMAGE)
 STRIPPED = "511bfd4720fd01fac3f1f833b71eb8cb724126ebb30d2692e9a1568e8eb9c6d5"  # f8c3cd8
 UNTRIMMED = "dfcac7c6bb47abeec62950342f6f6ca86483deeef7ac7453109514df90f1e5e7"  # 5ea3074
 
+# The benchmark appends adapter provenance to the normal summary after inference.
+STOCK_FIELDS = frozenset("""
+    timestamp script_sha256 input_sha256 repo revision seed torch cuda transformers gpu gpu_uuid
+    dtype prompt text_attention vision_attention mrope_section decode batch_size load_seconds
+    warmup n tokens seconds generate_seconds images_per_second tokens_per_second batches
+    batch_p50_seconds batch_p95_seconds empty truncated peak_allocated_mib peak_reserved_mib
+""".split())
+
 
 def prepare(reader, output):
     raw = subprocess.check_output(
@@ -43,6 +51,7 @@ def singleton(run, original=None):
     summary = single_object(run / "summary.json")
     row = single_object(run / "predictions.jsonl")
     batch = single_object(run / "batches.jsonl")
+    check(summary.keys() <= STOCK_FIELDS, "Adapter or unreviewed run metadata. Only stock weights may be replayed.")
     script = summary["script_sha256"]
     expected = hashlib.sha256(json.dumps([MANIFEST], sort_keys=True).encode()).hexdigest()
     check(script in (UNTRIMMED, STRIPPED) and summary["input_sha256"] == expected
@@ -50,8 +59,11 @@ def singleton(run, original=None):
     check(all(type(n) is int and n == 1 for n in (summary["batch_size"], summary["batches"], summary["n"], batch["n"]))
           and summary["truncated"] == 0 and row["truncated"] is False
           and summary["tokens"] == batch["tokens"] == row["tokens"] > 0, "Expected completed batch of one")
-    check(summary["prompt"] == "OCR:" and summary["decode"] == dict(do_sample=False, max_new_tokens=256, use_cache=True)
+    decode = dict(do_sample=False, max_new_tokens=256, use_cache=True)
+    check(summary["prompt"] == "OCR:" and json.dumps(summary["decode"], sort_keys=True) == json.dumps(decode, sort_keys=True)
           and summary["dtype"] == "torch.bfloat16" and summary["seed"] == 42
+          and summary["text_attention"] == summary["vision_attention"] == "sdpa"
+          and summary["mrope_section"] == [16, 24, 24]
           and summary["repo"] == row["engine"] and summary["revision"] == row["revision"],
           "Unexpected generation or model")
     width = batch["padded_input_width"]

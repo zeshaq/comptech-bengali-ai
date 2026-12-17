@@ -107,7 +107,9 @@ directory. All inputs, model output and replay files stay outside Git.
 ```
 
 The [exporter](../eval/reader_fixture.py) checks the singleton input, script,
-revision, generation settings, completion and token counts. The single
+revision, generation settings, completion and token counts. It rejects adapter
+metadata and unreviewed options. The drill bounds the entire ASGI exercise
+to ten seconds, including the wait for both concurrent requests. The single
 padded input width equals the prompt token count for this run. Add
 `--compare "$independent"` to check the complete replay against a separate
 raw capture. The older `f8c3cd8` runner trims decoded text, so its export

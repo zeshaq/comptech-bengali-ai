@@ -182,7 +182,7 @@ class Drill:
         check(body == dict(LOOKUP, max_tokens=self.auth.default_max_tokens_for(caller)), "Unexpected replay body")
         self.calls.append(caller)
         if self.barrier:
-            await asyncio.wait_for(self.barrier.wait(), 5)
+            await self.barrier.wait()
         item = (self.candidate if self.route == "candidate" else
                 dict(model=engine.MODEL, revision="fake-1", text=self.page,
                      prompt_tokens=20 if caller == NORTH else 21, completion_tokens=12))
@@ -388,7 +388,8 @@ async def run(root, replay):
     with contextlib.redirect_stderr(logs), contextlib.redirect_stdout(logs):
         async with httpx.AsyncClient(transport=httpx.ASGITransport(app=lab.filter), trust_env=False,
                                      base_url="http://fixture.invalid") as client:
-            await lab.exercise(client)
+            async with asyncio.timeout(10):
+                await lab.exercise(client)
         records = lab.verify_records()
     return lab.summary(logs.getvalue() + records)
 
