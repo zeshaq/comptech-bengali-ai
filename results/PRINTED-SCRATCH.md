@@ -91,10 +91,10 @@ varied for most of the 4,732 emitted words, but no score crossed 0.90 or
 all eight runs against the frozen development inventory, model, code,
 GPU identity, run order and raw prediction digests.
 
-| Batch | Pooled lines/s | Batch median ms, forward / reverse | Batch p95 ms, forward / reverse | Peak allocated / reserved MiB | Changed scores vs batch 1 | Max absolute change |
+| Batch | Pooled lines/s | Batch p50 ms, forward / reverse | Batch p95 ms, forward / reverse | Peak allocated / reserved MiB | Changed scores vs batch 1 | Max absolute change |
 | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
 | 1 | 230.25 | 4.3 / 4.3 | 5.9 / 6.0 | 90 / 234 | 0 | 0 |
-| 8 | 704.30 | 9.9 / 10.1 | 22.2 / 22.5 | 136 / 630 | 4,365 | 0.00185 |
+| 8 | 704.30 | 9.9 / 10.0 | 22.2 / 22.5 | 136 / 630 | 4,365 | 0.00185 |
 | 32 | 1,060.10 | 29.2 / 29.6 | 39.3 / 39.3 | 243 / 1,202 | 4,395 | 0.00147 |
 | 128 | 1,233.33 | 101.8 / 99.0 | 160.1 / 150.4 | 434 / 794 | 4,414 | 0.00153 |
 

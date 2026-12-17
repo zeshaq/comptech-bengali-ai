@@ -95,3 +95,50 @@ checking pinned adapters and hardware independently. Pass the resulting
 rows to `bps_fields.score(refs, candidate_rows, baseline=control_rows)`
 for aggregate `counts` and `paired` comparisons. Omitting the baseline
 returns counts only. Loading and scoring require just the standard library.
+
+## Five frozen v1 runs · 17 December 2026
+
+**The small adapter with handwritten fields got all four views right
+on 78 of 82 fields versus 77 with printed fields.** The full adapter
+improved from 74 to 76. Those changes came from only a few sheets.
+The [broader development comparison](OCR-HAND-FIELDS.md) found mixed
+effects on other forms of handwriting.
+
+The [run verifier](../eval/bps_field_runs.py) at `f58d61f` checked
+the original v1 parent and both pairs of final adapters on one L40S.
+All five runs used the same 328 images in 41 batches. No response hit
+the cap. In the table each single-view column counts correct responses
+out of 82. Blank correctness requires an empty reading.
+
+| Training | All four | Blank | Normal | Faint | Small | Exact positives / 246 | Seconds |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Stock v1 | 0 | 0 | 2 | 3 | 13 | 18 | 8.74 |
+| Small printed fields | 77 | 82 | 80 | 78 | 78 | 236 | 5.49 |
+| Small handwritten fields | 78 | 82 | 80 | 79 | 79 | 238 | 5.44 |
+| Full printed fields | 74 | 82 | 79 | 76 | 78 | 233 | 5.43 |
+| Full handwritten fields | 76 | 82 | 80 | 77 | 78 | 235 | 5.42 |
+
+Stock v1 emitted text on all 82 blanks, including no decimal digits.
+It preserved the digit values on 118 positives and their original
+digit sequence on only 19. The 99 script-only changes are counted
+separately. For each adapter the original-digit, decimal-value and
+whole-string exact counts agreed. Only the full printed adapter omitted
+a positive, on one small view. No error consisted solely of dropping
+a leading zero. Peak allocation was 1,965 MiB, with 2,222 MiB reserved
+for stock and 2,230 MiB for each adapter. Timings are single warm runs.
+
+| Exact positives | Single digit / 123 | Three digits / 123 | Leading zero / 60 | Other three-digit / 63 |
+| --- | ---: | ---: | ---: | ---: |
+| Stock v1 | 5 | 13 | 9 | 4 |
+| Small printed | 114 | 122 | 59 | 63 |
+| Small handwritten | 117 | 121 | 59 | 62 |
+| Full printed | 113 | 120 | 58 | 62 |
+| Full handwritten | 114 | 121 | 58 | 63 |
+
+The small change gained two all-view fields and lost one. Of 41 sheets,
+two improved and one worsened. The full change gained two, lost none and
+improved two sheets. Sheet-resampled intervals for the all-four difference
+in percentage points were −2.44 to 4.88 for small and 0.00 to 6.10 for
+full. Counting individual positives instead, small gained three and lost
+one, full gained two and lost none. These development results on selected
+isolated glyphs do not establish a new-writer gain.
