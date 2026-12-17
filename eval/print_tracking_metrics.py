@@ -333,7 +333,7 @@ def pooled(seeds):
     return dict(pooled=dict(sums), seeds={k:dict(v) for k,v in seeds.items()})
 
 
-def score(root, pin, paths, ambiguity, *, pins=None):
+def score(root, pin, paths, ambiguity, *, pins=None, sensitivity=None):
     """Return only aggregate metrics, paired changes and the digests of inputs scored."""
     root = Path(root)
     check(pin == PACK, "Expected frozen development stage")
@@ -355,9 +355,12 @@ def score(root, pin, paths, ambiguity, *, pins=None):
     first, proof = files(paths,len(refs), None if pins is None else pins["main"])
     second, alt_proof = files(ambiguity,len(rows), None if pins is None else pins["ambiguity"])
     ambiguous_counts = {m:Counter() for m in METHODS}
+    retained = {m:Counter() for m in METHODS}
     for i,ref in enumerate(rows):
         for m,c in observations(control,ref,sources,second,i).items():
             ambiguous_counts[m].update(c)
+            if sensitivity is not None and ref["group"] not in sensitivity:
+                retained[m].update(c)
     totals, changes = tables(METHODS), tables(METHODS[:-1])
     groups = defaultdict(lambda:{m:defaultdict(Counter) for m in METHODS})
     flags = {}
@@ -392,7 +395,15 @@ def score(root, pin, paths, ambiguity, *, pins=None):
             check(p["gold"] == 14848 and p["bands"] == 5120 and p["correct"]+p["wrong_matched"]+p["missed"]
                   == p["gold"] and p["extras"]+p["located"] == p["emitted"], "Unbalanced counts")
     estimates = intervals(groups)
-    return dict(stage_sha256=pin, predictions_sha256=dict(main=proof, ambiguity=alt_proof),
-                sources=len(groups), draws=DRAWS,
-                methods={m:dict(pooled(totals[m]), ambiguity=ambiguous_counts[m]) for m in METHODS},
-                paired={"expanded-"+m:dict(pooled(changes[m]), estimates=estimates[m]) for m in METHODS[:-1]})
+    report = dict(stage_sha256=pin, predictions_sha256=dict(main=proof, ambiguity=alt_proof),
+                  sources=len(groups), draws=DRAWS,
+                  methods={m:dict(pooled(totals[m]), ambiguity=ambiguous_counts[m]) for m in METHODS},
+                  paired={"expanded-"+m:dict(pooled(changes[m]), estimates=estimates[m]) for m in METHODS[:-1]})
+    if sensitivity is not None:
+        check(len(sensitivity) == 13 and set(sensitivity) <= set(sources)
+              and all(c["rasters"] == 30 for c in retained.values()), "Unexpected exclusions")
+        subset = {k:v for k,v in groups.items() if k not in sensitivity}
+        check(len(subset) == 245, "Wrong number of paired sources")
+        report["sensitivity"] = dict(sources=len(subset), ambiguity=retained,
+                                     paired={"expanded-"+m:v for m,v in intervals(subset).items()})
+    return report
