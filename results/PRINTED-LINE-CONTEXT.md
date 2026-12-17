@@ -105,3 +105,151 @@ including recomputed foreground and relative decisions. Fit separate
 [confidence estimates](SPACING-CONFIDENCE.md) and freeze their digest
 before observing **test**. Use those fixed classifiers and estimators
 with no tuning on either new split.
+
+## Locked test results
+
+**Context completed 105 fewer lines than local** on 4,608 positive
+images. It gained 457 lines and lost 562. The difference was −2.28
+percentage points with a descriptive 95% interval of −5.07 to +0.48.
+It recovered 203 additional words out of 20,544, with 1,854 gains and
+1,651 losses. That interval also included zero. There is no clear
+complete-line improvement in the primary comparison.
+
+Context found 470 more true spaces than local and introduced 454
+additional false cuts. The extra cuts matter because a single unwanted
+region invalidates a whole line. The two methods agreed on the text in
+all 17,473 identical word boxes. Across the other comparisons at most
+one shared box per pair changed text. The same recognizer can see
+different crop batches when the proposed regions change.
+
+### Recognition and location together
+
+All arms returned zero regions on all 192 blank images and emitted
+regions on every positive image. All 15,936 reference spaces contained
+a candidate gap midpoint. The precision denominator is the number of
+emitted regions. Recall uses all 20,544 reference words. Both require
+the correct text in a matched region.
+
+| Arm | Exact lines | Rate | Correct words | Emitted | Precision | Recall | F1 | Missed spaces | Extra cuts |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Parent | 1,942 | 42.14% | 11,132 | 14,501 | 76.77% | 54.19% | 63.53% | 6,091 | 48 |
+| Narrow | 1,558 | 33.81% | 14,257 | 24,122 | 59.10% | 69.40% | 63.84% | 1,336 | 4,914 |
+| Relative | 2,649 | 57.49% | 14,912 | 17,795 | 83.80% | 72.59% | 77.79% | 3,027 | 278 |
+| Local | 1,685 | 36.57% | 14,685 | 23,681 | 62.01% | 71.48% | 66.41% | 1,273 | 4,410 |
+| Context | 1,580 | 34.29% | 14,888 | 24,605 | 60.51% | 72.47% | 65.95% | 803 | 4,864 |
+
+Relative had the highest pooled line count. It gained 715 exact lines
+and lost eight against parent. Its behavior depended strongly on whether
+the spaces within each line were consistent.
+
+| Arm | Regular | Middle | Narrow | Matched middle | Uneven | Gains / losses from middle to uneven |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Parent | 1,061 | 624 | 22 | 475 | 45 | 0 / 430 |
+| Narrow | 473 | 403 | 290 | 275 | 227 | 26 / 74 |
+| Relative | 1,061 | 870 | 483 | 689 | 51 | 1 / 639 |
+| Local | 499 | 451 | 308 | 328 | 264 | 20 / 84 |
+| Context | 441 | 407 | 312 | 297 | 258 | 32 / 71 |
+
+The first three columns each use 1,152 images with 2–7 words. The last
+three pair 960 images with 3–7 words by source group and paper, holding
+the outer ink extent fixed. Relative missed 296 spaces on matched middle
+and 1,646 on uneven. Its protection of ordinary spacing can also suppress
+narrow proposals near a wide space. The aggregate difference does not
+identify the cause of each miss. On regular multiword images context
+lost 58 exact lines in total against local. On narrow images it gained
+four in total despite finding 297 more true boundaries.
+
+| Words per line | Positive images | Parent | Narrow | Relative | Local | Context |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| 1 | 192 | 190 | 165 | 184 | 163 | 162 |
+| 2 | 576 | 349 | 368 | 502 | 355 | 318 |
+| 3 | 768 | 319 | 339 | 447 | 368 | 287 |
+| 4 | 768 | 302 | 247 | 424 | 278 | 244 |
+| 5 | 768 | 272 | 151 | 383 | 178 | 221 |
+| 6 | 768 | 257 | 170 | 359 | 200 | 193 |
+| 7 | 768 | 253 | 118 | 350 | 143 | 155 |
+
+### Numerals and script
+
+The digit check counts a miss as incorrect. It retains script and order
+while ignoring non-digits. For these test outputs the decimal-value and
+literal digit success counts coincided. A dropped zero means that exactly
+the first zero disappeared from the digit values. The last column counts
+extra predicted regions containing digits, outside the gold denominator.
+
+| Arm | Digit sequences / 5,964 | Leading-zero sequences / 2,292 | Dropped zero | Extra digit regions |
+| --- | ---: | ---: | ---: | ---: |
+| Parent | 3,319 | 1,308 | 0 | 859 |
+| Narrow | 4,508 | 1,684 | 16 | 1,239 |
+| Relative | 4,277 | 1,667 | 3 | 728 |
+| Local | 4,565 | 1,710 | 4 | 1,178 |
+| Context | 5,139 | 2,038 | 20 | 621 |
+
+Context recovered 574 more digit sequences than local and dropped 16 more
+leading zeros. On the 10,080 Bengali-script words, context recovered
+8,678 and local 8,296. On 7,432 Latin-script words the counts were 3,718
+and 4,282. Bengali-script counts include Bengali digits. Whole-word
+success also requires correct non-digits and a matched box.
+
+### Paired test differences
+
+Each entry gives the first arm minus the second in percentage points
+and the 95% interval from resampled source groups. The word measure is
+joint recall. Only the first row was primary. The other comparisons
+are descriptive, with no multiplicity adjustment.
+
+| Comparison | Exact lines | Correct words |
+| --- | ---: | ---: |
+| Context − local | −2.28 [−5.07, 0.48] | +0.99 [−0.31, 2.32] |
+| Context − narrow | +0.48 [−2.26, 3.10] | +3.07 [1.77, 4.35] |
+| Context − parent | −7.86 [−10.83, −4.71] | +18.28 [16.54, 20.01] |
+| Context − relative | −23.20 [−26.22, −20.13] | −0.12 [−1.70, 1.53] |
+| Local − narrow | +2.76 [0.78, 4.69] | +2.08 [1.21, 2.92] |
+| Local − parent | −5.58 [−8.44, −2.59] | +17.29 [15.49, 19.10] |
+| Local − relative | −20.92 [−23.78, −18.11] | −1.10 [−2.66, 0.42] |
+| Narrow − parent | −8.33 [−11.18, −5.47] | +15.21 [13.43, 17.04] |
+| Relative − narrow | +23.68 [20.90, 26.43] | +3.19 [1.68, 4.70] |
+| Relative − parent | +15.34 [14.15, 16.62] | +18.40 [17.57, 19.26] |
+
+### Earlier splits and measured cost
+
+The earlier development set informed the relative rule. Fit supplied
+the confidence labels. Neither is an independent replication of the test.
+Timings below cover one warm, ordered pass over 4,800 test images at
+batch 32 on one L40S. They include preparation, lookahead and drain,
+exclude setup, and do not measure service latency. Memory columns are
+peak Torch allocator observations in MiB. Fixed arm order and changing
+numbers of regions limit interpretation of small timing differences.
+
+| Arm | Dev exact / 3,328 | Fit exact / 4,608 | Test seconds | Images/s | Allocated | Reserved |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Parent | 1,769 | 2,049 | 9.328 | 514.6 | 300 | 1,612 |
+| Narrow | 1,408 | 1,885 | 9.896 | 485.0 | 434 | 1,634 |
+| Relative | 2,505 | 2,757 | 9.566 | 501.8 | 336 | 2,248 |
+| Local | 1,464 | 2,014 | 9.998 | 480.1 | 434 | 1,628 |
+| Context | 1,408 | 1,836 | 10.058 | 477.2 | 434 | 2,134 |
+
+### Independent CPU review
+
+The review matched both training reports and weight digests, the paired
+training evidence, source pins, all 15 observer summaries and projected
+predictions. The 13,056 images across development, fit and test shared
+no PNG hashes, decoded rasters, source groups, nonempty full-line labels
+or normalized word families across splits. These checks cover the three
+splits. Exclusions against older sources rely on the renderer audit above.
+
+The review replayed the pinned foreground implementation and relative
+rule on the saved inputs and decisions. A separate rational-IoU assignment
+and scoring implementation reproduced all 1,000 arm-by-stratum summaries
+and all 30 paired comparisons, including the 2,000-draw intervals. The
+review did not rerun the neural networks. The common typefaces and
+synthetic construction restrict these conclusions to the measured data.
+See the [separate confidence results](SPACING-CONFIDENCE.md) for the
+errors remaining among high-scoring predictions.
+
+| Reviewed artifact | SHA-256 |
+| --- | --- |
+| Development report | `9bca89fb9551913a7fb90b0b73b0726459e0a55bc1b27d7a2174d2a94ff73539` |
+| Fit report | `847bca3e6021d8b2b2530bb9d25fa595dda921dc43fdbe543d33b540457955f2` |
+| Test lock | `3dea4ff7c235aab1d6339829daa981a38cdb337c37d990889505d5eb58f0eb86` |
+| Test report | `c7165805042207c09519eefa5cbb5213b162399a34a51b1905bea1dcff00360b` |
