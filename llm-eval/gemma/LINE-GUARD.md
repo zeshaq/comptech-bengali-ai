@@ -92,3 +92,56 @@ outputs alone can give a misleading comparison. Fixed grammar, invented
 values, repeated label styles and the first-issue convention limit
 interpretation. Neither the distractor notes nor strict parsing establish
 security or qualification for real receipts.
+
+## Verified input receipt
+
+The protocol and wording were committed at `d099711` and refined at
+`85d96c2` before generation. The generator and tests are at `c838a02`.
+From this directory, use CPython 3.12.3 and an existing private parent
+directory outside Git. Omit `--verify` only to create a fresh stage.
+Creation refuses an existing destination.
+
+```sh
+umask 077
+python3 -B -m unittest -v test_line_guard_set.py
+python3 -B line_guard_set.py --verify "$HOME/bengali-lab-1217/guard64"
+```
+
+Transfer only `inputs/pages.jsonl`, with unnumbered plain text and its
+UTF-8 SHA-256 ID. Keep the references and summary local. Verification
+regenerates all three files and checks their exact bytes, roster and
+permissions. The prompt digest covers the ordered 480 strings encoded
+with the frozen JSON serializer. Tokenizer and inference checks belong
+to the separate runtime study.
+
+| Artifact | SHA-256 |
+| --- | --- |
+| Generator | `1c99a3c8ed3cfa3e70259c94919f910a0f9cd57c66cd2873f906eff256aa6357` |
+| Summary | `558fd2e1b5bedf37a7bff91755239b511e7330f2b9805d902ed12f3874ff8d07` |
+| Blind pages | `a48efe00a43b2c8176a67534e9f4239fb1146121a5b8ce9e7d9ec80ed8088ef7` |
+| References | `369ebb4cf6e042ae7f5976484d4672d2fcae13378b0ed1622f2b073c26e49250` |
+| Prompts | `16e27a572c3a23728808984b8d6d0973fdb1820252c3712d34911c63cb89d14b` |
+
+All 72 labels and 321 distinct literals occurred. Against both older
+revisions, exclusions covered page and group IDs, complete labels,
+normalized lines and literals, script-independent digit sequences
+with and without leading zeros, numeric ID suffixes, amounts in minor
+units and calendar dates. Formatting functions and syntax binding
+remain common across panels.
+
+Of 240 pages, 26 have no unique field, 100 have one, 82 have two and 32
+have three. Each field has 160 printed candidates per script profile.
+Exactly half of every role category has adjacent candidates. Among the
+100 unique date answers with unequal dates, issue comes earlier on 50
+pages and later on 50. The other 20 unique answers have tied dates.
+Removing reversals gives 25 earlier, 25 later and 10 ties. Across source
+groups with any unique date, 11 show only earlier dates, 10 only later,
+8 both directions and 7 only ties. Each amount and numeric ID comparison
+also has 50 lower, 50 higher and 20 equal values at page level.
+
+These balances describe individual factors. They do not balance every
+combination of wording, script, edit, proximity and amount. In particular
+the unrelated purchase and date distractors recur often because they
+allow plausible swaps and ties. Component charges occupy a lower range.
+The 60 paired groups are the unit of uncertainty. A second order and an
+edited page each reuse the original wording.
