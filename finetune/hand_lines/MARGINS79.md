@@ -76,3 +76,33 @@ exact lines, no more unsupported crops, no reduction in matched counts
 at either threshold or complete ordered pages at 0.50, and no increase
 in full-page grapheme errors against unchanged. Passing these research
 checks cannot authorize integration. Retain the original detector.
+
+## Training recipe
+
+Draw each neighborhood from the original grayscale page. Sample
+the proposed edge along its full length. In the normal direction,
+include half a proposed line height on either side for top and
+bottom and three quarters for left and right. White-fill the
+unobserved part outside the page **for this regressor only**.
+Orient the inward normal down and use area interpolation to 48
+rows by 128 columns. At each of the 48 positions, summarize eight
+successive groups of 16 pixels by their mean and maximum darkness.
+Normalize by 255, add the fractional position and a one-hot edge
+index. Preserve normal position through the convolutional stack.
+Do not read words or glyph identities.
+
+Use a shared 32-channel 1D convolutional network with three residual
+blocks, kernel five at dilation 1, 2 and 4. Pool adjacent groups of
+four positions and regress a bounded displacement from all twelve
+pooled bins. The final linear layer starts at zero. The displacement
+points inside for a positive output. Multiply tanh by the signed cap
+to get a change in page coordinates. Minimize mean Smooth L1 on the
+four normalized edge changes with beta 0.05 against the original
+reference edges, including errors too large to correct in full.
+Use each matched proposal once per epoch, without perturbation.
+Train 24 epochs at batch 64 using CPU AdamW with initial learning
+rate 0.002 and weight decay 0.01. Cosine decay per epoch to 0.0001
+at the start of epoch 24. Clip the global gradient norm to 5.
+Average the three final bounded displacements before rounding.
+The exposure unit is one line. Large pages contribute more lines.
+Use no comparison losses, predictions or training accuracy for stopping.
