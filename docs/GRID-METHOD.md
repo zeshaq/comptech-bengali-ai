@@ -120,3 +120,7 @@ reading order between arbitrary columns outside the frame. Test
 deferrals and new activations on held-out pages before considering any
 broader use. To roll back an offline comparison, retain the v5 baseline
 and use its original crops.
+
+The [paired development protocol](../results/GRID62-PROTOCOL.md)
+specifies the independent comparisons, original-coordinate evidence,
+blank controls and per-page crop budget.
