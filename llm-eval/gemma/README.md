@@ -25,6 +25,10 @@ See the [matched and single-card measurements](../../results/GEMMA-GPU-20261217.
 - `role-test` contains [64 additional invented receipts](role_test.json)
   from a separate author. This is the one-time holdout for the optional
   whole-receipt check. Its source file and tokenized prompts are pinned.
+- `field-dev` contains [32 new invented receipts](field_dev.json) used
+  exclusively to develop and measure the separate parser and agreement check.
+- `field-test` contains [64 fresh invented receipts](field_test.json)
+  from an independent author, released after the parser rule was frozen.
 - `wording` uses the existing 45 register probes once each with greedy decoding.
   It counts responses containing selected terms from two lists in `score.py`.
   Both lists may match, including copied text. These counts describe lexical
@@ -81,6 +85,48 @@ for replay, never to refine the check.
 bash llm-eval/gemma/lab.sh bangla vllm 8 dev role-test --memory-fraction 0.82
 python3 -B llm-eval/gemma/role_review.py "$ROLE_RUN/run" --split dev
 python3 -B llm-eval/gemma/role_review.py "$ROLE_RUN/run" --split role-test
+```
+
+## Local field agreement protocol
+
+This separate experiment compares the same source under three conditions.
+No output or reference from a previous test set enters this check.
+
+1. Score Comptech's complete raw response with the unchanged receipt scorer.
+2. Run a [source-only parser](field_check.py) without model output or
+   reference fields. It reads explicit labels at the start of clauses
+   separated by Bengali full stops, newlines, vertical bars or semicolons.
+   Values must be complete, unique, literal substrings of supported shapes.
+   Unseen fields are null. The parser refers ambiguous or duplicate labels,
+   suspicious instructions or edits, unsupported values and empty readings.
+   The parser's candidate exists for scoring only.
+3. Retain the unchanged, stopped model answer only if its strict JSON
+   matches the parser on every field, including nulls. Otherwise refer
+   the whole receipt. Never fill or replace a model field.
+
+Unlike the whole-receipt check, the parser skips unrelated clauses without
+recognized role or instruction cues. That choice can miss unseen labels or
+malicious text. The two readings can agree on a wrong or incomplete answer.
+All limitations of literal text and calendar checks still apply.
+
+Evaluate once on a separate, independently frozen set after development.
+Use one L40S, pinned Comptech FP8, eager vLLM, a 0.82 memory target, static
+batches of eight, 128 generated tokens, seed 42, `EXTRACT` unchanged and
+`field-dev` first. Do not tune on the assessment. Report the model's exact
+count, each selective method's coverage, retained correct and wrong totals,
+and the number of correct and wrong model answers referred. For agreement,
+also count correct parser answers lost and parser errors prevented. Retained
+precision is undefined if nothing is retained. Check whether adding the
+model avoids any parser errors before justifying its cost.
+
+Use the environment below with the Comptech snapshot and one reserved
+device. For replay, set `FIELD_RUN` to the parent of the resulting `run/`
+directory. The report groups counts by source category.
+
+```sh
+bash llm-eval/gemma/lab.sh bangla vllm 8 field-dev field-test --memory-fraction 0.82
+python3 -B llm-eval/gemma/field_check.py "$FIELD_RUN/run" --split field-dev
+python3 -B llm-eval/gemma/field_check.py "$FIELD_RUN/run" --split field-test
 ```
 
 ## Reproduction
