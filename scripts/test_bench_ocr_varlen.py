@@ -97,7 +97,8 @@ class Dispatch(unittest.TestCase):
                 previous = cu
                 self.assertEqual((cu.data, cu.dtype), (lengths, "int32"))
                 for layer in encoder.layers:
-                    output, weights = layer.self_attn.forward(Tensor(n, 1152), cu, [Tensor(n, 72)]*2)
+                    output, weights = layer.self_attn.forward(Tensor(n, 1152), cu, [Tensor(n, 72)]*2,
+                                                              pixel_values_videos=None)
                     self.assertIsNone(weights)
                     self.assertEqual(output.shape, (n, 1152))
                     args, kwargs = packed.op.call_args
@@ -109,6 +110,16 @@ class Dispatch(unittest.TestCase):
         encoder.register_forward_pre_hook.return_value.remove.assert_called_once()
         encoder.register_forward_hook.return_value.remove.assert_called_once()
         self.assertTrue(all("forward" not in vars(layer.self_attn) for layer in encoder.layers))
+
+    def test_real_video_or_non_null_placeholder_fails(self):
+        grid = [[1, 4, 4]]
+        for value in (False, Tensor(16, 1152), []):
+            state, model, enc = setup([grid])
+            with self.assertRaisesRegex(ValueError, "Video input"), state.installed(model):
+                _, kwargs = state.prepare(enc, (), inputs(grid, 16))
+                enc.layers[0].self_attn.forward(Tensor(16, 1152), kwargs["cu_seqlens"],
+                                               [Tensor(16, 72)]*2, pixel_values_videos=value)
+            state.op.assert_not_called()
 
     def test_fail_closed_and_restore(self):
         grid = [[1, 2, 6], [1, 4, 8]]

@@ -129,6 +129,8 @@ class Packed:
 
     def attend(self, index, module, hidden_states, cu_seqlens, position_embeddings, **kwargs):
         torch = self.torch
+        # The pinned generation helper forwards this default even on still images.
+        require(kwargs.pop("pixel_values_videos", None) is None, "Video input is unsupported")
         require(self.cu is not None and cu_seqlens is self.cu and index == self.index
                 and not module.training and torch.is_inference_mode_enabled()
                 and all(k in ("output_attentions", "output_hidden_states", "return_dict")
