@@ -1,6 +1,9 @@
 # Prospective handwritten numeral transfer check, 17 December 2026
 
 **Preparation only.** The image set and scoring rules are fixed. The
+text-attention-only trainers at `71cd1bb` (blank controls) and `5237448`
+(printed fields) must match the archived script hashes and parameter
+count. Exclude any visual-attention extensions. The
 [adapter lock](../eval/banglalekha_transfer_pins.json) must contain four
 reviewed final checkpoint digests before inference. This protocol has no
 model results.

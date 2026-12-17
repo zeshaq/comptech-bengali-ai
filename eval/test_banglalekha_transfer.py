@@ -123,6 +123,7 @@ class Checkpoints(unittest.TestCase):
                             paper_targets=256 if fields else 512) for i in (1, 2)]
             report = dict(t.RUNTIME, repository=model.repo, base_revision=model.revision, seed=1217,
                           batch=8, epochs=2, rank=16, lr=0.0002, examples=15492, steps=3874,
+                          trainable=2506752, scripts=t.training_scripts(fields),
                           adapter_sha256=checksum, sources=sources, metrics=metrics)
             path = self.root / tag
             path.write_text(json.dumps(report))
@@ -147,7 +148,8 @@ class Checkpoints(unittest.TestCase):
         path, checksum = self.evidence[tag]
         original = json.loads(path.read_text())
         for wrong in (dict(steps=3873), dict(base_revision=t.bench.MODELS["v1"].revision),
-                      dict(sources=[]), dict(metrics=[]), dict(adapter_sha256="f" * 64)):
+                      dict(sources=[]), dict(metrics=[]), dict(adapter_sha256="f" * 64),
+                      dict(vision_tail=True), dict(trainable=3096576), dict(scripts=t.training_scripts(False))):
             path.write_text(json.dumps(dict(original, **wrong)))
             with self.assertRaises(ValueError):
                 t.proposed_pins(self.evidence)
