@@ -155,3 +155,70 @@ single-code splits, changed digits or scripts, false text on negatives,
 ordinary-word regressions, whole pages, order, extras and failed pages.
 A fragment score cannot prove a complete field. Keep raw observations
 separate from any separately calibrated word and line evidence.
+
+## Development render and preflight
+
+Source assignments were committed at `a097513` before rendering.
+The [renderer](../eval/print_tracking.py) consumed all 30 pinned digest
+inventories. Two private renders produced identical images, references
+and page maps. A complete replay with the final source verified the
+stage byte for byte. A separate check compared all 5,120 restored bands
+and lifted word boxes to their source crops, and checked all 256 groups
+for unchanged flanks, matched central widths and both fixed spans.
+No calibration or blind inputs were generated.
+
+Use Python 3.12.3, NumPy 2.5.5, Pillow 10.2.0, RAQM 0.10.1,
+FreeType 2.13.2 and GI HarfBuzz 8.3.0. Point `LAB` to the private
+parent that contains the pinned inventories. Run the first render into
+an unused path. The second command checks an existing stage read-only.
+
+```sh
+umask 077
+python3 -B -m unittest discover -s eval -p print_tracking_test.py
+D="$LAB/track52-dev"
+PLAN=381d83412edb83dcfc49a0bb1820dc6c4e4203aa6ebf094c1bfc91f9312d04cd
+PACK=7b8f90f59ddc62bbf21770ee732c0e00026582c756a6f3c69759485bdc05abee
+python3 -B eval/print_tracking.py "$LAB" dev "$D" "$PLAN"
+python3 -B eval/print_tracking.py "$LAB" dev "$D" "$PLAN" --verify
+python3 -B eval/print_tracking_geometry.py "$D" "$PACK" > "$LAB/track52-geometry.json"
+```
+
+| Artifact | SHA-256 |
+| --- | --- |
+| Main `inputs/manifest.jsonl` | `921935ac11f6e7e00b016202241e7cafa1479b6d1c0b9c4635423b7441a0d439` |
+| Local `manifest.jsonl` | `8fc6ddc93160882e4ea04dfca532a2879bd224b1b8a49cf5ed7eebc40c6d0768` |
+| `pages.jsonl` | `dce7230af8fe60a62c9918e8d4d45b05e0783deadd7bf0b9bb638b1c3fbe747d` |
+| `values.sha256` | `75565754ec7dd733e535124b873fa63e6ae8641a67023297518260d3061a441b` |
+| Separate `ambiguity/inputs/manifest.jsonl` | `307d46d58bdf6347ccf80c84b34c41353bc7409fbac080335e4f8030519383d3` |
+| Aggregate geometry report | `92ffc9546204d2474bc74b110a3e69f7c88e277398ea0e8a45cbf34349e3c717` |
+
+The [CPU check](../eval/print_tracking_geometry.py) tested an upper bound
+independently for each line. A dynamic program enumerates contiguous
+run spans. One state permits skipped runs and words, the other requires
+a complete ordered partition. All eight unit tests passed, including
+comparison with exhaustive cuts and sequence alignment on small masks.
+The 32 ambiguous inputs are outside every denominator below.
+
+| Reachable geometry | Original foreground | Robust foreground |
+| --- | ---: | ---: |
+| True spaces with a candidate / 5,376 | 2,688 | 5,376 |
+| Central two-code boundaries / 512 | 256 | 512 |
+| Matched words on distinct crops / 7,168 | 3,584 | 7,168 |
+| Full positive partitions / 1,792 | 896 | 1,792 |
+| Blank bands with false foreground / 256 | 128 | 0 |
+| Matched words after placement / 14,848 | 7,424 | 14,848 |
+| Complete pages including the negative band / 1,024 | 256 | 1,024 |
+
+No candidate gap spanned two true boundaries. The original foreground
+missed all 448 faint positive bands. On the 448 bands with detached rules,
+the rule prevented usable separation. Neither defect is repairable by
+changing a cut decision on the observed gaps alone. Robust foreground
+makes this a useful test of the boundary head on these invented pages.
+A geometric upper bound gives no credit for actual text or confidence.
+
+The frame requirement lowered neither ceiling. However, a crop at the
+true ink rectangle would exceed the 248 px nominal content width on
+202 of 256 compact singles, **all 256 tracked singles**, and none of the
+1,024 separated code words. Count segmentation and subsequent recognition
+errors separately. Horizontal compression could damage perfectly located
+single codes even when the minimum required CTC frames are available.
