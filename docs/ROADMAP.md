@@ -33,6 +33,7 @@ checks. Keep the original reading available to both callers.
 | [Printed lines](../results/OCR-GPU-TRIALS.md) | The printed base matched 245 of 256 lines after normalization (64 strings, four renderings) at 44.64 lines/s on one L40S at batch 16. | All 11 errors involved mixed scripts. Nine changed the digit sequence even after script conversion. |
 | [Word evidence](../results/PRINTED-SCRATCH.md) | Adding 60,000 new strings raised development accuracy from 4,480 to 4,700 of 4,736 located and correctly read words. | The [independent study](../results/PRINTED-EVIDENCE.md) yielded 61 of 64 clear lines and no correct faint lines. [Fitted line scores](../results/PRINTED-CONFIDENCE.md) still assigned ≥0.99 to a blank. |
 | [Mixed numerals](../results/PRINTED-NUMERALS.md) | Mixed-script practice improved exact mixed words by 15.82 percentage points over single-script practice across three paired seeds. | Every model split 1,432 of 4,096 numbers. Mixed training turned a Latin letter into a Bengali digit in 11, 13 and 17 formerly correct development words. |
+| [Reader code areas](../results/READER-FIELDS.md) | Suppressing internal cuts in known one-value rectangles raised exact mixed-trained reads from 3,019–3,028 to 4,083–4,091 of 4,096. | Every two-code control was merged. Agreement on all returned fragments still left 380 of 1,064 split fields per mixed model unresolved. |
 | [Spacing](../results/PRINTED-LINE-CONTEXT.md) | Measuring gaps relative to the line improved fully correct lines from 1,942 to 2,649 of 4,608 with the same recognizer. | Only 51 of 960 unevenly spaced lines were correct. Every method had [errors above a 0.99 score](../results/SPACING-CONFIDENCE.md). |
 | [Reader page placement](../results/READER-RECEIPT-PAGES.md) | On 96 synthetic receipts with known rotations, Reader found 768 of 768 lines. The scratch model read and placed 2,930 of 2,976 words correctly. | Only 58 receipts were fully correct. Versions and JSON came from an offline harness. No native service or usage receipt. |
 | [Reader file formats](../results/READER-FORMATS.md) | Across 32 invented pages, 29 were fully correct from PNG, JPEG and TIFF and 30 from PDF. | Eleven of 384 numbers were wrong. Eight had word and line scores of at least 0.99. The same 32 pages were encoded four ways. |
@@ -95,9 +96,12 @@ cells. The [scorecard and protocols](../results/README.md) retain both.
   source pixels suggested a correct answer for 138 of 403 located
   mixed-word errors on the parent and none of the remaining mixed-word
   errors after mixed training. Keep suggestions separate from the
-  original evidence. Compare [explicit one-value fields](../finetune/printed_words/READ-FIELDS.md)
-  against unchanged lines on new images. Include two-code rectangles
-  to detect unintended merges. Test ordinary Latin words for regressions.
+  original evidence. The [known-rectangle trial](../results/READER-FIELDS.md)
+  recovered nearly all split identifiers but merged every two-code
+  control. Next compare one widely spaced value against two adjacent
+  codes on ordinary lines with surrounding words and no field hint.
+  [Measure Latin regressions](../finetune/printed_words/RETENTION.md)
+  separately from exact mixed-script values.
 * Start with printed pages. Reader now supports offline rendering of
   PDF, JPEG and TIFF samples. The four-format study verified the
   coordinate path but missed edited digits on two of eight script-switch
@@ -158,7 +162,9 @@ evidence contract disabled.
   Check digit value and script independently. Train a [digit-only recognizer](../finetune/hand_numbers/MODEL.md)
   from scratch and count every missed number, invented blank reading
   and nonempty answer on unrelated ink. Use the [570 additional forms](../results/HAND-NUMBER-PROTOCOL.md)
-  for evaluation only. In a separate [line study](../finetune/hand_lines/DATA.md)
+  for evaluation only. Measure [referrals and false readings](../finetune/hand_numbers/ROUTING.md)
+  on matched positives and distractors, including a single letter mixed
+  into a number. In a separate [line study](../finetune/hand_lines/DATA.md)
   reserve eight training folders and distinguish familiar wording.
   [Token probabilities](../results/OCR-TOKEN-DIAGNOSTIC.md) missed
   wrong values even at 0.99. Report risk at each coverage level by
@@ -210,7 +216,8 @@ approval is implied by these benchmarks.
 ## Coordination references
 
 This plan follows Document Reader's `docs/roadmap.md` at `0912773`, its `docs/plan-9.md` at `df1a91b`,
-its `docs/plan-10.md` at `9f8c7c6`,
+its `docs/plan-10.md` at `eed69f5`, `bench/fields/advice.md` at
+`22d1667`, `docs/plan-12.md` at `bc5ec6b`,
 and AI Gateway's `docs/comptech/plan-document-reader.md` at
 `f97f66f533`. Those repositories own the application and transport
 contracts. This repository owns the model comparisons and release evidence.

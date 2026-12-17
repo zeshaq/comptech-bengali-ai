@@ -24,6 +24,9 @@ device before any new work.
   [format comparison](../results/READER-FORMATS.md) passed 0.99 on
   both line and word scores. Refit and verify confidence on
   disjoint samples after any change to foreground, cuts or recognition.
+  Suppressing cuts in [one known value](../results/READER-FIELDS.md)
+  merged every two-code control. Keep ordinary cuts on lines.
+  Never infer field completeness from agreement on fragments.
 * For repeated training use an identical numerical control. [Strict input
   prefetch](../results/OCR-INPUT-PREFETCH.md) reproduced both learned
   tensors and all development answers. [Projection reuse](../results/OCR-PACKED-TRAINING.md)

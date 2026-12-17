@@ -57,6 +57,18 @@ repeated same-box singleton observations, text remained identical, yet
 One wrong replay answer crossed 0.99 upwards. Changing segmentation
 changes recognition batches and can change scores even on intact words.
 
+## Secondary visual comparison
+
+Reader’s separate `bench/fields/advice.md` check at `22d1667` compared each
+reading with the shape of its printed digits. Across the ten runs,
+2,974 of 10,640 repeated standard splits had agreement on **every**
+fragment. Each mixed-trained run accounted for 380 of its 1,064 splits.
+No such agreement established that the entire value had been returned
+as one word. On the field path, among 26 remaining wrong words across
+the three mixed runs, only one received an exact alternative. That
+case involved a single script. Retain fragments and alternatives
+separately from the original evidence.
+
 ## GPU cost and verification
 
 One L40S ran ten jobs per mode. Time includes loading the PNGs, observing
