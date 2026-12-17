@@ -33,6 +33,21 @@ bytes in total. Allocator peaks during replay do not capture graph
 workspaces or indicate device headroom. Process high-water resident
 memory ended at 1,272 MiB. These are measurements for one process.
 
+An independent calculation from the recorded timings and hashes
+reproduced all 16 paired wins and all 180 output digest comparisons.
+The ratios below divide control time by candidate time within each round.
+
+| Round | Blocking / slots | Slots / graph |
+| ---: | ---: | ---: |
+| 1 | 1.02547 | 1.20274 |
+| 2 | 1.02655 | 1.20352 |
+| 3 | 1.02593 | 1.20290 |
+| 4 | 1.02271 | 1.20599 |
+| 5 | 1.02473 | 1.20547 |
+| 6 | 1.02864 | 1.20648 |
+| 7 | 1.02703 | 1.20435 |
+| 8 | 1.02568 | 1.20763 |
+
 Setup took 1.928 s to verify and load the state, 0.032 s to read inputs
 and 0.008 s to allocate buffers. Capturing took 0.435 s. At the observed
 median paired saving of 54.45 ms, about eight full passes cover capture
