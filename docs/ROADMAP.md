@@ -17,11 +17,12 @@ experiments can run in parallel with work on printed reading.
 | Area | Measured result | What still goes wrong |
 | --- | --- | --- |
 | [Printed lines](../results/OCR-GPU-TRIALS.md) | The printed base matched 245 of 256 lines after normalization (64 strings, four renderings) at 44.64 lines/s on one L40S at batch 16. | All 11 errors involved mixed scripts. Nine changed the digit sequence even after script conversion. |
-| [Word evidence](../results/PRINTED-SCRATCH.md) | Adding 60,000 new strings raised development accuracy from 4,480 to 4,700 of 4,736 located and correctly read words. | The [independent study](../results/PRINTED-EVIDENCE.md) yielded 61 of 64 clear lines but missed all 64 faint lines. No line score, page support or Gateway release. |
+| [Word evidence](../results/PRINTED-SCRATCH.md) | Adding 60,000 new strings raised development accuracy from 4,480 to 4,700 of 4,736 located and correctly read words. | The [independent study](../results/PRINTED-EVIDENCE.md) yielded 61 of 64 clear lines and no correct faint lines. [Fitted line scores](../results/PRINTED-CONFIDENCE.md) still assigned ≥0.99 to a blank. |
+| [Reader page placement](../results/READER-RECEIPT-PAGES.md) | On 96 synthetic receipts with known rotations, Reader found 768 of 768 lines. The scratch model read and placed 2,930 of 2,976 words correctly. | Only 58 receipts were fully correct. Versions and JSON came from an offline harness. No native service or usage receipt. |
 | [Handwriting](../results/OCR-VERIFIED-TRAINING.md) | On 499 prepared development lines, v1 improved from 488 to 447 grapheme edits after rehearsal. | One folder explains 39 of 41 fewer edits. On [75 lines with less wording overlap](../results/BN-UNUSED-PAGES.md), the same adapter made 88 edits against v1’s 83. On [111 real pages](../results/BONGABDO-PAGES.md), the best earlier combination still had 32.48% grapheme error. |
-| [Short fields](../results/OCR-FIELD-CONTRAST.md) | Replacing 256 blank controls with printed fields in full v1 training turned eight of 13 omissions into exact answers. | Five small readings were wrong. Three more blank inputs produced text. The effect of reducing blanks is unresolved. |
+| [Short fields](../results/OCR-FIELD-CONTRAST.md) | Replacing 256 blank controls with printed fields in full v1 training turned eight of 13 omissions into exact answers. | Five small readings were wrong. Three more blank inputs produced text. The effect of reducing blanks is unresolved. [Removing stray marks](../results/BPS-MARK-SENSITIVITY.md) lost four exact handwritten fields. |
 | [Tables](../results/OCR-SMALL-GRID.md) | An offline detector raised geometrically matched lines from 43 to 173 of 241 on synthetic tables. | Eight tilted or surrounded tables remained unresolved. Proposed calls rose from 119 to 201. Recognition on those crops is untested. |
-| [Bangla language model](../results/GEMMA-GPU-20261217.md) | Google Gemma and Comptech Gemma returned all fields exactly on 46 and 44 of 48 invented receipts. | Both could copy a real date into the wrong field. Preferred Bangladeshi wording does not establish factual accuracy. |
+| [Bangla language model](../results/GEMMA-GPU-20261217.md) | In a [new 96-receipt comparison](../results/RECEIPT-CHAIN.md), Google and Comptech Gemma were exact on 81 and 77 original texts, then 77 and 74 OCR texts. | Even on clean text they filled 15 and 19 of 36 absent fields using unique quotations from the wrong roles. |
 | [Reader and Gateway](../results/READER-BODY-PROBE.md) | Both caller identities passed the signed local exercise with scripted answers. | No approved private vision release. Neither PaddleOCR checkpoint supplies the required scored word positions. |
 
 On [six Reader pages](../results/OCR-LAYOUT-AND-LOAD.md), the base
@@ -63,16 +64,16 @@ cells. The [scorecard and protocols](../results/README.md) retain both.
   receipt. Test blanks, omissions, repeats and wrong versions.
   [Plain text and line polygons](../results/OCR-SPOTTING.md) remain
   useful benchmarks. Never infer missing word positions or invent scores.
-* **Research now** · Test the scratch reader with unfamiliar conjuncts,
-  type weights and confusable digits. Measure location and reading errors
-  together. Keep the [independent line test](../results/PRINTED-EVIDENCE.md)
+* **Research now** · Use fresh invented lines to test narrow spacing,
+  weak contrast and background noise independently. Measure location
+  and reading errors together and charge every false reading on a blank. Keep the [independent line test](../results/PRINTED-EVIDENCE.md)
   separate from the page-level release set. Compare raw confidence
   against matched words and account for missed words outside those bins.
 * Start with printed pages. Reader's next coverage includes photos, TIFF
   and PDF, mixed scripts and mapped boxes after rotation. Keep actual
-  model results separate from scripted integration checks. Change one
-  visible word between two invented pages. The reading and position
-  must track the change while unrelated readings remain stable.
+  model results separate from scripted integration checks. The first 48 edited pairs all tracked the changed word
+  at its original position. Only 29 pairs were fully correct. Expand the
+  test to unknown orientations and more complex layouts.
 
 **Exit test** · Before examining release results, agree with each caller
 on the reference set, position tolerance, minimum accuracy and budgets.
