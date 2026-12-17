@@ -22,8 +22,9 @@ learned bytes **within this new schedule**. No model selection follows.
 ## First gate · CPU
 
 The [builder](../finetune/ocr_adapter/packed_build.py) accepts the
-`source24` archive of `ea07a6c9c95d87aba0295e7bfb4365861484e347`.
-It verifies the archive marker and eight source digests before making
+composite `source24` tree. Three files come from the historical fields11
+trainer at `5237448` and five from the strict experiment at `ea07a6c`.
+It verifies the archive marker and eight file digests before making
 unique text substitutions in memory. Both training and CPU replay use
 [one schedule helper](../finetune/ocr_adapter/packed_schedule.py).
 Generated variants disable their standalone training entry points.
