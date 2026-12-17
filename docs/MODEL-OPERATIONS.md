@@ -57,6 +57,9 @@ device before any new work.
   not establish a clear primary gain. Use the same decoding methods
   when benchmarking [full handwritten pages](../results/HAND67.md).
   Keep the archived and repeated controls separate.
+  For repeated private decoding on the workstation, [load the fixed
+  character weights](../results/PRIOR80.md) after verifying both table
+  and bound digests. The weights remain private. Keep the original builder.
   The [learned detector](../results/HAND74.md) recovered missed lines
   but introduced errors where both layouts found the same lines.
   Keep v3, v5 and known-box controls and evaluate changed boundaries

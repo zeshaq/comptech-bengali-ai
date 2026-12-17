@@ -17,6 +17,7 @@ The [roadmap](../docs/ROADMAP.md) links these findings to product decisions.
 | Does varying handwritten shapes and strokes help? | [Twelve matched fits](HAND-VARIATION.md) gave an inconclusive primary change. With the ensemble and prior the combined changes saved 80 edits. The [full-page comparison](HAND67.md) found 290 additional edits with v5 crops on the 31 fully labeled scans. |
 | Can a learned line detector improve handwriting? | [Full-scan checks](HAND74.md) raised complete ordered geometry from 15 to 28 of 33 pages versus v5. Fewer page edits came with 38 fewer exact line readings. |
 | Can the ensemble alone decode faster? | [Bounded CPU search](ENSEMBLE68.md) matched every result and ran 1.26× faster at the median over 12 four-thread rounds using cached outputs. |
+| Must each worker rebuild the character model? | [Loading frozen terms](PRIOR80.md) took 79.5 ms on one CPU core, down from 1,762 ms. All 702 raw and logical readings matched. |
 | Does faster probability conversion help? | [Exact mixing](MIXTURE75.md) improved the bounded decoder from 682 to 825 lines/s with four threads. All winning sequences matched. |
 | How fast are the neural line predictions? | [GPU graph replay](CRNN70.md) raised one model from 2,192 to 2,642 lines/s before decoding. Every output byte matched. |
 | Can a small adapter read handwritten numbers? | [LoRA training and interference](OCR-ADAPTER-TRIALS.md) and [independent Bengali numerals](BANGLALEKHA-NUMERALS.md) report exact script matches and remaining errors. |

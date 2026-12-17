@@ -1,6 +1,6 @@
 """Check speed and order decision on invented times."""
 import unittest
-from . import bench_prior80 as bench
+from eval import bench_prior80 as bench
 
 
 class Speed(unittest.TestCase):
