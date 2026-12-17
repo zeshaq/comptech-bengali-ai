@@ -27,6 +27,14 @@ The paired lines use the same baseline, image and word positions. The
 edited word can change width. The original background alone accompanies
 four pairs per group. Its style and edit tags refer to the positive pair.
 
+**All 32 blanks accompany bold lines.** The overall `bold` group includes
+96 images and counts every false detection on blanks. The `regular_weight`
+group contains only 64 positive lines. Their pooled precision and F1
+confound weight with the presence of blank controls. Compare the
+`positive_bold` and `positive_regular_weight` groups instead, each with
+64 positive lines and 288 reference words. The strings vary across
+weight groups, so the comparison is descriptive.
+
 Rendering uses librsvg 2.58.0 with Pango 1.52.1 and Cairo 1.18.0, then
 Pillow 10.2.0 composites the words on grayscale paper and encodes PNG.
 The generator pins the eight Latin and Bengali regular and bold font
@@ -58,7 +66,7 @@ performance on scans, handwriting, longer pages or customer documents.
 
 ## Freeze and one-use procedure
 
-Keep `STAGE` and `RUNS` private and outside Git. Create the former once
+Keep `STAGE` and `RUNS` owner-only (0700) and outside Git. Create the former once
 at a fresh path. Before locking, compare its sorted `labels.sha256` and
 `images.sha256` with training and development inventories. Use only
 hashes of positive NFC labels in UTF-8 and hashes of all image files.
@@ -98,6 +106,8 @@ the PNG bytes. For each tag return these files in `RUNS/TAG/`.
   `predictions_sha256` of the returned JSONL. A score is the raw CTC
   probability of the decoded string given that proposed crop, in [0, 1].
   Preserve it without length normalization, thresholding or recalibration.
+  Decimal scores must lie in range before conversion to floating point
+  and retain the same numeric value when converted back to decimal.
 
 ```sh
 python3 -B eval/printed_evidence.py score "$STAGE" "$RUNS" --lock-sha "$LOCK_SHA" > "$PRIVATE/report.json"

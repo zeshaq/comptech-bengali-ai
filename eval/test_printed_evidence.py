@@ -115,6 +115,32 @@ class EvidenceTests(unittest.TestCase):
         self.assertEqual(report["edits"]["all"]["context_correct"], 0)
         self.assertEqual(report["edits"]["all"]["target_both_correct"], 1)
 
+    def test_positive_weight_groups_exclude_false_detections_on_blanks(self):
+        regular = [dict(r, id="regular" + r["id"], pair=1) for r in self.refs[:2]]
+        regular_rows = [dict(r, id="regular" + r["id"]) for r in self.rows[:2]]
+        for ref in self.refs:
+            ref["style"] = dict(ref["style"], bold=True)
+        self.rows[2]["words"] = [self.rows[0]["words"][0]]
+        report, _ = p.evaluate(self.refs + regular, serial(self.rows + regular_rows))
+        metrics = report["metrics"]
+        self.assertEqual(metrics["bold"]["joint_precision"], .8)
+        self.assertEqual(metrics["regular_weight"]["joint_precision"], 1.)
+        for key in ("positive_bold", "positive_regular_weight"):
+            self.assertEqual(metrics[key]["blank"], 0)
+            self.assertEqual(metrics[key]["joint_precision"], 1.)
+            self.assertEqual(metrics[key]["joint_f1"], 1.)
+
+    def test_scores_checked_before_float_rounding(self):
+        source = serial(self.rows)
+        for literal in (b"-1e-999", b"1.0000000000000001", b"1e-999", b"0.49999999999999999"):
+            audit, _ = p.align(self.refs, source.replace(b"0.5", literal, 1))
+            self.assertEqual(audit["malformed"], 1)
+            self.assertFalse(audit["complete"])
+        for literal in (b"0", b"1", b"0.5000", b"1e-200", b"0.9999999999999999"):
+            report, _ = p.evaluate(self.refs, source.replace(b"0.5", literal, 1))
+            self.assertTrue(report["audit"]["complete"])
+            json.dumps(report, allow_nan=False)
+
     def test_malformed_boxes_scores_and_unknown_fields(self):
         for change in (dict(score=True), dict(score=-.1), dict(score=1.1), dict(text="x y"),
                        dict(text=9), dict(confidence=.4), dict(box=[0, 0, False, 1]),
@@ -151,6 +177,7 @@ class EvidenceTests(unittest.TestCase):
                 patch.object(p, "generate", return_value=(self.images, manifest, labels)):
             stage, runs = Path(tmp) / "stage", Path(tmp) / "runs"
             p.prepare(stage)
+            runs.mkdir(mode=0o700)
             for wrong in ([], models * 2, [models[0]] * 2, [["../bad", "a" * 64]]):
                 with self.assertRaises(ValueError):
                     p.lock(stage, wrong)
@@ -159,7 +186,7 @@ class EvidenceTests(unittest.TestCase):
                 p.lock(stage, models)
             for index, (tag, checksum) in enumerate(models):
                 folder = runs / tag
-                folder.mkdir(parents=True)
+                folder.mkdir(mode=0o700)
                 raw = serial(self.rows if index == 0 else [dict(item, words=[]) for item in self.items])
                 info = dict(tag=tag, model_sha256=checksum, score_kind="ctc", input_sha256=p.MANIFEST,
                             predictions_sha256=p.digest(raw))
@@ -167,6 +194,14 @@ class EvidenceTests(unittest.TestCase):
                 (folder / "summary.json").write_bytes(p.encode(info))
             with self.assertRaises(ValueError):
                 p.score(stage, runs, "wrong")
+            runs.chmod(0o750)
+            with self.assertRaisesRegex(ValueError, "owner-only"):
+                p.score(stage, runs, lock)
+            runs.chmod(0o700)
+            (runs / ".git").touch()
+            with self.assertRaisesRegex(ValueError, "outside Git"):
+                p.score(stage, runs, lock)
+            (runs / ".git").unlink()
             for change in (dict(score_kind="wrong"), dict(input_sha256="wrong"),
                            dict(model_sha256=models[0][1]), dict(predictions_sha256="wrong")):
                 (folder / "summary.json").write_bytes(p.encode(dict(info, **change)))
@@ -192,6 +227,11 @@ class EvidenceTests(unittest.TestCase):
         from PIL import ImageChops
         pngs, manifest, refs = p.generate()
         self.assertEqual((len(pngs), p.digest(manifest), p.digest(refs)), (160, p.MANIFEST, p.REFERENCES))
+        gold = [json.loads(line) for line in refs.splitlines()]
+        self.assertEqual(sum(r["blank"] and r["style"]["bold"] for r in gold), 32)
+        for bold in (False, True):
+            positives = [r for r in gold if not r["blank"] and r["style"]["bold"] == bold]
+            self.assertEqual((len(positives), sum(len(r["words"]) for r in positives)), (64, 288))
         for index, _, slot, texts, style, _ in p.designs():
             (a, boxes), (b, changed), (bg, _) = p.render(index, texts, style)
             for i, box in enumerate(boxes):

@@ -2,6 +2,7 @@
 import argparse
 from collections import Counter, defaultdict
 from datetime import datetime, timezone
+from decimal import Decimal, InvalidOperation
 from fractions import Fraction
 from hashlib import sha256
 from io import BytesIO
@@ -228,8 +229,19 @@ def unique(pairs):
 
 
 def parse(raw):
-    return json.loads(raw.decode("utf-8"), object_pairs_hook=unique,
-                      parse_constant=lambda _: require(False, "Nonfinite JSON number"))
+    try:
+        return json.loads(raw.decode("utf-8"), object_pairs_hook=unique, parse_float=Decimal,
+                          parse_constant=lambda _: require(False, "Nonfinite JSON number"))
+    except InvalidOperation:
+        raise ValueError("Invalid JSON number") from None
+
+
+def probability(value):
+    # Check the exact decimal before binary conversion. Reject underflow and
+    # rounding that could change the score or move a word into another bin.
+    if type(value) not in (int, float, Decimal) or not 0 <= value <= 1:
+        return False
+    return not isinstance(value, Decimal) or value == Decimal(str(float(value)))
 
 
 def valid_word(word, width, height):
@@ -238,7 +250,7 @@ def valid_word(word, width, height):
     text, box, score = word["text"], word["box"], word["score"]
     return (isinstance(text, str) and len(text) <= 256
             and not any(c.isspace() or unicodedata.category(c).startswith("C") for c in text)
-            and type(score) in (int, float) and 0 <= score <= 1
+            and probability(score)
             and isinstance(box, list) and len(box) == 4 and all(type(x) is int for x in box)
             and 0 <= box[0] < box[2] <= width and 0 <= box[1] < box[3] <= height)
 
@@ -279,7 +291,7 @@ def align(refs, raw):
         if (row.keys() != {*IDENTITY, "words"} or not isinstance(words, list) or len(words) > 256
                 or any(not valid_word(w, ref["width"], ref["height"]) for w in words)):
             return "malformed", []
-        return "ok", [dict(w, text=nfc(w["text"])) for w in words]
+        return "ok", [dict(w, text=nfc(w["text"]), score=float(w["score"])) for w in words]
 
     aligned = [status(r) for r in refs]
     audit.update(state for state, _ in aligned)
@@ -451,10 +463,15 @@ def evaluate(refs, raw):
         for name, located, correct in row["scripts"]:
             scripts[name].update(gold=1, located=int(located), localized_exact=int(correct))
         style = ref["style"]
+        weight = "bold" if style["bold"] else "regular_weight"
         for group in ("all", "blank" if ref["blank"] else "positive", ref["category"], style["face"],
                       "small" if style["small"] else "regular_size", "faint" if style["faint"] else "clear",
-                      "bold" if style["bold"] else "regular_weight"):
+                      weight):
             groups[group].update(row["counts"])
+        # The 32 blank controls accompany bold lines only. Compare positive
+        # precision and F1 on text-bearing lines for both weights.
+        if not ref["blank"]:
+            groups["positive_" + weight].update(row["counts"])
     changed, outcomes = edits(refs, results)
     report = dict(audit=audit, metrics={k: summary(v) for k, v in groups.items()},
                   scripts=dict(scripts), calibration=calibration(scores), edits=changed)
@@ -515,12 +532,13 @@ def lock(stage, models):
 
 def score(stage, runs, lock_sha):
     refs = check(stage)
+    private(runs)
     raw = read(stage / "lock.json")
     require(digest(raw) == lock_sha, "Wrong lock digest")
     frozen = parse(raw)
     models = frozen["models"]
     require(frozen == dict(protocol(models), created=frozen["created"]), "Changed protocol or models")
-    require(not runs.is_symlink() and {p.name for p in runs.iterdir() if p.is_dir()} == {t for t, _ in models},
+    require({p.name for p in runs.iterdir() if p.is_dir()} == {t for t, _ in models},
             "Run directories must match the lock")
     evidence, predictions = {}, {}
     for tag, model_sha in models:
