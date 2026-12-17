@@ -127,7 +127,7 @@ def iou(a, b, width, height):
     return _iou(_region(a, width, height), _region(b, width, height))
 
 
-def _edges(gold, predictions):
+def _edges(gold, predictions, links=None):
     # End events precede starts at the same x. A shared edge has no area.
     events = []
     for side, regions in enumerate((gold, predictions)):
@@ -145,9 +145,13 @@ def _edges(gold, predictions):
         for k, other in active[1-side].items():
             if top >= other.bounds[3] or bottom <= other.bounds[1]:
                 continue
-            value = _iou(region, other, eligible_only=True)
+            j, ref = (i, k) if side else (k, i)
+            value = _iou(region, other, eligible_only=links is None)
+            # r = I/(A+B-I). Compare 2*I to min(A, B) with exact arithmetic.
+            if links is not None and (2*value*(region.area2+other.area2)
+                                      >= (1+value)*min(region.area2, other.area2)):
+                links.append((j, ref))
             if 2*value.numerator >= value.denominator:
-                j, ref = (i, k) if side else (k, i)
                 edges[j][ref] = value
         active[side][i] = region
     return edges
@@ -259,3 +263,18 @@ def match(gold, predictions, width, height):
     refs = [_region(points, width, height) for points in gold]
     proposed = [_region(points, width, height) for points in predictions]
     return _assign(_edges(refs, proposed))
+
+
+def match_and_links(gold, predictions, width, height):
+    """Return primary matches and all pairs covering at least half the smaller polygon.
+
+    The second tuple is for detecting potential splits, merges and duplicates.
+    Neither ordering nor assignment of a primary match depends on those links.
+    """
+    _dimensions(width, height)
+    if not all(isinstance(side, (list, tuple)) for side in (gold, predictions)):
+        raise ValueError("Expected two sequences of polygons")
+    refs = [_region(points, width, height) for points in gold]
+    proposed = [_region(points, width, height) for points in predictions]
+    links = []
+    return _assign(_edges(refs, proposed, links)), tuple(sorted(links))
