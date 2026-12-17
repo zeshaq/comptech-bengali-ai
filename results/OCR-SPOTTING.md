@@ -82,3 +82,84 @@ Neither prompt provides native Reader JSON, scored word positions or a
 crop-version echo. A line polygon or a region cut from a reference cannot
 supply these missing outputs. Both checkpoints remain evaluation-only
 under [Gateway policy](../docs/MODEL-OPERATIONS.md).
+
+## Results
+
+**The printed base found 106 of 120 lines and cells.** It read 102
+exactly on the first pass and 103 after rereading its own locations.
+Rereading added 13.70 seconds without improving the number of correct
+pages. Giving the same model all 120 reference regions instead yielded
+118 exact readings. Finding the regions accounts for most of the gap
+on this small invented set.
+
+The protocol, runner and scorer were frozen at `c56f251`. Both
+checkpoints ran on the same L40S with the standard offline
+[configuration](../docs/OCR-BENCH.md). Each row below includes missed
+regions in its denominators. The three text columns give counts of
+correctly located and transcribed lines. Reference crops are an
+oracle control, unavailable to a real page reader.
+
+| Parent | Kind | Regions | Located | Native exact | Reread exact | Reference crop exact |
+| --- | --- | ---: | ---: | ---: | ---: | ---: |
+| Base | Paragraphs | 30 | 30 | 29 | 30 | 30 |
+| Base | Mixed | 30 | 30 | 27 | 27 | 28 |
+| Base | Grid cells | 36 | 24 | 24 | 24 | 36 |
+| Base | Tilted | 24 | 22 | 22 | 22 | 24 |
+| **Base** | **All text** | **120** | **106** | **102** | **103** | **118** |
+| v1 | Paragraphs | 30 | 28 | 27 | 24 | 29 |
+| v1 | Mixed | 30 | 23 | 2 | 4 | 8 |
+| v1 | Grid cells | 36 | 20 | 10 | 13 | 28 |
+| v1 | Tilted | 24 | 11 | 10 | 10 | 22 |
+| **v1** | **All text** | **120** | **82** | **49** | **51** | **87** |
+
+| Parent and pass | Correct text pages / 24 | Grapheme edits / 1,842 | GER |
+| --- | ---: | ---: | ---: |
+| Base native | 17 | 154 | 8.360% |
+| Base reread | 17 | 155 | 8.415% |
+| Base reference | 22 | 4 | 0.217% |
+| v1 native | 6 | 580 | 31.488% |
+| v1 reread | 3 | 579 | 31.433% |
+| v1 reference | 10 | 83 | 4.506% |
+
+All retained polygons matched distinct regions. The base missed 14
+and v1 missed 38. The average IoU of matched polygons was 0.918 and
+0.885 respectively. Neither model had an extra region, duplicate or
+inversion among accepted proposals (199 and 139 ordered pairs).
+Failed pages contribute no proposals. Three six-cell grids for base
+and four for v1 stopped after the first row. On complete grids, both models
+located the two repeated cells separately.
+
+The base returned nothing for two blanks and non-alphanumeric output
+without locations on the other two. v1 returned alphanumeric text
+without locations on all four blanks. These counts are the same before
+and after trimming. v1 also emitted an invalid answer for one tilted
+page and exhausted the 512-token cap on a mixed page. None of the 428
+crop readings across both models was empty or capped.
+
+A descriptive check after scoring compared decimal sequences on matched
+lines. The base changed none of 54 digit-bearing references on its
+initial pass and changed one digit sequence on reread. v1 changed
+30 of 43 initially, including 26 changes that preserved the decimal
+values. On reread it changed 25, including 19 with unchanged values.
+Reference crops had one change for the base and 30 for v1 among 66 lines.
+This comparison conditions on detection and ignores separators.
+The primary scores count digit-script changes as errors.
+
+## Runtime
+
+| Parent and pass | Calls | Input tokens | Generated tokens | Seconds |
+| --- | ---: | ---: | ---: | ---: |
+| Base native | 28 | 23,464 | 2,467 | 21.09 |
+| Base reread | 106 | 18,509 | 1,615 | 13.70 |
+| Base reference | 120 | 21,057 | 1,772 | 16.78 |
+| v1 native | 28 | 23,464 | 2,517 | 20.33 |
+| v1 reread | 82 | 14,465 | 1,277 | 11.27 |
+| v1 reference | 120 | 21,057 | 1,773 | 15.68 |
+
+Warm two-pass totals were 34.79 seconds for base and 31.60 for v1.
+They processed different numbers of crops. Page p95 was 1.144 and
+1.155 seconds, crop p95 including reference controls 0.185 and 0.192.
+Peak allocated / reserved MiB were 1,874 / 1,990 and 1,883 / 2,036 for
+pages and 1,779 / 1,846 and 1,778 / 1,848 for crops. These are single
+runs alongside other work on the second card. No Gateway calls, serving
+benchmarks or policy changes were made.
