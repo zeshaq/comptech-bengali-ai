@@ -11,7 +11,10 @@ from unittest.mock import patch
 
 try:
     import numpy as np
-    import hand_observe74 as h
+    if __package__:
+        from . import hand_observe74 as h
+    else:
+        import hand_observe74 as h
 except ModuleNotFoundError as exc:
     if exc.name not in {"numpy", "regex"}:
         raise
