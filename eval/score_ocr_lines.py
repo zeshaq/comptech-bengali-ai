@@ -17,6 +17,7 @@ import bench_ocr as bench
 GRAPH_RUNNER = "27b4a23821fb147a3635fdbe8810bd50c68f3fff0b3ef1b8bcf7f972b1c82aba"
 SPOTTING_RUNNER = "57413971bad265c7f5f0bacc8eb5e7f57cefc0e05b196ec7051d6438760554fb"
 OFFSET_RUNNER = "b018fffbb8ac3cee2716cc6b8be7a170cd093e546c257304e86dcc6433432393"
+CPU_RUNNER = "0fd229fbdb1f37fd3751af449fd8f748297a808c3839683227468a50b6f49011"
 UNTRIMMED = "dfcac7c6bb47abeec62950342f6f6ca86483deeef7ac7453109514df90f1e5e7"  # 5ea3074
 TRIMMED = "511bfd4720fd01fac3f1f833b71eb8cb724126ebb30d2692e9a1568e8eb9c6d5"  # f8c3cd8
 
@@ -107,13 +108,48 @@ def check_offsets(summary, batches, rows):
         raise ValueError("Unexpected vision offsets or patch counts")
 
 
+def check_cpu(summary, manifest, rows, batches):
+    """Accept only the isolated workstation recipe. Never substitute it for a GPU control."""
+    import bench_ocr_cpu as cpu
+
+    fixed = dict(cpu.SOFTWARE, device="cpu", threads=cpu.THREADS, interop_threads=1,
+                 batch_size=cpu.SIZE, text_attention="sdpa", vision_attention="sdpa",
+                 mrope_section=[16, 24, 24], script_sha256=CPU_RUNNER, loader_sha256=UNTRIMMED)
+    if "adapter_sha256" in summary:
+        fixed["adapter_script"] = cpu.ADAPTER
+    keys = set(fixed) | {"repo", "revision", "prompt", "decode", "seed", "dtype", "input_sha256",
+                         "timestamp", "load_seconds", "peak_rss_kib", "empty", "truncated", "warmup",
+                         *bench.summarize(batches)}
+    if "adapter_sha256" in summary:
+        keys.add("adapter_sha256")
+    if (cpu.digest(cpu.__file__) != CPU_RUNNER or cpu.digest(bench.__file__) != UNTRIMMED
+            or summary.keys() != keys or any(summary[k] != v for k, v in fixed.items())
+            or type(summary["peak_rss_kib"]) is not int or summary["peak_rss_kib"] < 1
+            or not math.isfinite(summary["load_seconds"]) or summary["load_seconds"] <= 0):
+        raise ValueError("Unexpected workstation runtime")
+    cpu.validate(manifest)
+    fields = {"id", "img", "image_sha256", "engine", "revision", "hyp", "raw_hyp",
+              "tokens", "prompt_tokens", "truncated"}
+    if any(row.keys() != fields for row in rows):
+        raise ValueError("Unexpected workstation record fields")
+    warm = summary["warmup"]
+    if (not isinstance(warm, dict) or any(warm.get(k) != batches[0][k]
+                                         for k in ("n", "padded_input_width", "tokens"))
+            or not 0 < warm["generate_seconds"] <= warm["seconds"] < math.inf):
+        raise ValueError("Inconsistent workstation warmup")
+
+
 def load_run(directory, manifest, *, allow_trimmed=False, allow_adapter=False, allow_experiment=False,
-             adapter_parents=("v1",), spotting=False, allow_offsets=False):
+             adapter_parents=("v1",), spotting=False, allow_offsets=False, cpu=False):
     summary = json.loads((directory / "summary.json").read_text(encoding="utf-8"))
     rows = read_rows(directory / "predictions.jsonl")
     trimmed = summary["script_sha256"] == TRIMMED
     prompt, decode = bench.PROMPT, bench.DECODE
-    if spotting:
+    if cpu:
+        if (summary["script_sha256"] != CPU_RUNNER or spotting or allow_offsets
+                or allow_experiment or allow_trimmed):
+            raise ValueError("Expected a dedicated CPU run")
+    elif spotting:
         if (summary["script_sha256"] != SPOTTING_RUNNER or summary.get("loader_sha256") != UNTRIMMED
                 or summary["batch_size"] != 1 or "adapter_sha256" in summary or "decode_experiment" in summary):
             raise ValueError("Unexpected spotting run")
@@ -160,6 +196,8 @@ def load_run(directory, manifest, *, allow_trimmed=False, allow_adapter=False, a
         raise ValueError("Prediction totals disagree with the run summary")
     batches = read_rows(directory / "batches.jsonl")
     check_batches(summary, rows, batches, trimmed)
+    if cpu:
+        check_cpu(summary, manifest, rows, batches)
     if allow_experiment or spotting or allow_offsets:
         check_experiment(summary, rows, batches)
     if "vision_offsets" in summary:
