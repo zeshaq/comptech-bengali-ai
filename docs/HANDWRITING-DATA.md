@@ -11,9 +11,14 @@ identifiers or predicted readings in Git.
 | Collection | Verification and use |
 | --- | --- |
 | [BPS2025 v3](https://data.mendeley.com/datasets/mt6jfkxprj/3) | CC BY 4.0. The 24,398 raw JPEGs, 24,398 processed PNGs and report matched the project copy by path and SHA-256. The renderer uses the raw images. Follow the [sheet exclusions](../results/BPS-GLYPH-AUDIT.md) before training on composites. |
-| [BanglaLekha-Isolated v2](https://data.mendeley.com/datasets/hf6sf8zrkc/2) | CC BY 4.0. Of 166,105 local PNGs, only the ten numeral classes were inventoried for the [numeral study](../results/BANGLALEKHA-NUMERALS.md). It used 800 disjoint forms for scoring only. Filenames contain personal attributes. Use content-based IDs and keep the spreadsheet out of the study. |
+| [BanglaLekha-Isolated v2](https://data.mendeley.com/datasets/hf6sf8zrkc/2) | CC BY 4.0. Of 166,105 local PNGs, only the ten numeral classes were inventoried. The [first study](../results/BANGLALEKHA-NUMERALS.md) used 800 forms. The [transfer check](../results/BANGLALEKHA-TRANSFER.md) reserves another 500 disjoint forms. Both are scoring only. Filenames contain personal attributes. Use opaque IDs and keep the spreadsheet out of the study. |
 | [Bongabdo](https://archive.ics.uci.edu/dataset/894/bongabdo) | CC BY 4.0. All 111 scans, 111 transcripts and the metadata file matched the UCI release. Keep this [page transfer check](../scan-service/eval/BONGABDO.md) independent of training and model selection. The inference job sees anonymous crops only. |
-| [BN-HTRd v4](https://data.mendeley.com/datasets/743k6dm543/4) | CC BY 4.0. This project source is separate from the six Desktop collections. Use the [physical page checks](../results/BN-CROP-AUDIT.md) for line training and validation. A held page does not imply a held author or unseen wording. |
+| [BN-HTRd v4](https://data.mendeley.com/datasets/743k6dm543/4) | CC BY 4.0. This project source is separate from the six Desktop collections. Use the [physical page checks](../results/BN-CROP-AUDIT.md) for line training and validation. A held page does not imply a held author or unseen wording. Reserve [seven unused pages](../results/BN-UNUSED-PAGES.md) in two folders for a separate diagnostic. |
+
+The [historical document lines](../results/HISTORICAL-LINES.md) come
+from existing project fixtures. Only the workstation CPU comparison
+uses them. Keep their images, references, per-sample hashes and raw
+model readings on that machine and out of Git.
 
 ## Collections left out
 
