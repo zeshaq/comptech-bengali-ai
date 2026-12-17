@@ -38,6 +38,8 @@ device before any new work.
   Its transfer check uses prelocated synthetic fields composed from real
   handwriting. For [original line model tests](../finetune/hand_lines/PILOT.md)
   use the reserved training-internal folders and label-overlap analysis.
+  Keep [logical character order](../results/HAND-LINES.md) for the
+  next decoding study. All six fits remain offline.
 * Before training, check the [source inventory](HANDWRITING-DATA.md),
   [BPS sheet exclusions](../results/BPS-GLYPH-AUDIT.md) and
   [BN-HTRd audit](../results/BN-CROP-AUDIT.md).

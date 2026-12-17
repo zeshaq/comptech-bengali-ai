@@ -12,6 +12,7 @@ The [roadmap](../docs/ROADMAP.md) links these findings to product decisions.
 | Question | Evidence |
 | --- | --- |
 | Which handwriting examples are reliable? | [Source-page audit](BN-CROP-AUDIT.md) verifies 13,571 crop origins and identifies a leak into the historical training set. [Reconstruction](BN-WRITER9-SENSITIVITY.md) explains 13 empty answers. The [BPS glyph audit](BPS-GLYPH-AUDIT.md) identifies four compromised training sheets. [Numeral inspection](BPS-TRAINING-QUALITY.md) measures how often marks recur. [Paired removal](BPS-MARK-SENSITIVITY.md) isolates 13 detached components. |
+| Does changing Bengali sign order help? | [Six original handwriting models](HAND-LINES.md) tied on aggregate grapheme error across 702 internal lines. Moving vowel signs reduced conjunct recall. |
 | Can a small adapter read handwritten numbers? | [LoRA training and interference](OCR-ADAPTER-TRIALS.md) and [independent Bengali numerals](BANGLALEKHA-NUMERALS.md) report exact script matches and remaining errors. |
 | How well do real handwritten pages read? | [Bongabdo page comparison](BONGABDO-PAGES.md) reports two layout methods and two frozen models on 111 scans. The [seven-model comparison](BONGABDO-SEVEN.md) fixes those layouts to measure transfer. |
 | Can geometry changes explain handwriting errors? | [Source crops versus automatic pages](BN-DEVELOPMENT-LAYOUT.md) accounts for extra and missed crops. [Batch-order controls](BN-ORDER-CONTROLS.md) isolates reordering and singleton effects. |

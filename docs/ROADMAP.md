@@ -168,6 +168,9 @@ evidence contract disabled.
   on matched positives and distractors, including a single letter mixed
   into a number. In a separate [line study](../finetune/hand_lines/DATA.md)
   reserve eight training folders and distinguish familiar wording.
+  [Reordering left vowels](../results/HAND-LINES.md) reduced conjunct
+  recall by 1.55 points on 564 less familiar lines. Keep logical order
+  and check alternative decoding against the original greedy readings.
   [Token probabilities](../results/OCR-TOKEN-DIAGNOSTIC.md) missed
   wrong values even at 0.99. Report risk at each coverage level by
   document type before deciding whether to propose a review rule.
