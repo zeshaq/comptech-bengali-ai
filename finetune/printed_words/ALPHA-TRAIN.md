@@ -101,3 +101,20 @@ metadata. Sorted LF-terminated digests in `values.sha256`,
 `labels.sha256`, `families.sha256` and `images.sha256` support future
 exclusions. Source PNGs are rendered in memory and discarded. No raw
 data or arrays enter version control.
+
+### Font preflight before rasterization
+
+HarfBuzz reported no glyph for any of the 52 ASCII letters in any
+of the four Noto Bengali files. Keep both kinds of digit in those files
+as in the numeral training supplement. Use the corresponding explicit
+Noto Latin file for the substituted letter alone. Match family, weight,
+size and baseline. Fail if the font digest changes or any glyph is
+missing. This pairing makes the treatment dependent on the chosen
+font companions. The four face and weight conditions remain fixed.
+
+| Letter face | SHA-256 |
+| --- | --- |
+| Noto Sans Regular | `89c3c497f618fdaa0b2d1e98fef93582f28c71debd2c4a8cdf41f190ced2909d` |
+| Noto Sans Bold | `e83493c945848ecd4a9ad0f6d19164541a0d3e23a9c952304a00a46e00272ac5` |
+| Noto Serif Regular | `9d7583b7dc9e812afd32a14280c5cac3160012efe50c8d08938f4fea266ff67f` |
+| Noto Serif Bold | `0af0ff2be8f84910fb21ec5fe1b6b7395e3073250502a334baf6ca2f860c88fe` |
