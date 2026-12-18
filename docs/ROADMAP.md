@@ -64,6 +64,7 @@ checks. Keep the original reading available to both callers.
 | [Native JSON](../results/GEMMA-GUARD.md) | All Comptech schema outputs parsed. On a [matched subset](../results/CLAUDE-SCHEMA.md) of 30 sources, local rules passed 18 groups, Sonnet 17, Google 11, Comptech eight and Haiku three. | In 200 cases requiring abstention, those methods asserted a line 22, 14, 47, 78 and 137 times respectively. Only invented text was used. |
 | [Learning line roles](../results/ROLE71.md) | On new receipt wording the learned ensemble passed 13/96 four-page groups, the rules three, Google 22 and Comptech 14. | The ensemble removed 134 false claims and introduced 82. It made more mistakes on conflicts and duplicate current claims. |
 | [Reader and Gateway](../results/READER-BODY-PROBE.md) | Both caller identities passed the signed local exercise with scripted answers. The [response inventory](READER-NATIVE-SHAPES.md) separates envelope acceptance, usage and content validation. | No approved private vision release. Neither PaddleOCR checkpoint supplies the required scored word positions. |
+| [Amount assignment](../results/READER-ROLE99.md) | Reversing both label channels silently assigned 24 of 24 distinct amounts to the other role. Each numeric comparison agreed. | Known row bounds withheld all 24. Check form revision, missing fields and caller review independently. |
 
 On [six Reader pages](../results/OCR-LAYOUT-AND-LOAD.md), the base
 model made eight mixed-line edits across ten lines with whole-page input.

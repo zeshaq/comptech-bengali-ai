@@ -190,6 +190,11 @@ reached observed status in this small replay. In a separate
 function returned nine readings on 3,072 amounts. It returned none
 on any of the 306 Marks mistakes across three fits. Treat withheld
 answers separately from verified agreements and disagreements.
+In a [two-row scripted replay](../results/READER-ROLE99.md), numeric
+comparison agreed with all 24 distinct amounts attached to the wrong
+role when both text channels swapped labels. Preserve the anchor,
+line transcript, value occurrence and form revision. Use caller-supplied
+regions only when the layout is known. Count withheld fields separately.
 
 | Snapshot | Evidence and action |
 | --- | --- |
