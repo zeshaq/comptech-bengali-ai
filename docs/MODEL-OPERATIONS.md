@@ -46,6 +46,10 @@ device before any new work.
   amounts but hurt simple decimals, digit strings and both word controls.
   Preserve plain-number and code controls during compression practice.
   Even three high scores agreed on a wrong value after fine-tuning.
+  [Two new number readers](../results/VERIFY96.md) confirmed
+  8,556 correct amounts in 9,216 attempts and supplied a correct
+  alternative for 264 errors. The networks agreed on five out-of-scope
+  code images. Retain the original evidence and keep this check offline.
   [Practicing alphanumeric codes](../results/PRINTED-ALPHA.md) improved
   multi-letter fields but lost three correct ordinary digit sequences
   per fit. Keep the original reader and the numeric controls.

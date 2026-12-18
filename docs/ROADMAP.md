@@ -125,10 +125,12 @@ cells. The [scorecard and protocols](../results/README.md) retain both.
   but joined six previously correct pairs. [Checking twelve readings](../results/REVIEW81.md)
   left 53 numeric errors unflagged on 27 bands. A [separate estimate
   of numeric regions](../results/SUPPORT91.md) reduced errors from 35
-  to 15 on a fresh panel but lost 96 correct automatic pages. Compare
-  complete second readings on new fields and retain negative controls
-  for unsupported codes and multiple numbers. Keep the full
-  reading separate from any suggestions or referrals.
+  to 15 on a fresh panel but lost 96 correct automatic pages.
+  [Two whole-field readers](../results/VERIFY96.md) confirmed 8,556
+  of 9,216 amount attempts. They still offered numbers on five code
+  images. Test codes that differ from numbers by a single letter,
+  and count any correct numbers lost when withholding those offers.
+  Keep the full reading separate from suggestions or referrals.
   [Extra Latin practice](../results/PRINTED-RETENTION.md) helped
   retain ordinary words. [Single-letter training](../results/PRINTED-ALPHA.md)
   improved recognition of multi-letter codes. Compare [typefaces and
