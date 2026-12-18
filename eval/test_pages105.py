@@ -61,6 +61,7 @@ class Tokens(unittest.TestCase):
         self.assertEqual(dict(census), CENSUS)
 
     def test_each_rule_changes_exactly_what_the_protocol_names(self):
+        self.assertEqual(p.LETTERS, "ACEFHKMNPRTUWXY")
         seen = Counter()
         for old, new in zip(self.old, self.new, strict=True):
             for x, y in zip(flat(old), flat(new), strict=True):

@@ -122,10 +122,13 @@ with `eval/pages105.py` and `test_pages105.py`.
 
 The raw section of the second score file is identical to the first, and
 content validation changed no count. Every figure in the result tables
-was checked mechanically against the score files. The notes under
-"What went wrong" come from a private per-word listing. The independent
-review of this harness and report is still owed. No reviewer was
-available on the day.
+was checked by script against the score files. The notes under
+"What went wrong" come from a private per-word listing. No reviewer
+was available before the lock. After the read, one independent review
+of the harness found no wrong number or protocol mismatch, and one of
+this report found no wrong number, overclaim or inconsistency in the
+figures it could reach. It could not reach the per-label table, which
+rests on the script check.
 
 ## Open questions for a separate request
 
