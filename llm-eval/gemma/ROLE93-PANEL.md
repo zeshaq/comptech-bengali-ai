@@ -4,8 +4,12 @@ This is a synthetic, evaluation-only language panel for receipts in Bangladesh.
 An AI assistant wrote and proofread the phrases from a task specification in
 an isolated worktree based on `592b441`. The authoring pass used no existing
 lexica, training examples, prior generators, real receipts or model results.
-There has been no independent human language review. Common receipt vocabulary
-may overlap with other sources.
+A separate language review preceded training and inference. It led to
+clarifications in seven families of the initial panel at `2ec6b5e6`. Families
+9 and 69 now state cancellation explicitly. Families 36, 41, 45, 55 and 63
+now distinguish the full purchase charge from merchandise subtotals or
+outstanding balances. These are one-based positions across the entire panel.
+There is no claim of human validation or of vocabulary disjointness.
 
 ## Reading a family
 
@@ -57,7 +61,7 @@ print(hashlib.sha256((payload + "\n").encode("utf-8")).hexdigest())
 PY
 ```
 
-The canonical UTF-8 payload includes one final LF and occupies 55,098 bytes.
-Its SHA-256 is `9e72e0ae376871bf4a085ec72f7e089aa9bc2bfe7c190853efdaadf93330bf62`.
+The canonical UTF-8 payload includes one final LF and occupies 55,368 bytes.
+Its SHA-256 is `9ee26213eb392518c64d9397cffe2d426a9ad48ad387104322c648ab9e9948aa`.
 The tests check structure, pairing, text constraints, uniqueness, fresh return
 values and this digest. They cannot verify the meaning of the Bengali.

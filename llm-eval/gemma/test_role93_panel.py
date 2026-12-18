@@ -8,7 +8,7 @@ import unicodedata
 import role93_panel as panel
 
 
-SHA256 = "9e72e0ae376871bf4a085ec72f7e089aa9bc2bfe7c190853efdaadf93330bf62"
+SHA256 = "9ee26213eb392518c64d9397cffe2d426a9ad48ad387104322c648ab9e9948aa"
 
 
 class PanelTest(unittest.TestCase):
