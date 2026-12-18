@@ -2,22 +2,31 @@
 
 ## Resume here · 19 December 2026
 
-[Pages 104](../results/PAGES104.md) is complete on branch `codex/pages104`.
-It was the suggested printed baseline from 18 December. On 48 invented
-pages in four new layouts the scratch reader placed and read 1,881 of
-1,889 words from the original and 1,880 from a JPEG copy. All 408
-numeric words were exact. Only 41 and 40 pages were complete. The
-panel has been read once. Any further read needs a new protocol.
+Two printed page studies are complete on branch `codex/pages105`, which
+contains `codex/pages104`. Each panel has been read once. Any further
+read needs a new protocol.
 
-**Suggested next task.** Choose one of the open questions in that
-report as a separate request. The most direct is the same four layouts
-with mixed-script tokens, letters in codes and a harder capture, since
-those caused the earlier numeric failures. Keep the models unchanged.
-No training job or deployment needs to be resumed.
+| Study | Result |
+| --- | --- |
+| [Pages 104](../results/PAGES104.md) | On 48 invented pages in four new layouts the scratch reader placed and read 1,881 of 1,889 words from the original and 1,880 from a JPEG copy. All 408 numeric words were exact. Only 41 and 40 pages were complete. |
+| [Pages 105](../results/PAGES105.md) | On the same pages with a script switch or letters inside numeric tokens, 355 and 358 of 408 numeric words were exact. 36 and 35 pages carried a silent numeric error. Controls and ordinary words were unchanged. Every switched-token error exchanged Bengali and ASCII zero, or ASCII 8 and Bengali ৪. |
 
-Local Qwen sessions can do the reading, lookups, test drafts and
-reviews for a study. Write or closely review anything that defines a
-measurement yourself.
+**Owed.** One independent review of the Pages 105 harness and report,
+and an independent read of the Pages 104 report. The figures in both
+reports were checked mechanically against the private score files.
+
+**Suggested next task.** Measure a referral rule for numeric readings
+that mix digit scripts or put a lookalike digit beside a letter or a
+script change. Fit nothing on these two panels. Use a new panel and
+count both the errors caught and the correct words referred. Ask Reader
+and its callers whether a script switch inside one number occurs in
+real documents. Keep the models unchanged. No training job or
+deployment needs to be resumed.
+
+The lab's first GPU host is reserved for this project. Local Qwen
+sessions can do the reading, lookups, test drafts and reviews for a
+study when their server is up. Write or closely review anything that
+defines a measurement yourself.
 
 ## Previous checkpoint · 18 December 2026
 
