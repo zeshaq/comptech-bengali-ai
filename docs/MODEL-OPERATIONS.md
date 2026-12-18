@@ -170,8 +170,11 @@ The [receipt field replay](../results/READER-FIELDS92.md) reproduced
 every archived word and line score in the extracted evidence. Reader
 withheld four invalid amounts and 29 ambiguous dates. The optional
 amount check added issues to 31 correct totals. No erroneous value
-reached observed status in this small replay. Measure sensitivity
-on plausible wrong amounts before drawing conclusions about safety.
+reached observed status in this small replay. In a separate
+[field comparison](../results/READER-AMOUNT94.md) Reader's shape
+function returned nine readings on 3,072 amounts. It returned none
+on any of the 306 Marks mistakes across three fits. Treat withheld
+answers separately from verified agreements and disagreements.
 
 | Snapshot | Evidence and action |
 | --- | --- |
