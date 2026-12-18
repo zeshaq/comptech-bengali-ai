@@ -27,7 +27,8 @@ single read on 19 December 2026. Nothing was rerun.
 Resampling pages gives 95% intervals for words of 98.72–99.49% at 0.8,
 95.32–97.03% at 1.0, 84.65–92.11% at 1.2 and 40.45–54.50% at 1.6, and
 for silent pages of 0.00–10.42%, 41.67–70.83%, 60.42–85.42% and
-72.92–93.75%. Referrals are zero by construction. At the stage Reader
+72.92–93.75%. No page was withheld at preparation. Referrals are zero
+by construction. At the stage Reader
 covered every line in every arm and split, merged or added none.
 
 | Blur radius | Words lost and gained against the original | Lines lost and gained | Complete pages lost and gained | Digit sequences lost and gained | Words not located | Extra words emitted |
@@ -49,6 +50,9 @@ comma read as a full stop loses the exact word and keeps the sequence.
 | Digit sequence changed | 0 | 7 | 34 | 147 |
 | Number split | 0 | 0 | 20 | 53 |
 | Number not located | 0 | 0 | 16 | 40 |
+| Zero gained or lost | 0 | 1 | 3 | 19 |
+| Sign or mark changed | 0 | 0 | 0 | 25 |
+| Digit read as a letter | 0 | 0 | 1 | 17 |
 | Extra numeric words emitted | 0 | 0 | 46 | 220 |
 
 One word can have more than one cause. No arm below 0.8 had any.
@@ -89,16 +93,17 @@ With those five withheld, 836 words and 215 numbers were exact and 40
 pages still carried a silent numeric error. All other figures in this
 report are the raw reading.
 
-**The controls repeated.** Every count of the original arm equals
-Pages 104, and every count at 1.2 pixels equals the `blur` arm of
-[Pages 107](PAGES107.md), on identical crops.
+**The controls repeated.** By a script comparison of the score files,
+every count of the original arm equals Pages 104 and every count at
+1.2 pixels equals the `blur` arm of [Pages 107](PAGES107.md), on
+identical crops.
 
 ## What went wrong
 
 * **Commas.** A comma was read as a full stop twice at 0.8 pixel, 31
   times at 1.0, 42 times at 1.2 and 49 times at 1.6. It is the first
-  numeric failure and it turns a thousands separator into a decimal
-  point.
+  numeric failure. A caller that takes the comma as a thousands
+  separator would take the result as a decimal point.
 * **Digits.** Bengali ৩ was read as ০ eight times at 1.0 pixel, 13
   times at 1.2 and 28 times at 1.6. No other digit confusion appeared
   below 1.2.
@@ -116,7 +121,7 @@ Pages 104, and every count at 1.2 pixels equals the `blur` arm of
 * Smaller type failed sooner, and serif regular failed sooner than
   sans regular. Sans regular was unchanged from 0.6 to 1.0 pixel while
   serif regular lost 30 words between 0.8 and 1.0.
-* Content validation is not a blur detector. It rejected nothing
+* Content validation did not detect blur here. It rejected nothing
   until the reading had already collapsed.
 * A radius in pixels means something only at this panel's type sizes.
   The size bands are confounded with layout. A Gaussian blur of a clean
@@ -143,8 +148,11 @@ with `eval/pages108.py` and `test_pages108.py`.
 
 An independent reviewer checked the harness before the lock and found
 no wrong number, leak or protocol mismatch. Every figure in the result
-tables was checked by script against the score files. The notes under
-"What went wrong" come from a private per-word listing.
+tables was checked by script against the score files. After the read
+an independent review of this report found no wrong number. The cause
+rows and the withheld count it asked for were added and three
+sentences narrowed. The notes under "What went wrong" come from a
+private per-word listing.
 
 ## Open questions for a separate request
 
