@@ -67,7 +67,7 @@ def prepare(stage, folder, pin, out, panel=None):
             and (stage == "train") == (panel is not None), "Unexpected reference or output")
     src = store.sources()
     items = roster(folder, pin, stage)
-    targets = labels(folder.parent, panel, items) if panel else None
+    targets = labels(folder.parent, panel, items) if panel is not None else None
     out.mkdir(mode=0o700)
     with (out/"bands.u8").open("xb") as fd:
         for item in items:

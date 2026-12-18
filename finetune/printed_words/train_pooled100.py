@@ -13,7 +13,7 @@ import os
 from pathlib import Path
 import resource
 import sys
-from time import monotonic
+from time import monotonic, process_time
 import warnings
 
 if __name__ == "__main__":
@@ -143,7 +143,9 @@ def restore(root, pin):
             and meta["sources"] == sources() and meta["environment"] == settings()
             and meta["frozen"] == store.FROZEN and all(data.pin(meta[k]) for k in ("arrays", "inputs", "features"))
             and len(meta["batch_seconds"]) == meta["n"]//store.BATCH and all(map(positive, meta["batch_seconds"]))
-            and positive(meta["seconds"]) and positive(meta["process_seconds"]), "Wrong classifier receipt")
+            and all(positive(meta[k]) for k in ("seconds", "process_seconds", "linear_seconds"))
+            and meta["seconds"] >= math.fsum(meta["batch_seconds"])+meta["linear_seconds"],
+            "Wrong classifier receipt")
     model = data.read(root/"model.json", meta["files"]["model.json"])
     model_check(model)
     require(meta["converged"] is model["converged"] and meta["iterations"] == model["iterations"],
@@ -152,9 +154,9 @@ def restore(root, pin):
 
 
 def run(split, arrays, pin, frozen, out, model=None, model_pin=None):
-    tick = monotonic()
-    stamp = datetime.now(timezone.utc).isoformat()
     prior.cpu.configure()
+    tick, cpu_tick = monotonic(), process_time()
+    stamp = datetime.now(timezone.utc).isoformat()
     code, environment = sources(), settings()
     data.private(out.parent)
     train = split == "train"
@@ -187,11 +189,13 @@ def run(split, arrays, pin, frozen, out, model=None, model_pin=None):
     out.mkdir(mode=0o700)
     with (out/name).open("xb") as stream:
         stream.write(raw)
+    require(data.digest(out/name) == sha256(raw).hexdigest(), "Output changed during write")
     payload = dict(method=METHOD, split=split, n=len(matrix), inputs=receipt["inputs"], arrays=pin,
                    frozen=store.FROZEN, sources=code, environment=environment, features=signature,
-                   batch=store.BATCH, batch_seconds=times, seconds=elapsed, files={name:data.digest(out/name)},
+                   batch=store.BATCH, batch_seconds=times, linear_seconds=elapsed, files={name:data.digest(out/name)},
                    timestamp=stamp, finished=datetime.now(timezone.utc).isoformat(),
-                   max_rss_kib=resource.getrusage(resource.RUSAGE_SELF).ru_maxrss, process_seconds=monotonic()-tick,
+                   max_rss_kib=resource.getrusage(resource.RUSAGE_SELF).ru_maxrss,
+                   seconds=monotonic()-tick, process_seconds=process_time()-cpu_tick,
                    **more)
     result_pin = data.write(out/"summary.json", payload)
     if train:
