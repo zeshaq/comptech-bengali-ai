@@ -1,5 +1,18 @@
 # Bengali AI project handoff
 
+## In progress · 19 December 2026
+
+The suggested task below is under way as [Pages 104](../results/PAGES104-PROTOCOL.md)
+on branch `codex/pages104`. The protocol, [generator and harness](../eval/pages104.py)
+and tests are committed. The panel is staged privately and verified:
+48 pages in a lossless and a JPEG arm, 540 lines found in each arm and
+1,080 blind crops. No model has read them.
+
+**Next step.** One read of the blind crops with the unchanged observer
+on one reserved L40S, then the raw score and a short report. The
+reserved card must be idle first. That needs the owner's go-ahead.
+Stage once and read once. A second read needs a new protocol.
+
 ## Resume here · 18 December 2026
 
 Use `codex/session-practices` for this checkpoint. The research through
