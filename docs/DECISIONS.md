@@ -4,6 +4,16 @@ Record a date, decision, rationale, evidence, owner and what would
 change the decision. Keep predictions and individual source details
 in private storage.
 
+## 19 December 2026 · Report withheld pages apart from referrals
+
+An offline page study has no caller-visible notice. [Pages 104](../results/PAGES104.md)
+therefore records every observed page as automatic and fixes referrals
+at zero. Pages the Reader path cannot prepare or validate are counted
+as withheld, with no credit and no coverage for their numbers. This
+follows the [pilot scoring](PILOT-SCORING.md) rule against inferring a
+notice from a missing result. Revisit when a native Reader response
+with real notices can be scored.
+
 ## 18 December 2026 · Preserve digit spelling
 
 Bengali AI reports exact text and digit-value agreement separately.

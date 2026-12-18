@@ -1,19 +1,25 @@
 # Bengali AI project handoff
 
-## In progress · 19 December 2026
+## Resume here · 19 December 2026
 
-The suggested task below is under way as [Pages 104](../results/PAGES104-PROTOCOL.md)
-on branch `codex/pages104`. The protocol, [generator and harness](../eval/pages104.py)
-and tests are committed. The panel is staged privately and verified:
-48 pages in a lossless and a JPEG arm, 540 lines found in each arm and
-1,080 blind crops. No model has read them.
+[Pages 104](../results/PAGES104.md) is complete on branch `codex/pages104`.
+It was the suggested printed baseline from 18 December. On 48 invented
+pages in four new layouts the scratch reader placed and read 1,881 of
+1,889 words from the original and 1,880 from a JPEG copy. All 408
+numeric words were exact. Only 41 and 40 pages were complete. The
+panel has been read once. Any further read needs a new protocol.
 
-**Next step.** One read of the blind crops with the unchanged observer
-on one reserved L40S, then the raw score and a short report. The
-reserved card must be idle first. That needs the owner's go-ahead.
-Stage once and read once. A second read needs a new protocol.
+**Suggested next task.** Choose one of the open questions in that
+report as a separate request. The most direct is the same four layouts
+with mixed-script tokens, letters in codes and a harder capture, since
+those caused the earlier numeric failures. Keep the models unchanged.
+No training job or deployment needs to be resumed.
 
-## Resume here · 18 December 2026
+Local Qwen sessions can do the reading, lookups, test drafts and
+reviews for a study. Write or closely review anything that defines a
+measurement yourself.
+
+## Previous checkpoint · 18 December 2026
 
 Use `codex/session-practices` for this checkpoint. The research through
 study 103 is already on `main` at `cff8c0a`. The branch adds the
@@ -21,7 +27,7 @@ standalone [job runner](OFFLINE-JOBS.md) at `30024d5` and the
 [digit comparison](DECISIONS.md) at `d92d35c`. Keep the published
 models unchanged. No training job or deployment needs to be resumed.
 
-**Suggested next task.** Establish a fresh printed development baseline
+**Task suggested then, since completed as Pages 104.** Establish a fresh printed development baseline
 on cleared, unfamiliar layouts. Freeze the source split and expected
 word positions before inference. Compare the same originals and JPEG
 copies. Count exact words in position, complete pages, silent numeric
