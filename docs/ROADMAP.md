@@ -177,7 +177,12 @@ evidence contract disabled.
   assign one engine’s scores or boxes to another engine’s suggestions.
 * **Gateway and Reader** can exercise signed calls, per-page budgets,
   cancellations, receipts and independent revocation with synthetic data.
-  Preserve durable records of these checks. In parallel, **Bengali AI
+  Preserve durable records of these checks. In the [offline receipt
+  replay](../results/READER-BUDGET103.md), all 96 eight-line pages
+  fit the ten-call development limit in empty windows. None fit
+  the three-call sample. Budget every crop before the first request,
+  keep both applications separate and verify actual usage on a
+  native trial. In parallel, **Bengali AI
   and Gateway** check the approved package’s actual model-list, chat and
   usage response fields, offline processor and template, image digest,
   serving identity and evidence contract. Bind both sets of evidence to

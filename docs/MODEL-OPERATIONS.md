@@ -193,6 +193,16 @@ before sending the first crop. The default configuration
 enables no Reader policy. No direct application-to-model path, hosted
 fallback or grant was added.
 
+In a separate [offline parser replay](../results/READER-BUDGET103.md)
+using the scratch reader's archived observations, both callers
+preserved 768 positioned lines and 96 complete review records each.
+All 96 eight-line receipts fit the test budget of ten calls per
+minute with empty windows. None fit the three-call example. Round
+each request's byte estimate up separately before adding its answer
+allowance. The largest receipt reserved 45,484 tokens. The version
+echo, envelope and usage were simulated. Keep the approved fixture
+roster and live limits unchanged.
+
 The [offline response and scoring exercise](../results/READER-PILOT90.md)
 used Reader `704f612` with Gateway `fd8ddc6abb`. Preserve the original
 line transcript, word boxes, raw warning areas, stage of rejection
