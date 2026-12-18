@@ -77,3 +77,19 @@ descriptive intervals. No production threshold or choice of a new
 crop follows. Any shared wrong agreement disproves exact verification
 by that rule on this panel. Zero observed cases cannot establish
 safety. Never overwrite the original reading or credit human review.
+
+## Counting conventions fixed before observation
+
+Use the original OCR rectangle for placement in **both** views, at the
+same overlap threshold as study 86. Compare NFC strings. If either
+reading is missing or empty, count an inconclusive comparison and
+retain separate empty-text and missing-region counts. Among matching
+nonempty strings, separate joint exact, located wrong and misplaced
+agreements. Among differing strings, separate possible recoveries,
+challenges to correctly located exact OCR and all other disagreements.
+The shared wrong count also includes a misplaced agreement when the
+literal is wrong. It excludes a misplaced match to the true literal.
+Use these literal rules for the high-score subsets too. Unanimity
+requires the same token and the same original rectangle for all three
+high-scoring readings of one capture. Count such captures once per
+arm. Count affected sources by distinct group digest within each scope.
