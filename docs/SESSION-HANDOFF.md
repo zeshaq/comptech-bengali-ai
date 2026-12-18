@@ -11,9 +11,9 @@ read needs a new protocol.
 | [Pages 104](../results/PAGES104.md) | On 48 invented pages in four new layouts the scratch reader placed and read 1,881 of 1,889 words from the original and 1,880 from a JPEG copy. All 408 numeric words were exact. Only 41 and 40 pages were complete. |
 | [Pages 105](../results/PAGES105.md) | On the same pages with a script switch or letters inside numeric tokens, 355 and 358 of 408 numeric words were exact. 36 and 35 pages carried a silent numeric error. Controls and ordinary words were unchanged. Every switched-token error exchanged Bengali and ASCII zero, or ASCII 8 and Bengali ৪. |
 
-**Owed.** One independent review of the Pages 105 harness and report,
-and an independent read of the Pages 104 report. The figures in both
-reports were checked mechanically against the private score files.
+**Reviewed.** Independent reviews of both harnesses and both reports
+found no wrong number. The Pages 105 harness review came after its
+read because no reviewer was available before the lock.
 
 **Suggested next task.** Measure a referral rule for numeric readings
 that mix digit scripts or put a lookalike digit beside a letter or a
