@@ -54,6 +54,12 @@ device before any new work.
   8,556 correct amounts in 9,216 attempts and supplied a correct
   alternative for 264 errors. The networks agreed on five out-of-scope
   code images. Retain the original evidence and keep this check offline.
+  The [single-letter check](../results/LETTER100.md) still allowed
+  36 false offers on one-letter codes and two on two-letter codes,
+  and withheld seven correct numbers. Six OCR readers supported six
+  of those incorrect offers at scores of at least 0.99. Do not infer
+  field type from agreement. Preserve the caller's field definition,
+  source location and original reading for review.
   [Practicing alphanumeric codes](../results/PRINTED-ALPHA.md) improved
   multi-letter fields but lost three correct ordinary digit sequences
   per fit. Keep the original reader and the numeric controls.

@@ -128,3 +128,10 @@ Check the complete paired interval and the veto, lost offer,
 corroboration, recovery and error totals independently. The performance
 checks in the resulting `scores/letter100.json` do not certify this
 separate audit or authorize a release.
+
+For the descriptive agreement check on the original sealed run,
+use `python3 -B -m eval.print_letter100_agreement "$L"` after
+scoring. Its input is the original aggregate digest. Count each
+offered image once even when all six OCR streams agree. Only then
+count distinct source groups. This check is separate from the
+prespecified decision.

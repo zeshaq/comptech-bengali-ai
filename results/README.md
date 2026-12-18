@@ -63,6 +63,7 @@ The [roadmap](../docs/ROADMAP.md) links these findings to product decisions.
 | Does checking the amount verify its role? | [Swapping both label channels](READER-ROLE99.md) attached all 24 distinct amounts to the opposite role despite numeric agreement. Fixed bounds withheld them and preserved all 48 clean controls. |
 | Did a second shape reader catch wrong amounts? | [Reader's glyph comparison](READER-AMOUNT94.md) returned nine tokens from 3,072 amounts and none on JPEG. OCR already had all nine right. |
 | Can two learned readers check more amounts? | [Two small networks](VERIFY96.md) correctly confirmed 8,556 of 9,216 readings, up from 15 with shape matching. Both offered numbers for five alphanumeric code images. |
+| Can a single letter prevent a numeric suggestion? | [The letter detector](LETTER100.md) reduced false offers on one-letter codes from 200 to 36 and suppressed seven correct numbers. All six OCR readers agreed at 0.99 or higher on six surviving false offers. |
 | Which acceleration preserves answers? | [Packed vision and graph decoding](OCR-VARLEN.md) and [greedy token polling](OCR-GREEDY.md) test handwriting and print under reversed timing sweeps. |
 | What can overlap GPU reading? | [One-batch CPU preparation](OCR-LOOKAHEAD.md) improved throughput 8.20% on handwriting and 5.30% on print without changing the input tensors or output IDs. |
 | How fast is printed OCR? | [Batch and CUDA graph trials](OCR-GPU-TRIALS.md) report output changes, memory and latency alongside throughput. |

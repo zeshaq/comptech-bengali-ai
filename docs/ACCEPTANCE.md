@@ -89,6 +89,13 @@ automatically correct. Neither method passes the research safeguards.
 An [independent position detector](../results/SUPPORT91.md) also
 failed the word and page safeguards at the same review budget as
 its OCR-only control. Six high-scoring lines still had numeric errors.
+On a fresh synthetic panel, [joint boundary scoring](../results/PARTITION89.md)
+reached 92.59% correct placements and 37.36% complete page readings.
+It merged five previously correct pairs of identifiers. A separate
+[single-letter test](../results/LETTER100.md) found six code images
+where all six OCR readers agreed with a wrong number at scores of
+at least 0.99. Include alphanumeric controls and score each occurrence
+against its intended field.
 The two application identities have passed
 [scripted checks](../results/READER-BODY-PROBE.md). No approved vision
 package has yet passed the native evidence and usage requirements.

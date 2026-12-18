@@ -133,8 +133,11 @@ cells. The [scorecard and protocols](../results/README.md) retain both.
   to 15 on a fresh panel but lost 96 correct automatic pages.
   [Two whole-field readers](../results/VERIFY96.md) confirmed 8,556
   of 9,216 amount attempts. They still offered numbers on five code
-  images. Test codes that differ from numbers by a single letter,
-  and count any correct numbers lost when withholding those offers.
+  images. A [separate letter detector](../results/LETTER100.md)
+  blocked 164 of 200 false offers on one-letter codes but also lost
+  seven correct numbers. Both captures of three codes fooled all six
+  OCR readers at scores of at least 0.99. Check the intended field
+  type and source occurrence independently of recognition scores.
   Keep the full reading separate from suggestions or referrals.
   [Extra Latin practice](../results/PRINTED-RETENTION.md) helped
   retain ordinary words. [Single-letter training](../results/PRINTED-ALPHA.md)
