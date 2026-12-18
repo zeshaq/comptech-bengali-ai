@@ -150,6 +150,14 @@ before sending the first crop. The default configuration
 enables no Reader policy. No direct application-to-model path, hosted
 fallback or grant was added.
 
+The [offline response and scoring exercise](../results/READER-PILOT90.md)
+used Reader `704f612` with Gateway `fd8ddc6abb`. Preserve the original
+line transcript, word boxes, raw warning areas, stage of rejection
+and verified usage. Six of 36 cases could not be carried into the
+word ledger losslessly. The scorers also disagreed on three silent
+numeric outcomes. Align number and sign handling with Reader and
+both callers before combining pilot totals.
+
 | Snapshot | Evidence and action |
 | --- | --- |
 | [Printed base](https://huggingface.co/hasanmdsadadul/PaddleOCR-VL-1.6-Bangla/tree/1429249a4aff1455812af052e58701cf2462684c) and [v1](https://huggingface.co/zeshaq/comptech-paddleocr-bangla/tree/89dff80b34cb7c70e914d75deb67d3ab414a3c02) | Both ship CC BY-SA 4.0 plus an upstream Apache notice. Keep both and all derivatives offline under this Gateway policy. Preserve the attribution and change history and review the [share-alike terms](https://creativecommons.org/licenses/by-sa/4.0/legalcode.en) before sharing an adaptation. |

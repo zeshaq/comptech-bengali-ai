@@ -135,6 +135,10 @@ cells. The [scorecard and protocols](../results/README.md) retain both.
   coordinate path but missed edited digits on two of eight script-switch
   pairs in every format. Test unknown orientations and more complex
   layouts. Keep actual model results separate from scripted checks.
+* [Compare both scoring ledgers](../results/READER-PILOT90.md)
+  before aggregating a pilot. Resolve the definition of numeric text
+  and the treatment of signs beside a field. Preserve line-only claims,
+  exact review areas and partial usage on rejections.
 
 **Exit test** · Before examining release results, agree with each caller
 on the reference set, position tolerance, minimum accuracy and budgets.

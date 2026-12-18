@@ -8,6 +8,14 @@ and all caller-visible decisions. Establish those facts before converting
 an evaluation run into this schema. Never infer a review notice from a
 low score, an internal exception or a missing result.
 
+In [36 scripted cases through Gateway and Reader](../results/READER-PILOT90.md),
+the adapter refused six lossy conversions. Preserve a conflicting
+line transcript in Reader's own scorer. Record the caller-visible
+warning separately from a transport failure. A warning on just the
+digits can leave a newly added sign uncovered. Fractions, Roman
+numerals and an attached minus also require explicit agreement on
+the meaning of a numeric error.
+
 ## Private inputs
 
 Use two sealed UTF-8 JSONL files. One object per page, no comments, no
