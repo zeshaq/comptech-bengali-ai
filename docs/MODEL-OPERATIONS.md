@@ -83,7 +83,9 @@ device before any new work.
   [Reranking the same 16 options](../results/RERANK82.md) with a
   recurrent character model did not improve the primary comparison.
   On 298 of 564 lines no candidate was exactly correct. Measure search
-  coverage and selection errors separately. Test [learned vertical
+  coverage and selection errors separately. [Whole-line scoring](../results/POOL95.md)
+  saved 42 edits with uncertain gains and lost five correct conjuncts.
+  Retain the original decoder. Test [learned vertical
   weighting](../finetune/hand_lines/HEIGHT85.md) with fresh fits and a
   verified identity control before changing the architecture.
   The [learned detector](../results/HAND74.md) recovered missed lines

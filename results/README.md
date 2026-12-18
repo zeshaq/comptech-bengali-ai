@@ -23,6 +23,7 @@ The [roadmap](../docs/ROADMAP.md) links these findings to product decisions.
 | How fast are three readers and decoding together? | [Starting the CPU decoder at each ready batch](TRIPLE77.md) lifted throughput from 610 to 858 prepared lines/s with all FP32 values and paths unchanged. |
 | Must each worker rebuild the character model? | [Loading frozen terms](PRIOR80.md) took 79.5 ms on one CPU core, down from 1,762 ms. All 702 raw and logical readings matched. |
 | Can longer language context select a better line? | [Three trained LSTMs](RERANK82.md) saved three grapheme edits but lost two complete lines and eight correct conjuncts. Only 266 of 564 lines had an exact candidate among 16. |
+| Can each reader align a line independently? | [Whole-line scoring](POOL95.md) saved 42 grapheme edits on 564 lines. Its interval crossed zero and it lost five net correct conjuncts. Expanding the list added exact answers on 48 lines, of which it chose one. |
 | Does faster probability conversion help? | [Exact mixing](MIXTURE75.md) improved the bounded decoder from 682 to 825 lines/s with four threads. All winning sequences matched. |
 | How fast are the neural line predictions? | [GPU graph replay](CRNN70.md) raised one model from 2,192 to 2,642 lines/s before decoding. Every output byte matched. |
 | Can a small adapter read handwritten numbers? | [LoRA training and interference](OCR-ADAPTER-TRIALS.md) and [independent Bengali numerals](BANGLALEKHA-NUMERALS.md) report exact script matches and remaining errors. |

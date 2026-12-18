@@ -214,7 +214,10 @@ evidence contract disabled.
   on one line. Test how to preserve width coverage on training data.
   The [longer character model](../results/RERANK82.md) recovered 14
   complete lines but lost 16. Of 564 lines only 266 had an exact
-  answer among the sixteen candidates. Prioritize the visual model
+  answer among the sixteen candidates. [Adding alternatives from
+  individual readers](../results/POOL95.md) raised that count to 314.
+  Whole-line scoring selected just one of the 48 newly available
+  exact readings and lost five net conjuncts. Prioritize the visual model
   and measure how many correct alternatives survive decoding.
   [Token probabilities](../results/OCR-TOKEN-DIAGNOSTIC.md) missed
   wrong values even at 0.99. Report risk at each coverage level by
