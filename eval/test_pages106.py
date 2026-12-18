@@ -19,7 +19,7 @@ def flat(spec):
 
 
 class Rules(unittest.TestCase):
-    def test_each_rule_reads_only_the_emitted_text(self):
+    def test_each_rule_gives_the_protocol_answer_for_a_text(self):
         cases = {  # text: (mixed, lookalike, lettered, odd_letter)
             "12345": (0, 0, 0, 0), "১২৩৪৫": (0, 0, 0, 0), "12/03/2024": (0, 0, 0, 0), "1,250.50": (0, 0, 0, 0),
             "১২345": (1, 0, 0, 0), "১২-345": (1, 0, 0, 0), "১০345": (1, 1, 0, 0), "১২845": (1, 1, 0, 0),
