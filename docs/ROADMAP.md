@@ -229,8 +229,11 @@ evidence contract disabled.
   On [33 scans excluded from fitting](../results/GUARD98.md), that
   rule gained one match while losing 14 correct conjuncts. [Comparing
   the same 697 detections](../results/PAIRED101.md) showed a loss of
-  13–15 conjuncts across optimal alignments with the prior. Separate
-  changes to source pixels from resizing in future crop experiments.
+  13–15 conjuncts across optimal alignments with the prior. With
+  [identical source content](../results/COMMON102.md), changing the
+  transform accounted for 27 of the 31 individual losses in the
+  ordered comparison. Test sampling and placement on training pages
+  with unchanged word content.
   The [longer character model](../results/RERANK82.md) recovered 14
   complete lines but lost 16. Of 564 lines only 266 had an exact
   answer among the sixteen candidates. [Adding alternatives from

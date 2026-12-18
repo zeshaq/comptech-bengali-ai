@@ -22,6 +22,7 @@ The [roadmap](../docs/ROADMAP.md) links these findings to product decisions.
 | Can margins respect the original width budget? | A [training replay](GUARD97.md) retained support and 53 of 58 saved edits. Padding all final batches to 32 erased the estimated input savings. |
 | Did the rule transfer outside fitting? | On [33 excluded scans](GUARD98.md) the width rule retained coverage, gained one match and lost 14 correct conjuncts. Page edits rose from 1,133 to 1,140. |
 | Can a change in matching or edit alignment explain the loss? | On [697 unchanged line assignments](PAIRED101.md), the adjusted crops gained 17 conjuncts and lost 31. The net loss remained at least 13 under all shortest alignments. |
+| Were the lost conjuncts outside the new crop? | [Holding the source pixels fixed](COMMON102.md), 27 of 31 losses appeared when the transform changed. The comparison cannot separate sampling, placement and edge effects. |
 | Can the ensemble alone decode faster? | [Bounded CPU search](ENSEMBLE68.md) matched every result and ran 1.26× faster at the median over 12 four-thread rounds using cached outputs. |
 | Can one L40S process more lines? | [Alternating batches between two streams](STREAMS84.md) raised throughput from 856 to 1,000 prepared lines/s at the same precision. GPU reservation rose by 2.11 GiB versus the earlier experiment. |
 | Can we limit the host memory needed for those transfers? | [Four reusable slots](RING87.md) reduced pinned staging bytes by 73.47% at 99.60% of paired throughput. All 128 passes matched. GPU reservation was unchanged. |

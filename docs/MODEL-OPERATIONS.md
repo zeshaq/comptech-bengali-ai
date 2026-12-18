@@ -127,8 +127,11 @@ device before any new work.
   conjuncts. The [same 697 matched detections](../results/PAIRED101.md)
   lost at least 13 net conjuncts with the prior under every optimal
   edit alignment. All 31 individual losses occurred within the
-  unchanged padded width class. Retain the original boxes and
-  verify parity after any batch change.
+  unchanged padded width class. In a [shared-pixel comparison](../results/COMMON102.md)
+  27 losses appeared only when the transform changed. Each retained
+  both padded width and batch size. Keep the original boxes, test
+  placement and sampling separately, and verify parity after any
+  batch change.
   On the [Bongabdo layout comparison](../results/BONG76.md), most
   savings came from pages with more crops. The same reader made
   703 extra grapheme errors where counts stayed equal. Do not choose
