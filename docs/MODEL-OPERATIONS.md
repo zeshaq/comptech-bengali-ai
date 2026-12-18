@@ -39,6 +39,10 @@ device before any new work.
   Preserve source pixels when possible. [One JPEG pass at quality 78](../results/CAPTURES83.md)
   cost 169 net exact amount readings out of 6,912. Punctuation alone
   explained 293 of 334 errors on the compressed inputs.
+  [Training on amount marks](../results/AMOUNTS86.md) helped grouped
+  amounts but hurt simple decimals, digit strings and both word controls.
+  Preserve plain-number and code controls during compression practice.
+  Even three high scores agreed on a wrong value after fine-tuning.
   [Practicing alphanumeric codes](../results/PRINTED-ALPHA.md) improved
   multi-letter fields but lost three correct ordinary digit sequences
   per fit. Keep the original reader and the numeric controls.
