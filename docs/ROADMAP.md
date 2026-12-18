@@ -224,6 +224,9 @@ evidence contract disabled.
   Whole-line scoring selected just one of the 48 newly available
   exact readings and lost five net conjuncts. Prioritize the visual model
   and measure how many correct alternatives survive decoding.
+  [Learned vertical weighting](../results/HEIGHT85.md) lost seven net
+  exact lines and 29 correct conjuncts across three matched fits.
+  Retain the original height reduction for the next comparison.
   [Token probabilities](../results/OCR-TOKEN-DIAGNOSTIC.md) missed
   wrong values even at 0.99. Report risk at each coverage level by
   document type before deciding whether to propose a review rule.

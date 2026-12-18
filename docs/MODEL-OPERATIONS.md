@@ -88,9 +88,10 @@ device before any new work.
   On 298 of 564 lines no candidate was exactly correct. Measure search
   coverage and selection errors separately. [Whole-line scoring](../results/POOL95.md)
   saved 42 edits with uncertain gains and lost five correct conjuncts.
-  Retain the original decoder. Test [learned vertical
-  weighting](../finetune/hand_lines/HEIGHT85.md) with fresh fits and a
-  verified identity control before changing the architecture.
+  Retain the original decoder and reader. [Learned vertical
+  weighting](../results/HEIGHT85.md) added 43 edits and lost 12 exact
+  digit sequences across the three paired fits. Even the disabled gate
+  changed training relative to the archive. Keep matched controls.
   The [learned detector](../results/HAND74.md) recovered missed lines
   but introduced errors where both layouts found the same lines.
   Keep v3, v5 and known-box controls and evaluate changed boundaries
