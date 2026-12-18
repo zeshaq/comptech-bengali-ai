@@ -8,6 +8,8 @@ been promoted. Keep raw predictions and model artifacts in private lab
 storage. See [model operations](../docs/MODEL-OPERATIONS.md) for release
 requirements and the [runtime guide](../docs/OCR-BENCH.md) for reproduction.
 The [roadmap](../docs/ROADMAP.md) links these findings to product decisions.
+The [offline test inventory](CHECKS103.md) records the regression checks,
+their separate Python environments and the exceptions to test discovery.
 
 | Question | Evidence |
 | --- | --- |
