@@ -118,6 +118,10 @@ device before any new work.
   them on conflicting and duplicate fields. Count newly introduced
   errors alongside removals. Do not use selection agreement or strict
   schema validity as sufficient evidence for automatic extraction.
+  [Separate role and status training](../results/ROLE93.md) removed
+  120 unsupported claims and introduced 106. It also lost 20 net
+  supported selections. Keep the rule-based comparison and measure
+  switches between two wrong lines even when their text matches.
 * Keep [closed cell boundaries](../results/GRID62.md) and repeated
   readings separate. [Mixed-digit training](../results/GRID69.md)
   reduced errors, but two copies still agreed on a truncated prefix.
