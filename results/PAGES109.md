@@ -28,23 +28,25 @@ single read on 19 December 2026. Nothing was rerun.
 | `noise` | 922.5, 952, 972 | 0 of 48 | 1 | 0 | 0 | 0 | 1 |
 | `scan` | 548, 619, 693 | 0 of 48 | 7 | 0 | 0 | 0 | 7 |
 
-The threshold is 503. Over all 432 page observations, 96 had a numeric
+The threshold is 503. With no rule every page with a numeric error is
+a silent one, so the fourth column is also the silent page count under
+no rule. Over all 432 page observations, 96 had a numeric
 error. The rule referred 72 of them and missed 24. It referred 48 of
 the 336 pages without one, 30 of which were complete. A page with a
 numeric error had lower sharpness than a page without one with
 probability 0.89.
 
-| Arm | Words exact and in position | Complete pages | Numeric words exact | Silent numeric words, no rule | Silent numeric words, rule |
-| --- | --- | --- | --- | --- | --- |
-| `png`, the original | 1,920 of 1,930 (99.48%) | 41 of 48 | 407 of 408 | 1 | 1 |
-| `blur05` | 1,915 of 1,930 (99.22%) | 37 of 48 | 407 of 408 | 1 | 1 |
-| `blur07` | 1,912 of 1,930 (99.07%) | 35 of 48 | 407 of 408 | 1 | 1 |
-| `blur09` | 1,892 of 1,930 (98.03%) | 23 of 48 | 389 of 408 | 19 | 16 |
-| `blur11` | 1,795 of 1,930 (93.01%) | 10 of 48 | 348 of 408 | 60 | 0 |
-| `blur13` | 1,576 of 1,930 (81.66%) | 6 of 48 | 305 of 408 | 103 | 0 |
-| `jpeg48` | 1,920 of 1,930 (99.48%) | 41 of 48 | 407 of 408 | 1 | 1 |
-| `noise` | 1,921 of 1,930 (99.53%) | 42 of 48 | 407 of 408 | 1 | 1 |
-| `scan` | 1,883 of 1,930 (97.56%) | 23 of 48 | 401 of 408 | 7 | 7 |
+| Arm | Words exact and in position | Complete pages | Complete pages with no referral under the rule | Numeric words exact | Silent numeric words, no rule | Silent numeric words, rule |
+| --- | --- | --- | --- | --- | --- | --- |
+| `png`, the original | 1,920 of 1,930 (99.48%) | 41 of 48 | 41 of 48 | 407 of 408 | 1 | 1 |
+| `blur05` | 1,915 of 1,930 (99.22%) | 37 of 48 | 37 of 48 | 407 of 408 | 1 | 1 |
+| `blur07` | 1,912 of 1,930 (99.07%) | 35 of 48 | 35 of 48 | 407 of 408 | 1 | 1 |
+| `blur09` | 1,892 of 1,930 (98.03%) | 23 of 48 | 9 of 48 | 389 of 408 | 19 | 16 |
+| `blur11` | 1,795 of 1,930 (93.01%) | 10 of 48 | 0 of 48 | 348 of 408 | 60 | 0 |
+| `blur13` | 1,576 of 1,930 (81.66%) | 6 of 48 | 0 of 48 | 305 of 408 | 103 | 0 |
+| `jpeg48` | 1,920 of 1,930 (99.48%) | 41 of 48 | 41 of 48 | 407 of 408 | 1 | 1 |
+| `noise` | 1,921 of 1,930 (99.53%) | 42 of 48 | 42 of 48 | 407 of 408 | 1 | 1 |
+| `scan` | 1,883 of 1,930 (97.56%) | 23 of 48 | 23 of 48 | 401 of 408 | 7 | 7 |
 
 Resampling pages gives 95% intervals for silent pages at 0.9 pixel of
 18.75–43.75% with no rule and 12.50–37.50% with it, and in the `scan`
@@ -108,7 +110,9 @@ An independent reviewer checked the harness before the lock and found
 no wrong number, leak or protocol mismatch. The two edge cases it
 raised were written into the protocol before staging. Neither arose.
 No crop had zero span and no page was withheld. Every figure in the
-result tables was checked by script against the score files. The notes
+result tables was checked by script against the score files. After
+the read an independent review of this report found no wrong number,
+overclaim or inconsistency. The column it asked for was added. The notes
 under "What went wrong" come from a private per-page listing.
 
 ## Open questions for a separate request
