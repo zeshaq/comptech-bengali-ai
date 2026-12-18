@@ -1,5 +1,13 @@
 # Bengali AI project handoff
 
+## Starting a short session
+
+Follow [AGENTS.md](../AGENTS.md). Routine work defaults to Sol at low
+effort in this trusted project. Keep one question per experiment and use
+the [offline job runner](OFFLINE-JOBS.md) for training and benchmarking.
+For a status request, check the saved receipt first. Reuse a completed
+run and ask for one independent review at a major decision.
+
 ## Purpose
 
 Bengali AI develops and evaluates Bangla and English OCR models for

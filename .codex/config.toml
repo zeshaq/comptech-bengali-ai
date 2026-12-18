@@ -1,0 +1,7 @@
+# Routine work in this repository. A deliberate session choice can override it.
+model = "gpt-6.2-sol"
+model_reasoning_effort = "low"
+
+[agents]
+max_concurrent_threads_per_session = 1
+max_depth = 1

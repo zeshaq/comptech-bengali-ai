@@ -1,0 +1,102 @@
+# One experiment across short sessions
+
+Start with the question and stopping rule. For example, compare the
+printed base at batch one and batch eight on the same development lines.
+Check exact output agreement before interpreting speed. Reuse the first
+run if its inputs, code, hardware and settings match. Keep any next
+experiment separate.
+
+## Codex defaults
+
+[Project settings](../.codex/config.toml) select GPT-6.2 Sol with low
+effort and allow one concurrent subagent. Use a single reviewer at a
+major milestone. Choose Astra explicitly for a difficult research
+question. Keep Persistent mode off for routine tasks. An explicit
+session choice can override a project default. The settings apply to
+trusted projects and do not impose a weekly spending limit.
+See [Codex configuration](https://learn.chatgpt.com/docs/config-file/config-basic)
+and [model selection](https://learn.chatgpt.com/docs/models).
+
+## Run once on the lab host
+
+Use [model operations](MODEL-OPERATIONS.md) and the
+[existing L40S setup](OCR-BENCH.md). Use a private copy of the reviewed
+revision with the repository layout intact and Python 3.9 or newer.
+The [runner](../scripts/lab_job.py) stages only the required Python
+files. It uses the locally installed image by digest with no pull,
+network or model download. One command launches one job. It starts
+no Codex session, scheduler, repeat run or service.
+
+Set `LAB` to the existing private directory containing the shared
+per-device locks, dependencies and snapshots. Set `INPUT` to the
+prepared data for this recipe only. Set `PRIVATE` to a private output
+parent outside Git. Confirm the reservation before setting `GPU_UUID`.
+The runner checks the lock, UUID and idle state again before Docker.
+The lock cannot grant a reservation.
+
+Choose **one** Bash array for the intended job. The training examples
+reproduce the [handwriting](../finetune/hand_lines/PILOT.md) or
+[printed](../finetune/printed_words/README.md) control. Use their
+respective frozen fitting arrays or complete synthetic stage. The OCR
+benchmark takes a prepared image directory with `manifest.jsonl`.
+
+```bash
+job=(ocr --model base --batch-size 1)
+# job=(ocr --model v1 --batch-size 1)
+# job=(train-lines --arm logical --seed 1217)
+# job=(train-print)
+```
+
+Run the following block in the lab shell. To check staging only, append
+`--dry-run` to the job array before launching. This uses a fresh
+directory and never contacts Docker or the GPU. The actual run needs
+its own output. The launcher uses noninteractive Docker privileges.
+
+```bash
+set -eu
+umask 077
+work=$(mktemp -d "${PRIVATE:?}/experiment.XXXXXXXX")
+out="$work/job"
+printf '%s\n' "$out"
+nohup python3 -B scripts/lab_job.py "${job[@]}" --lab "${LAB:?}" \
+    --input "${INPUT:?}" --reserved-gpu "${GPU_UUID:?}" --out "$out" \
+    </dev/null >"$work/launcher.log" 2>&1 &
+```
+
+Keep the printed path and the Git revision in the private experiment
+notes. The job runs as a separate process. If the host ends all user
+processes at logout, use the lab's existing persistent shell instead.
+
+## Review later
+
+Set `out` to the saved job directory. The first command reads only the
+receipt. The second checks the recorded code and output hashes and
+requires a completed job.
+
+```bash
+python3 -B scripts/lab_job.py show "$out"
+python3 -B scripts/lab_job.py show "$out" --verify
+```
+
+The receipt records the last observed state. A killed process can leave
+`running` behind. Check the actual process and reservation before any
+retry. For a failure, inspect only the relevant part of `launcher.log`
+or `job/private.log` privately. Never score partial files. Each
+`artifacts/run` holds either the training report and checkpoint or
+benchmark predictions, timings and summary. Keep those files private.
+
+For **synthetic OCR lines only**, run the existing scorer on the
+workstation with both verified jobs and the matching original input.
+Save its aggregate output to a new private file. Other studies keep
+their own scoring and data separation rules.
+
+```bash
+umask 077
+set -C
+python3 -B eval/score_ocr_lines.py "$INPUT" "$baseline/artifacts/run" \
+    "$candidate/artifacts/run" > "$PRIVATE/comparison.jsonl"
+```
+
+Share a short decision, the revision, aggregate metric changes and
+remaining errors. A completed job proves execution only. Require the
+[acceptance checks](ACCEPTANCE.md) before any release recommendation.
