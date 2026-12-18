@@ -224,8 +224,10 @@ evidence contract disabled.
   on one line. A [width check on the training archive](../results/GUARD97.md)
   kept all original coverage and saved 53 edits against unchanged boxes.
   On [33 scans excluded from fitting](../results/GUARD98.md), that
-  rule gained one match while losing 14 correct conjuncts. Check
-  recognition on the exact same detected lines before changing routing.
+  rule gained one match while losing 14 correct conjuncts. [Comparing
+  the same 697 detections](../results/PAIRED101.md) showed a loss of
+  13–15 conjuncts across optimal alignments with the prior. Separate
+  changes to source pixels from resizing in future crop experiments.
   The [longer character model](../results/RERANK82.md) recovered 14
   complete lines but lost 16. Of 564 lines only 266 had an exact
   answer among the sixteen candidates. [Adding alternatives from

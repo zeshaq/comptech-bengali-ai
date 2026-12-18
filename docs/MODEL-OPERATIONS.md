@@ -118,8 +118,11 @@ device before any new work.
   replay. It cost four correct lines compared with unrestricted corrections.
   On [33 scans excluded from fitting](../results/GUARD98.md)
   the same width check added seven page edits and lost 14 correct
-  conjuncts. Retain the original boxes and verify parity after
-  any batch change.
+  conjuncts. The [same 697 matched detections](../results/PAIRED101.md)
+  lost at least 13 net conjuncts with the prior under every optimal
+  edit alignment. All 31 individual losses occurred within the
+  unchanged padded width class. Retain the original boxes and
+  verify parity after any batch change.
   On the [Bongabdo layout comparison](../results/BONG76.md), most
   savings came from pages with more crops. The same reader made
   703 extra grapheme errors where counts stayed equal. Do not choose
