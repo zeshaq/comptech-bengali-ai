@@ -18,6 +18,7 @@ The [roadmap](../docs/ROADMAP.md) links these findings to product decisions.
 | Can a learned line detector improve handwriting? | [Full-scan checks](HAND74.md) raised complete ordered geometry from 15 to 28 of 33 pages versus v5. Fewer page edits came with 38 fewer exact line readings. |
 | Do learned margins help? | [Correcting crop edges](MARGINS79.md) reduced line edits from 282 to 224 and raised complete readings from 24 to 42 of 75 pages. The original detector and readers saw these pages in training. |
 | Do the same margins transfer? | On [111 Bongabdo scans](MARGINS88.md), learned edges saved 225 edits and improved 63 pages. One corrected line exceeded the width limit. No complete page was exact. |
+| Can margins respect the original width budget? | A [training replay](GUARD97.md) retained support and 53 of 58 saved edits. Padding all final batches to 32 erased the estimated input savings. |
 | Can the ensemble alone decode faster? | [Bounded CPU search](ENSEMBLE68.md) matched every result and ran 1.26× faster at the median over 12 four-thread rounds using cached outputs. |
 | Can one L40S process more lines? | [Alternating batches between two streams](STREAMS84.md) raised throughput from 856 to 1,000 prepared lines/s at the same precision. GPU reservation rose by 2.11 GiB versus the earlier experiment. |
 | How fast are three readers and decoding together? | [Starting the CPU decoder at each ready batch](TRIPLE77.md) lifted throughput from 610 to 858 prepared lines/s with all FP32 values and paths unchanged. |

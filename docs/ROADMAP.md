@@ -214,7 +214,9 @@ evidence contract disabled.
   grapheme edits and recovered 62 net correct lines inside detector
   training. The [separate transfer comparison](../results/MARGINS88.md)
   improved the average with a fixed set of detections. It lost support
-  on one line. Test how to preserve width coverage on training data.
+  on one line. A [width check on the training archive](../results/GUARD97.md)
+  kept all original coverage and saved 53 edits against unchanged boxes.
+  Compare that fixed rule on independent pages before changing routing.
   The [longer character model](../results/RERANK82.md) recovered 14
   complete lines but lost 16. Of 564 lines only 266 had an exact
   answer among the sixteen candidates. [Adding alternatives from

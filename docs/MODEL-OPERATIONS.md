@@ -100,8 +100,10 @@ device before any new work.
   the detector and all three edge models frozen for separate transfer
   comparisons. On [111 other scans](../results/MARGINS88.md) the learned
   edges saved 225 edits and lost one reading to the width limit. Check
-  support before replacing any rectangle. Test width handling on separate
-  development material and report geometry and digit changes independently.
+  support before replacing any rectangle. [Keeping the original width
+  class or smaller](../results/GUARD97.md) passed the internal training
+  replay. It cost four correct lines compared with unrestricted corrections.
+  Test on separate material and verify parity after any batch change.
   On the [Bongabdo layout comparison](../results/BONG76.md), most
   savings came from pages with more crops. The same reader made
   703 extra grapheme errors where counts stayed equal. Do not choose
