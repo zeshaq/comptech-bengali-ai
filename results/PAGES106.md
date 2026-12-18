@@ -91,9 +91,10 @@ one.
 
 ## What this does and does not show
 
-* A text rule cannot make these numbers safe. About two wrong numbers
-  in five leave no trace in the text, so the silent page rate stays
-  near 40% whichever rule is used.
+* Neither rule made these numbers safe. About two wrong numbers in
+  five leave no trace in the text, so the silent page rate stayed near
+  40% under both. A rule on the text could only catch them by also
+  referring ordinary numbers.
 * `narrow` gives nearly the same protection as `broad` for a tenth of
   the correct numbers referred. Its `odd_letter` half has no measured
   cost, because this panel has no legitimate lower-case letter or
@@ -126,7 +127,9 @@ with `eval/pages106.py` and `test_pages106.py`.
 Content validation changed no count. An independent reviewer checked
 the harness before the lock and found no wrong number, leak or protocol
 mismatch. Every figure in the tables was checked by script against the
-score files. The notes on error kinds come from a private per-word
+score files. After the read an independent review of this report found
+no wrong number and asked for one sentence to be narrowed, which is
+done. The notes on error kinds come from a private per-word
 listing. No emitted word differed from its normalised Unicode form.
 
 ## Open questions for a separate request
