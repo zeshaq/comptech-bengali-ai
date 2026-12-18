@@ -35,6 +35,7 @@ class Cases(unittest.TestCase):
         rows = (full, half, half, empty)
         p, changes = s.patterns(rows,3), s.changes(rows,3)
         self.assertEqual(p["1100"],dict(observed=0, forced=0, possible=2))
+        self.assertEqual(s.endpoint_losses(rows,3)["1100"],p["1100"])
         self.assertEqual(sum(x["possible"] for x in p.values()),8)
         self.assertEqual(changes["B_G"]["guaranteed_lost"],2)
         self.assertEqual(changes["BC_GC"]["possible_lost"],2)
@@ -47,6 +48,12 @@ class Cases(unittest.TestCase):
         p["1100"]["observed"] = 1
         with self.assertRaises(ValueError):
             s.check_group(dict(steps=changes,patterns=p))
+
+    def test_possible_loss_outside_the_original_cohort(self):
+        ambiguous = self.read("ক্ষক", "কক্ষ")
+        rows = (ambiguous,) * 4
+        self.assertEqual(s.patterns(rows,1)["1100"]["possible"], 1)
+        self.assertEqual(s.endpoint_losses(rows,1)["1100"]["possible"], 0)
 
     def test_tail_shape(self):
         self.assertEqual([s.batch((w,n-1)) for w,n in s.decoder.SIZES.items()],[23,4,2,4])

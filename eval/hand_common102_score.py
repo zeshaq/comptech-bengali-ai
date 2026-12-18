@@ -42,6 +42,11 @@ def patterns(readings, mask):
     return table
 
 
+def endpoint_losses(readings, mask):
+    """Limit the denominator to actual B → G losses under the original traceback."""
+    return patterns(readings, mask & readings[0][1] & ~readings[3][1])
+
+
 def changes(readings, mask):
     result = {}
     for name, (i,j) in STEPS.items():
@@ -109,6 +114,7 @@ def reconcile(groups, original):
 
 def comparison(plan, records, refs, full, common, original):
     results = {k:empty() for k in SCOPES}
+    lost = {k:Counter() for k in PATTERNS}
     roster = Counter()
     chars = set(refs.characters)
     check(len(refs.lines) == 702 and tuple((r.folder,r.strict) for r in refs.lines) == plan.membership,
@@ -137,6 +143,8 @@ def comparison(plan, records, refs, full, common, original):
             readings = [pairs.measure(ref, text, chars, units, mask)
                         for text in (full[sa],common[sa],common[sb],full[sb])]
             entry = dict(steps=changes(readings,mask), patterns=patterns(readings,mask))
+            for bits, counts in endpoint_losses(readings,mask).items():
+                lost[bits].update(counts)
             for key in groups(line.strict, sa, sb):
                 for family, tables in entry.items():
                     for name, counts in tables.items():
@@ -144,7 +152,12 @@ def comparison(plan, records, refs, full, common, original):
     check(roster == Counter(pages=33,proposals=705,same=697,gained=1,neither=4,unlinked=4),
           "Unexpected shared roster")
     reconcile(results,original)
-    return results, roster
+    whole = results["all"]
+    check(sum(c["observed"] for c in lost.values()) == whole["steps"]["B_G"]["lost"]
+          and all(c["observed"] == (whole["patterns"][bits]["observed"] if bits[0]+bits[-1] == "10" else 0)
+                  and c["possible"] <= whole["patterns"][bits]["possible"] for bits,c in lost.items()),
+          "Endpoint losses do not reconcile")
+    return results, roster, lost
 
 
 def geometry(lab, records, earlier):
@@ -187,18 +200,18 @@ def score(lab, decoded):
     plan = geometry(lab, records, earlier)
     refs = study.pilot.reference(lab)
     zeros = dict.fromkeys(decoder.SIZES, 0)
-    results, roster = {}, {}
+    results, roster, lost = {}, {}, {}
     for name,key in study.MODES.items():
         original = prior["results"]["guard_minus_base"][name]["scopes"]
         raw, common = [study.transport(rows, decoder.SIZES, zeros, key, refs.characters)
                        for rows in (archived, masked)]
-        results[name], roster = comparison(plan, records, refs, raw, common, original)
+        results[name], roster, lost[name] = comparison(plan, records, refs, raw, common, original)
     main = results["prior"]["all"]
     check(main["steps"]["B_G"]["lost"] == 31 and main["steps"]["B_G"]["gained"] == 17,
           "Original gains or losses changed")
     return dict(plan=summary["plan"], source=digest(Path(__file__)), crops=CROPS, inputs=INPUTS,
                 decoded=decoded, previous=pairs.DECODED, comparison=OUTCOME, evidence=proof, roster=roster,
-                results=results, primary=main["patterns"]["1100"])
+                results=results, endpoint_losses=lost, primary=lost["prior"]["1100"])
 
 
 if __name__ == "__main__":
@@ -208,4 +221,4 @@ if __name__ == "__main__":
     cli.add_argument("decoded")
     args = cli.parse_args()
     pairs.obs._private(args.lab/"scores", True)
-    print(decoder.save(args.lab/"scores/common102.json", seal.encode(score(**vars(args)))))
+    print(decoder.save(args.lab/"scores/common102-fixed.json", seal.encode(score(**vars(args)))))
