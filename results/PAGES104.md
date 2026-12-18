@@ -19,6 +19,7 @@ before the single read on 19 December 2026. Nothing was rerun.
 | Complete pages | 41 of 48 (85.42%) | 40 of 48 (83.33%) |
 | Numeric words exact | 408 of 408 | 408 of 408 |
 | Pages with a silent numeric error | 0 of 48 | 0 of 48 |
+| Numeric words with a silent error | 0 of 408 | 0 of 408 |
 | Referrals | 0 by construction | 0 by construction |
 | Pages withheld at preparation or content validation | 0 | 0 |
 
@@ -40,8 +41,9 @@ error is a located word with the wrong text.
 | New word forms | 1,185 of 1,193 | 1,184 of 1,193 |
 | Numeric | 408 of 408 | 408 of 408 |
 
-**JPEG against the original.** The copy lost one word, on one form
-page, and gained none. No digit outcome changed. The copy altered
+**JPEG against the original.** The copy lost one word, and with it one
+line and one complete page, on a form page. It gained nothing. No
+digit outcome changed. The copy altered
 2.7 million of 62.9 million pixels. Reader placed the same line bands
 on 25 of the 48 copies and found every line on all of them.
 
@@ -108,9 +110,11 @@ python3 -B "$S" score "$STAGE" --reader "$READER" --lock-sha "$LOCK" \
 | Score with content validation | `debb843914447c952ec2df7959f2eb9347c31359afc0af12e3b19dd2f4c425e3` |
 
 The raw section of the second score file is identical to the first.
-An independent reviewer checked the harness before the lock. Every
-figure in this report was checked mechanically against the score
-files. An independent read of the report itself is still owed.
+An independent reviewer checked the harness before the lock. After the
+read a second independent review compared this report with the score
+file and found no wrong number, overclaim or inconsistency. It could
+not reach the pixel and line-band figures, which were checked by script
+with every other figure.
 
 ## Open questions for a separate request
 
