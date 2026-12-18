@@ -123,8 +123,11 @@ cells. The [scorecard and protocols](../results/README.md) retain both.
   recovered more narrow and uneven lines. [Local gap comparisons](../results/SPACING78.md)
   added 43 exact compact lines and 153 exact ordinary lines overall
   but joined six previously correct pairs. [Checking twelve readings](../results/REVIEW81.md)
-  left 53 numeric errors unflagged on 27 bands. Test methods with an
-  independent way to verify missing and extra regions. Keep the full
+  left 53 numeric errors unflagged on 27 bands. A [separate estimate
+  of numeric regions](../results/SUPPORT91.md) reduced errors from 35
+  to 15 on a fresh panel but lost 96 correct automatic pages. Compare
+  complete second readings on new fields and retain negative controls
+  for unsupported codes and multiple numbers. Keep the full
   reading separate from any suggestions or referrals.
   [Extra Latin practice](../results/PRINTED-RETENTION.md) helped
   retain ordinary words. [Single-letter training](../results/PRINTED-ALPHA.md)

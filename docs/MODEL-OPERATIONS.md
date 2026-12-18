@@ -36,6 +36,9 @@ device before any new work.
   agreement at 0.99](../results/REVIEW81.md) missed 34 failed fields
   and 19 extra claims. Keep numeric verification independent of these
   scores and count the cost of referring a whole page.
+  [Predicting the positions of numbers](../results/SUPPORT91.md)
+  reduced unflagged errors at a fixed budget. It cost 12 correctly
+  read words and 96 complete automatic pages. Keep this ranking offline.
   Preserve source pixels when possible. [One JPEG pass at quality 78](../results/CAPTURES83.md)
   cost 169 net exact amount readings out of 6,912. Punctuation alone
   explained 293 of 334 errors on the compressed inputs.
