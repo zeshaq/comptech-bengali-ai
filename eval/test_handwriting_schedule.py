@@ -88,6 +88,21 @@ class ScheduleTests(unittest.TestCase):
             self.assertEqual(result[field], count)
         self.assertEqual(hs.measure([dict(ref="ক")], [output("ক১")], [output("ক")])["invented_digits"], 1)
 
+    def test_identifier_spelling_and_digit_values(self):
+        def output(value):
+            return dict(raw_hyp=value, hyp=value)
+
+        for source, reading, spelling_error, value_error in (
+            ("০১২৩", "০১২৩", 0, 0),
+            ("০১২৩", "0123", 1, 0),
+            ("০১২৩", "১২৩", 1, 1),
+            ("৫০০", "৫৫০", 1, 1),
+        ):
+            with self.subTest(source=source, reading=reading):
+                metrics = hs.measure([dict(ref=source)], [output(reading)], [output(source)])
+                self.assertEqual(metrics["digit_errors"], spelling_error)
+                self.assertEqual(metrics["digit_value_errors"], value_error)
+
     def test_trial_rejects_wrong_model_batch_device_and_extra_fields(self):
         model = scorer.bench.MODELS["v1"]
         meta = dict(repo=model.repo, revision=model.revision, gpu="NVIDIA L40S", gpu_uuid="card",

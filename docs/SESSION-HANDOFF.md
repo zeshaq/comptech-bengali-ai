@@ -7,6 +7,7 @@ effort in this trusted project. Keep one question per experiment and use
 the [offline job runner](OFFLINE-JOBS.md) for training and benchmarking.
 For a status request, check the saved receipt first. Reuse a completed
 run and ask for one independent review at a major decision.
+Check the [decision log](DECISIONS.md) before reopening a settled question.
 
 ## Purpose
 
@@ -48,8 +49,10 @@ results do not qualify a printed vision model.
 
 ## Continue the work
 
-Use this worktree on branch `codex/llm-evaluation`. Inspect `git status -sb`
-and `git log -5 --oneline` first. Preserve the clean original checkout.
+Use this worktree and a feature branch based on the intended revision.
+Inspect `git status -sb` and `git log -5 --oneline` first. Preserve the
+clean original checkout. To undo a local milestone, review
+its diff and use `git revert <commit>` on the feature branch.
 Keep model weights, raw predictions, credentials and customer data out of Git.
 Check GPU reservations before any run. Use new output paths and keep
 development, validation and held-out evidence separate.
