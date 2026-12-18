@@ -27,8 +27,9 @@ combinations defines one source group for paired resampling.
 * The target phrase has four surrounding words. Insert one code or
   two adjacent codes at each of two character pitches. The five
   possible insertion positions occur in 51, 51, 52, 51 and 51 groups.
-  Position counts differ by at most one in each script, leading-zero
-  and repeated-half stratum. Exactly 128 groups have a leading zero
+  Position counts differ by at most one within each nonempty combination
+  of script, leading-zero status and repeated-half status. Pooling scripts
+  can increase the spread to two. Exactly 128 groups have a leading zero
   and 32 repeat the same decimal sequence in both halves. Within
   each pitch, the single and paired renderings preserve every digit
   and the total width. Redistributing spacing can leave the intended
