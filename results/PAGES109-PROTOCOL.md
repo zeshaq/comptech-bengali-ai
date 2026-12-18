@@ -35,6 +35,13 @@ division by `span` put that arm with the 1.0-pixel pages and was
 dropped. Two measures were tried in all. Those figures are in sample
 and are not evidence.
 
+Two edge cases, stated before staging after the independent code
+review asked. A crop whose `span` is zero is scored with a span of one,
+so a crop with no edge has sharpness zero and is referred. A page
+withheld at content validation counts as a page with a numeric error
+in the outcome and ranking counts, in line with the pilot ledger's rule
+of no credit.
+
 ## Fixed before inference
 
 | Item | Choice |
