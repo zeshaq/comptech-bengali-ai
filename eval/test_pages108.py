@@ -98,8 +98,10 @@ class Report(unittest.TestCase):
         self.assertEqual(table[band]["words"] - table[band]["exact"], 1 + (band == self.band_of(1, 0)))
         self.assertEqual(table[face]["words"] - table[face]["exact"], 2)
         self.assertEqual(sum(v["words"] - v["exact"] for k, v in table.items() if k.count("_") == 1), 2)
-        whole = [v for k, v in table.items() if k.startswith("size") and k.count("_") == 2]
-        self.assertEqual(sum(v["words"] - v["exact"] for v in whole), 2)
+        combined = {k: v["words"] - v["exact"] for k, v in table.items() if k.count("_") == 4}
+        self.assertEqual(len(combined), 12)
+        self.assertEqual(sum(combined.values()), 2)
+        self.assertEqual(combined[band + "_" + face], 1 + (band == self.band_of(1, 0)))
         for other in p.ARMS:
             if other != "blur10":
                 self.assertTrue(all(v["words"] == v["exact"] for v in report["styles"][other].values()), other)
