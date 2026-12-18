@@ -27,15 +27,29 @@ Resampling pages gives 95% intervals for words of 84.65–92.11% under
 `blur` and 96.82–98.49% under `scan`, for complete pages of 4.17–22.92%
 and 37.50–66.67%, and for silent pages of 60.42–85.42% and 0.00–14.58%.
 No page was withheld at preparation or content validation. Referrals
-are zero by construction.
+are zero by construction. At the stage Reader covered every line in
+every arm and split, merged or added none.
 
-| Arm | Words lost against the original | Words gained | Pages lost | Numeric words lost | Words not located | Extra words emitted |
+| Arm | Words lost and gained against the original | Lines lost and gained | Complete pages lost and gained | Digit sequences lost and gained | Words not located | Extra words emitted |
 | --- | --- | --- | --- | --- | --- | --- |
-| `jpeg48` | 1 | 0 | 1 | 0 | 0 | 0 |
-| `contrast` | 0 | 0 | 0 | 0 | 0 | 0 |
-| `noise` | 3 | 0 | 3 | 0 | 0 | 0 |
-| `blur` | 211 | 2 | 36 | 34 | 16 | 48 |
-| `scan` | 37 | 1 | 17 | 1 | 0 | 0 |
+| `jpeg48` | 1 and 0 | 1 and 0 | 1 and 0 | 0 and 0 | 0 | 0 |
+| `contrast` | 0 and 0 | 0 and 0 | 0 and 0 | 0 and 0 | 0 | 0 |
+| `noise` | 3 and 0 | 3 and 0 | 3 and 0 | 0 and 0 | 0 | 0 |
+| `blur` | 211 and 2 | 155 and 2 | 36 and 1 | 34 and 0 | 16 | 48 |
+| `scan` | 37 and 1 | 34 and 1 | 17 and 1 | 1 and 0 | 0 | 0 |
+
+A digit sequence counts only the digits of a numeric word in order. A
+comma read as a full stop loses the exact word and keeps the digit
+sequence, which is why `blur` lost 73 exact numeric words and 34 digit
+sequences.
+
+| Arm | Words lost and gained, memo | Ledger | Form | Dense |
+| --- | --- | --- | --- | --- |
+| `jpeg48` | 0 and 0 | 0 and 0 | 0 and 0 | 1 and 0 |
+| `contrast` | 0 and 0 | 0 and 0 | 0 and 0 | 0 and 0 |
+| `noise` | 0 and 0 | 0 and 0 | 1 and 0 | 2 and 0 |
+| `blur` | 25 and 1 | 23 and 1 | 31 and 0 | 132 and 0 |
+| `scan` | 4 and 0 | 0 and 0 | 6 and 0 | 27 and 1 |
 
 | Arm | Lexicon words exact of 288 | New words exact of 1,193 | Numeric words exact of 408 |
 | --- | --- | --- | --- |
@@ -61,8 +75,21 @@ are zero by construction.
 | `blur` | 4.2 million | 2.93 | 1 of 48 |
 | `scan` | 62.9 million | 33.02 | 6 of 48 |
 
-**The control repeats.** Every count of the `png` arm equals the
-Pages 104 original. The read is repeatable on identical crops.
+| Cause of a silent numeric error | `blur` | `scan` |
+| --- | --- | --- |
+| Decimal mark changed | 45 | 2 |
+| Digit sequence changed | 34 | 1 |
+| Number split | 20 | 0 |
+| Number not located | 16 | 0 |
+| Zero gained or lost | 3 | 0 |
+| Digit read as a letter | 1 | 0 |
+| Sign or mark changed | 0 | 1 |
+| Extra numeric words emitted | 46 | 0 |
+
+One word can have more than one cause. The other four arms had none.
+
+**The control repeated.** Every count of the `png` arm equals the
+Pages 104 original, on identical crops.
 
 ## What went wrong
 
@@ -86,12 +113,12 @@ Pages 104 original. The read is repeatable on identical crops.
 
 ## What this does and does not show
 
-* Reader's contrast stretch makes a uniform loss of contrast harmless,
+* At this level Reader's contrast stretch undid the loss of contrast,
   as the protocol expected. Compression at quality 48 and noise of 24
   grey levels cost at most three words and no number.
-* Sharpness is what this reader depends on. Blur changed few pixels,
-  and by little, and did by far the most harm. Pixel difference from
-  the original does not predict the damage.
+* At these levels blur was the only fault that mattered. It changed
+  few pixels, and by little, and did by far the most harm. Pixel
+  difference from the original did not predict the damage.
 * The danger under blur is silent. Reader found every line, every page
   validated, and a comma still became a decimal point.
 * One level per degradation. Nothing here locates the blur at which
@@ -122,8 +149,12 @@ Content validation changed no count. An independent reviewer checked
 the harness before the lock and found no wrong number, leak or protocol
 mismatch. The tests it found too loose were tightened before staging
 without changing the harness. Every figure in the result tables was
-checked by script against the score files. The notes under "What went
-wrong" come from a private per-word listing.
+checked by script against the score files. After the read an
+independent review of this report found no wrong number. It asked for
+the paired line, page and layout counts and the cause table, which
+were added, and for three sentences to be narrowed, which is done.
+The notes under "What went wrong" come from a private per-word
+listing.
 
 ## Open questions for a separate request
 
