@@ -123,7 +123,11 @@ cells. The [scorecard and protocols](../results/README.md) retain both.
   improved placed words by 1.20 points. [Varying ordinary spaces](../results/PRINT-SPACING59-RESULTS.md)
   recovered more narrow and uneven lines. [Local gap comparisons](../results/SPACING78.md)
   added 43 exact compact lines and 153 exact ordinary lines overall
-  but joined six previously correct pairs. [Checking twelve readings](../results/REVIEW81.md)
+  but joined six previously correct pairs. [Scoring all spaces
+  jointly](../results/PARTITION89.md) improved ordinary partitions
+  by 3.96 points on another panel. It lost eight previously correct
+  single codes and ten pairs. Include both kinds of loss alongside
+  page gains. [Checking twelve readings](../results/REVIEW81.md)
   left 53 numeric errors unflagged on 27 bands. A [separate estimate
   of numeric regions](../results/SUPPORT91.md) reduced errors from 35
   to 15 on a fresh panel but lost 96 correct automatic pages.

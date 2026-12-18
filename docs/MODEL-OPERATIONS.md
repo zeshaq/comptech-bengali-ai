@@ -32,7 +32,11 @@ device before any new work.
   introduced six new joins on previously correct pairs. Measure both
   missed and extra boundaries by spacing and keep a compact control.
   [Comparing gaps locally](../results/SPACING78.md) improved partitions
-  and still produced six new joins on a separate panel. [Unanimous
+  and still produced six new joins on a separate panel. [Scoring
+  complete partitions](../results/PARTITION89.md) reduced extra
+  cuts by 242 and added ten missed spaces. Five previously correct
+  code pairs merged under every reader. Keep Varied as the control
+  and test for losses on individual codes. [Unanimous
   agreement at 0.99](../results/REVIEW81.md) missed 34 failed fields
   and 19 extra claims. Keep numeric verification independent of these
   scores and count the cost of referring a whole page.
