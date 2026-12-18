@@ -295,6 +295,11 @@ overlap. In the next [matched comparison](../results/STREAMS84.md),
 alternating batches across two streams on the same card raised
 throughput from 856 to 1,000 lines/s with identical model outputs.
 Both studies exclude file handling, layout and service costs.
+With the FP32 verification digest inside the timer, [four reusable
+host slots](../results/RING87.md) retained 99.60% of paired throughput
+and cut pinned staging memory from 255.86 to 67.88 MiB. All 128
+passes matched. The saving is on the host, with unchanged GPU
+reservation and transfer volume.
 
 **Next decision for the owner** is which eligible vision package, if
 any, to authorize for offline evaluation. Production error tolerances,

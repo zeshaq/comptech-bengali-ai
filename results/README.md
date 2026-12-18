@@ -23,6 +23,7 @@ The [roadmap](../docs/ROADMAP.md) links these findings to product decisions.
 | Did the rule transfer outside fitting? | On [33 excluded scans](GUARD98.md) the width rule retained coverage, gained one match and lost 14 correct conjuncts. Page edits rose from 1,133 to 1,140. |
 | Can the ensemble alone decode faster? | [Bounded CPU search](ENSEMBLE68.md) matched every result and ran 1.26× faster at the median over 12 four-thread rounds using cached outputs. |
 | Can one L40S process more lines? | [Alternating batches between two streams](STREAMS84.md) raised throughput from 856 to 1,000 prepared lines/s at the same precision. GPU reservation rose by 2.11 GiB versus the earlier experiment. |
+| Can we limit the host memory needed for those transfers? | [Four reusable slots](RING87.md) reduced pinned staging bytes by 73.47% at 99.60% of paired throughput. All 128 passes matched. GPU reservation was unchanged. |
 | How fast are three readers and decoding together? | [Starting the CPU decoder at each ready batch](TRIPLE77.md) lifted throughput from 610 to 858 prepared lines/s with all FP32 values and paths unchanged. |
 | Must each worker rebuild the character model? | [Loading frozen terms](PRIOR80.md) took 79.5 ms on one CPU core, down from 1,762 ms. All 702 raw and logical readings matched. |
 | Can longer language context select a better line? | [Three trained LSTMs](RERANK82.md) saved three grapheme edits but lost two complete lines and eight correct conjuncts. Only 266 of 564 lines had an exact candidate among 16. |

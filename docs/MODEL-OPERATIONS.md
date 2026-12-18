@@ -87,6 +87,10 @@ device before any new work.
   allows. Keep inputs and graph outputs separate on each stream.
   The two-stream process reserved 4,408 MiB. Retain a one-stream
   fallback and recheck other schedules.
+  [Reuse four pairs of pinned buffers](../results/RING87.md) for
+  this queue. Wait for transfer, hashing and decoding before reusing
+  a slot. This cut pinned host capacity by 73.47% while retaining
+  99.60% of paired throughput. GPU reservation stayed at 4,408 MiB.
   [Reranking the same 16 options](../results/RERANK82.md) with a
   recurrent character model did not improve the primary comparison.
   On 298 of 564 lines no candidate was exactly correct. Measure search
