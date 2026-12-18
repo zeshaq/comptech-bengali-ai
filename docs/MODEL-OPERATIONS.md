@@ -108,7 +108,10 @@ device before any new work.
   support before replacing any rectangle. [Keeping the original width
   class or smaller](../results/GUARD97.md) passed the internal training
   replay. It cost four correct lines compared with unrestricted corrections.
-  Test on separate material and verify parity after any batch change.
+  On [33 scans excluded from fitting](../results/GUARD98.md)
+  the same width check added seven page edits and lost 14 correct
+  conjuncts. Retain the original boxes and verify parity after
+  any batch change.
   On the [Bongabdo layout comparison](../results/BONG76.md), most
   savings came from pages with more crops. The same reader made
   703 extra grapheme errors where counts stayed equal. Do not choose
