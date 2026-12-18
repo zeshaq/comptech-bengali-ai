@@ -2,8 +2,8 @@
 
 ## Resume here · 19 December 2026
 
-Three printed page studies are complete. `codex/pages106` contains
-`codex/pages105` and `codex/pages104`. Each panel has been read once. Any further
+Four printed page studies are complete. `codex/pages107` contains
+`codex/pages106`, `codex/pages105` and `codex/pages104`. Each panel has been read once. Any further
 read needs a new protocol.
 
 | Study | Result |
@@ -11,17 +11,21 @@ read needs a new protocol.
 | [Pages 104](../results/PAGES104.md) | On 48 invented pages in four new layouts the scratch reader placed and read 1,881 of 1,889 words from the original and 1,880 from a JPEG copy. All 408 numeric words were exact. Only 41 and 40 pages were complete. |
 | [Pages 105](../results/PAGES105.md) | On the same pages with a script switch or letters inside numeric tokens, 355 and 358 of 408 numeric words were exact. 36 and 35 pages carried a silent numeric error. Controls and ordinary words were unchanged. Every switched-token error exchanged Bengali and ASCII zero, or ASCII 8 and Bengali ৪. |
 | [Pages 106](../results/PAGES106.md) | On 48 new pages with the same tokens, a text-only rule referred 26 of 48 wrong numeric words and 21 correct ones. A broader rule referred 30 wrong, 205 correct and every page. 20 and 18 pages still carried a silent numeric error. 18 wrong readings look like an ordinary number and no text rule can see them. |
+| [Pages 107](../results/PAGES107.md) | Six captures of the Pages 104 pages. JPEG at quality 48, weak contrast and noise cost at most three words and no number. A 1.2-pixel blur left 1,672 of 1,889 words, six complete pages and a silent numeric error on 35 of 48 pages. A combined scan arm kept 1,845 words and 405 of 408 numbers. |
 
 **Reviewed.** Independent reviews of both harnesses and both reports
 found no wrong number. The Pages 105 harness review came after its
 read because no reviewer was available before the lock.
 
-**Suggested next task.** The errors a text rule cannot see need other
-evidence. Test one source at a time on a new panel: a second look at
-the digit crop, or an expected format where a caller knows the field.
-Ask Reader and its callers whether a script switch inside one number
-occurs in real documents. Keep the models unchanged. No training job or
-deployment needs to be resumed.
+**Suggested next tasks, one per request.** Locate the blur at which
+reading fails by type size and typeface, and test whether a sharpness
+measure on the line crop can refer a blurred page before it is read.
+For the numeric errors a text rule cannot see, test one other source
+of evidence on a new panel: a second look at the digit crop, or an
+expected format where a caller knows the field. Ask Reader and its
+callers whether a script switch inside one number occurs in real
+documents. Keep the models unchanged. No training job or deployment
+needs to be resumed.
 
 The lab's first GPU host is reserved for this project. Local Qwen
 sessions can do the reading, lookups, test drafts and reviews for a
