@@ -318,9 +318,26 @@ approval is implied by these benchmarks.
 
 ## Coordination references
 
-This plan follows Document Reader's `docs/roadmap.md` at `0912773`, its `docs/plan-9.md` at `df1a91b`,
-its `docs/plan-10.md` at `eed69f5`, `bench/fields/advice.md` at
-`22d1667`, `docs/plan-12.md` at `bc5ec6b`,
-and AI Gateway's `docs/comptech/plan-document-reader.md` at
-`fd8ddc6abb`. Those repositories own the application and transport
-contracts. This repository owns the model comparisons and release evidence.
+Document Reader owns the application evidence. See its `docs/roadmap.md`
+at `0912773`, `docs/plan-9.md` at `df1a91b`, `docs/plan-10.md` at
+`eed69f5`, `bench/fields/advice.md` at `22d1667` and `docs/plan-12.md`
+at `ba55006`. Its printed review, amount and navigation checks are in
+`docs/plan-13.md` through `docs/plan-17.md` at `704f612`.
+
+* Keep the original lossless image for review when available. Reader's
+  `bench/amounts/captures.md` reports 85 warnings on 576 correct
+  readings, rising to 426 after one JPEG pass at quality 78 on the
+  reference build. Those are review requests on supplied text.
+  [Our capture comparison](../results/CAPTURES83.md) counts recognition
+  errors on separate inputs. Report both costs separately.
+* Preserve the original line, individual word coordinates, warning
+  regions and usage receipts. Keep the [two numeric counts](../results/READER-PILOT90.md)
+  separate until callers agree how to treat detached signs and numeric
+  symbols. A [correct amount](../results/READER-ROLE99.md) can still
+  belong to another row. An [apparent number](../results/LETTER100.md)
+  can be a code containing letters.
+* AI Gateway owns transport, identity and limits. Its
+  `docs/comptech/plan-document-reader.md` at `fd8ddc6abb` records a
+  signed test with scripted responses. The [model evidence](MODEL-OPERATIONS.md#gateway-eligibility)
+  for a real trial still requires an approved package, native responses
+  and verified usage. Keep the existing routes unchanged.
