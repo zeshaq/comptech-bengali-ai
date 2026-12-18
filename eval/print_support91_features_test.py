@@ -32,7 +32,7 @@ class Features(unittest.TestCase):
         row["gaps"].insert(0, [50, 52, -.5])
         row["gaps"][-1][-1] = .4
         features = risk.output(row)
-        for name, val in dict(leading_zero=1, decimals=5, point=1, letter_code=1,
+        for name, val in dict(initial_zero=1, decimals=5, point=1, letter_code=1,
                               digit=2, smallest_aspect=70/21, longest_number=4, mixed_digits=1,
                               near_cut=3, inside_gap=.5, gap_low=-.5, internal_gaps=1).items():
             self.assertEqual(features[name], val)
@@ -81,3 +81,8 @@ class Features(unittest.TestCase):
             risk.rank(blank[::-1], maps, model, 2)
         with self.assertRaises(ValueError):
             risk.fit(blank, maps[:-1], [1, 0]*6)
+        with self.assertRaises(ValueError):
+            risk.fit(blank[::-1], maps, [1, 0]*6)
+        for budget in (True, 0, 1.5, 12):
+            with self.assertRaises(ValueError):
+                risk.rank(blank, maps, model, budget)

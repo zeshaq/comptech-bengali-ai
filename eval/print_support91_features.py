@@ -54,7 +54,7 @@ def output(row):
                 near_cut=min(margins, default=0), inside_gap=min(rejected, default=0),
                 cut_ambiguity=line.ambiguity(margins), gap_ambiguity=line.ambiguity(rejected),
                 internal_gaps=len(rejected), bn_digits=int(bn), ascii_digits=int(latin),
-                mixed_digits=int(bn and latin), leading_zero=sum(t[0] in "0০" for t in texts),
+                mixed_digits=int(bn and latin), initial_zero=sum(t[0] in "0০" for t in texts),
                 letter_code=sum(any(c.isalpha() for c in t) for t in texts),
                 punctuation=sum(any(category(c).startswith("P") for c in t) for t in texts),
                 point=sum("." in t for t in texts), comma=sum("," in t for t in texts))
@@ -78,6 +78,7 @@ def visual(row, maps):
         active = evidence >= .5
         regions = runs(active)
         mass = evidence.sum()
+        # Edge mass can fall short of the emitted count even if two edges landed in one bin.
         values = dict(mass=mass, peak=evidence.max(), count=len(regions),
                       excess=mass - (n if i else emitted.sum()),
                       discrepancy=np.abs(evidence-mask[i]).sum(),
@@ -100,6 +101,8 @@ def visual(row, maps):
 
 
 def features(observations, maps):
+    ids = [r["id"] for r in observations]
+    require(ids == sorted(set(ids)), "Expected distinct observations in digest order")
     basic, combined = [], []
     for row, evidence in zip(observations, maps, strict=True):
         original = output(row)
@@ -120,9 +123,8 @@ def fit(observations, maps, targets):
 
 
 def rank(observations, maps, heads, budget=BUDGET):
-    ids = [r["id"] for r in observations]
-    require(ids == sorted(set(ids)) and 0 < budget < len(ids)
-            and heads.keys() == {"output", "visual"}, "Wrong order, count or trained heads")
+    require(type(budget) is int and 0 < budget < len(observations)
+            and heads.keys() == {"output", "visual"}, "Wrong budget or trained heads")
     inputs = features(observations, maps)
     decisions = []
     for i, obs in enumerate(observations):
