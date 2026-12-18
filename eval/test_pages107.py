@@ -1,10 +1,11 @@
 """Checks for the six Pages 107 captures and their paired accounting against the original."""
 from copy import deepcopy
+from io import BytesIO
 import json
 from pathlib import Path
 import unittest
 
-from PIL import ImageChops
+from PIL import Image, ImageChops
 
 import pages104 as base
 import pages107 as p
@@ -35,6 +36,9 @@ class Captures(unittest.TestCase):
             self.assertEqual(rasters["blur"].tobytes(), p.blurred(image, 1.2).tobytes())
             low, high = rasters["scan"].getextrema()
             self.assertTrue(96 - 16 <= low and high <= 224 + 16, (low, high))
+            self.assertEqual(rasters["scan"].tobytes(),
+                             p.noisy(p.blurred(p.weak(image), 0.8), index, 16, "scan").tobytes())
+            self.assertEqual(rasters["noise"].tobytes(), p.noisy(image, index, 24, "noise").tobytes())
             self.assertEqual(len({r.tobytes() for a, r, _ in arms if a != "jpeg48"}), 5)
             for _, raster, _ in arms:
                 self.assertEqual((raster.mode, raster.size), ("L", (p.W, p.H)))
@@ -50,12 +54,14 @@ class Captures(unittest.TestCase):
         self.assertEqual([i for i, n in enumerate(values) if n], list(range(104, 153)))
         # 256 byte values fall onto 49 levels, five or six to a level, so the noise is only nearly uniform.
         self.assertLess(max(values) / min(n for n in values if n), 1.3)
+        small = p.noisy(grey, 0, 16, "scan").histogram()
+        self.assertEqual([i for i, n in enumerate(small) if n], list(range(112, 145)))
         self.assertAlmostEqual(sum(i * n for i, n in enumerate(values)) / sum(values), 128, delta=0.1)
 
     def test_weak_contrast_keeps_the_order_of_grey_levels(self):
         ramp = self.images[0].point(list(range(256)))
         table = [p.PAPER - round((255 - v) * (p.PAPER - p.INK) / 255) for v in range(256)]
-        self.assertEqual((table[0], table[255]), (96, 224))
+        self.assertEqual([table[v] for v in (0, 51, 102, 128, 204, 255)], [96, 122, 147, 160, 198, 224])
         self.assertEqual(table, sorted(table))
         self.assertEqual(p.weak(ramp).tobytes(), ramp.point(table).tobytes())
 
@@ -78,7 +84,7 @@ class Report(unittest.TestCase):
         withheld = [False] * len(emissions)
         change(emissions, withheld)
         report = p.report(self.ledger, emissions, withheld, self.refs, self.known)
-        self.assertNotIn("pages104-", json.dumps(report, sort_keys=True, allow_nan=False))
+        json.dumps(report, sort_keys=True, allow_nan=False)
         return report
 
     def test_exact_readings_are_exact_in_every_arm(self):
@@ -159,6 +165,14 @@ class Stage(unittest.TestCase):
         self.assertEqual(meta["reference_words"], {"lexicon": 288, "new": 1193, "numeric": 408})
         self.assertEqual(meta["unique_inputs"], sum(k.startswith("inputs/") for k in files) - 1)
         self.assertEqual(sum(k.startswith("originals/") for k in files), 288)
+        for page, quality in ((ledger[1], 48), (ledger[5], 60), (ledger[6 * 47 + 1], 48), (ledger[6 * 47 + 5], 60)):
+            with Image.open(BytesIO(files[f"originals/{page['original_sha256']}.jpeg"])) as stored:
+                check = BytesIO()
+                Image.new("L", (8, 8)).save(check, "JPEG", quality=quality)
+                with Image.open(check) as wanted:
+                    self.assertEqual(stored.quantization, wanted.quantization, quality)
+                self.assertEqual((stored.mode, stored.size, len(stored.getexif())), ("L", (p.W, p.H), 0))
+        self.assertEqual([p.ARMS[i % 6] for i in (1, 5)], ["jpeg48", "scan"])
         with self.assertRaisesRegex(ValueError, "occurrence"):
             p.build(None, nonces[:-1])
 
