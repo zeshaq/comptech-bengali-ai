@@ -53,7 +53,8 @@ checks. Keep the original reading available to both callers.
 | [Short fields](../results/OCR-FIELD-CONTRAST.md) | Replacing 256 blank controls with printed fields in full v1 training turned eight of 13 omissions into exact answers. | Five small readings were wrong. Three more blank inputs produced text. With [vision adaptation](../results/OCR-V1-VISION.md) ten small omissions disappeared, but only four became correct. [Removing stray marks](../results/BPS-MARK-SENSITIVITY.md) lost four exact handwritten fields. |
 | [Tables](../results/OCR-GRID-RECOGNITION.md) | On 28 synthetic tables the alternate crops improved exact lines from 32 to 138 of 241 and complete tables from zero to 11. | Calls rose from 119 to 201. Eight tilted or surrounded tables remained unresolved and nine correctly structured tables had reading errors. |
 | [Handwriting on full scans](../results/HAND67.md) | On 31 fully labeled internal pages, automatic v5 crops raised grapheme error from 5.46% to 6.94%. | No page was exact even with known boxes. Missed and extra regions matter as well as transcription. |
-| [Learned handwriting detector](../results/HAND74.md) | It found every line in order on 28 of 33 internal scans, up from 15 with v5. | The primary page error reduction is uncertain. Exact lines fell from 289 to 251 of 702. On [111 Bongabdo pages](../results/BONG76.md), the same reader with the new layout reduced grapheme errors from 34.22% to 21.17%. Most pages worsened. [Test crop margins](../finetune/hand_lines/MARGINS79.md) on separate training material. |
+| [Learned handwriting detector](../results/HAND74.md) | It found every line in order on 28 of 33 internal scans, up from 15 with v5. | The primary page error reduction is uncertain. Exact lines fell from 289 to 251 of 702. On [111 Bongabdo pages](../results/BONG76.md), the same reader with the new layout reduced grapheme errors from 34.22% to 21.17%. Most pages worsened. |
+| [Handwriting margins](../results/MARGINS88.md) | On those same 111 scans, learned margins cut grapheme errors from 21.17% to 20.84%. They improved 63 pages and worsened 36. | One line exceeded the width limit and 31 pages changed digit sequences. No complete page was correct. |
 | [Closed cells](../results/GRID62.md) | On 128 tilted, flat and surrounded table views, the new detector covered all 1,184 cells and increased complete readings from 11 to 44. | Every failed page had a mixed-script number error. The same 11 sources passed across all four views. Two of 16 blank controls produced text. |
 | [Mixed digits in tables](../results/GRID69.md) | Complete readings rose from 130 to 356 of 384 on the same 32 sources with three matched seeds. | The 28 remaining failures comprise 22 Latin omissions and six repeated numeric splits. Two ruled blanks still produced text. |
 | [Bangla language model](../results/GEMMA-GPU-20261217.md) | In a [new 96-receipt comparison](../results/RECEIPT-CHAIN.md), Google and Comptech Gemma were exact on 81 and 77 original texts, then 77 and 74 OCR texts. | Even on clean text they filled 15 and 19 of 36 absent fields using unique quotations from the wrong roles. |
@@ -203,8 +204,9 @@ evidence contract disabled.
   [source pages](../finetune/hand_lines/PAGE67.md) against prepared lines.
   [Learning the four crop edges](../results/MARGINS79.md) saved 58
   grapheme edits and recovered 62 net correct lines inside detector
-  training. Test transfer without refitting, especially on new pages
-  and with the original margin and line count controls.
+  training. The [separate transfer comparison](../results/MARGINS88.md)
+  improved the average with a fixed set of detections. It lost support
+  on one line. Test how to preserve width coverage on training data.
   The [longer character model](../results/RERANK82.md) recovered 14
   complete lines but lost 16. Of 564 lines only 266 had an exact
   answer among the sixteen candidates. Prioritize the visual model

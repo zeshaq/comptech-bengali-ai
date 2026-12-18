@@ -89,7 +89,10 @@ device before any new work.
   [Learned crop margins](../results/MARGINS79.md) improved recognition
   with unchanged match sets inside the detector training corpus. Keep
   the detector and all three edge models frozen for separate transfer
-  comparisons. Report regressions and unknown geometry as well as gains.
+  comparisons. On [111 other scans](../results/MARGINS88.md) the learned
+  edges saved 225 edits and lost one reading to the width limit. Check
+  support before replacing any rectangle. Test width handling on separate
+  development material and report geometry and digit changes independently.
   On the [Bongabdo layout comparison](../results/BONG76.md), most
   savings came from pages with more crops. The same reader made
   703 extra grapheme errors where counts stayed equal. Do not choose

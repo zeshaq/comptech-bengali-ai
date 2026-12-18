@@ -1,6 +1,6 @@
 # Results
 
-## Offline L40S evaluation · 17 December 2026
+## Offline L40S evaluation · 17–18 December 2026
 
 **Keep the existing model routes.** The trials used local inference in
 network-disabled containers. Neither an adapter nor a serving change has
@@ -17,6 +17,7 @@ The [roadmap](../docs/ROADMAP.md) links these findings to product decisions.
 | Does varying handwritten shapes and strokes help? | [Twelve matched fits](HAND-VARIATION.md) gave an inconclusive primary change. With the ensemble and prior the combined changes saved 80 edits. The [full-page comparison](HAND67.md) found 290 additional edits with v5 crops on the 31 fully labeled scans. |
 | Can a learned line detector improve handwriting? | [Full-scan checks](HAND74.md) raised complete ordered geometry from 15 to 28 of 33 pages versus v5. Fewer page edits came with 38 fewer exact line readings. |
 | Do learned margins help? | [Correcting crop edges](MARGINS79.md) reduced line edits from 282 to 224 and raised complete readings from 24 to 42 of 75 pages. The original detector and readers saw these pages in training. |
+| Do the same margins transfer? | On [111 Bongabdo scans](MARGINS88.md), learned edges saved 225 edits and improved 63 pages. One corrected line exceeded the width limit. No complete page was exact. |
 | Can the ensemble alone decode faster? | [Bounded CPU search](ENSEMBLE68.md) matched every result and ran 1.26× faster at the median over 12 four-thread rounds using cached outputs. |
 | Can one L40S process more lines? | [Alternating batches between two streams](STREAMS84.md) raised throughput from 856 to 1,000 prepared lines/s at the same precision. GPU reservation rose by 2.11 GiB versus the earlier experiment. |
 | How fast are three readers and decoding together? | [Starting the CPU decoder at each ready batch](TRIPLE77.md) lifted throughput from 610 to 858 prepared lines/s with all FP32 values and paths unchanged. |
