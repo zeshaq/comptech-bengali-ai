@@ -158,6 +158,13 @@ word ledger losslessly. The scorers also disagreed on three silent
 numeric outcomes. Align number and sign handling with Reader and
 both callers before combining pilot totals.
 
+The [receipt field replay](../results/READER-FIELDS92.md) reproduced
+every archived word and line score in the extracted evidence. Reader
+withheld four invalid amounts and 29 ambiguous dates. The optional
+amount check added issues to 31 correct totals. No erroneous value
+reached observed status in this small replay. Measure sensitivity
+on plausible wrong amounts before drawing conclusions about safety.
+
 | Snapshot | Evidence and action |
 | --- | --- |
 | [Printed base](https://huggingface.co/hasanmdsadadul/PaddleOCR-VL-1.6-Bangla/tree/1429249a4aff1455812af052e58701cf2462684c) and [v1](https://huggingface.co/zeshaq/comptech-paddleocr-bangla/tree/89dff80b34cb7c70e914d75deb67d3ab414a3c02) | Both ship CC BY-SA 4.0 plus an upstream Apache notice. Keep both and all derivatives offline under this Gateway policy. Preserve the attribution and change history and review the [share-alike terms](https://creativecommons.org/licenses/by-sa/4.0/legalcode.en) before sharing an adaptation. |
