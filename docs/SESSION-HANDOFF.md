@@ -1,5 +1,53 @@
 # Bengali AI project handoff
 
+## Resume here · 18 December 2026
+
+Use `codex/session-practices` for this checkpoint. The research through
+study 103 is already on `main` at `cff8c0a`. The branch adds the
+standalone [job runner](OFFLINE-JOBS.md) at `30024d5` and the
+[digit comparison](DECISIONS.md) at `d92d35c`. Keep the published
+models unchanged. No training job or deployment needs to be resumed.
+
+**Suggested next task.** Establish a fresh printed development baseline
+on cleared, unfamiliar layouts. Freeze the source split and expected
+word positions before inference. Compare the same originals and JPEG
+copies. Count exact words in position, complete pages, silent numeric
+errors and referrals separately. Include leading zeroes, both digit
+scripts and adjacent codes. Stop after one paired report and independent
+review. Keep the proposed 500-page release set sealed.
+
+| What to carry forward | What the evidence means |
+| --- | --- |
+| [Printed receipts](../results/READER-RECEIPT-PAGES.md) | On 96 synthetic receipts the scratch reader placed and read 2,930 of 2,976 words correctly. Only 58 pages were exact. |
+| [Handwriting](../results/BONG76.md) | On 111 Bongabdo scans the learned layout brought stock v1 to 20.67% grapheme error and our three-reader ensemble to 21.17%. No page was exact. Keep these pages for diagnosis only. |
+| [GPU transfers](../results/RING87.md) | Four reusable slots reduced pinned host memory by 73.47% with matching outputs and 99.6% of paired throughput. GPU reservation stayed unchanged. |
+| [Reader and Gateway](../results/READER-BUDGET103.md) | Eight crops fit an empty ten-call allowance on each page. None fit three calls. Usage and envelopes were simulated. |
+
+For handwriting, prioritize recognition on unfamiliar writers. Below
+10% grapheme error is a proposed research milestone. The longer-term
+1% goal remains unproven. Report missing lines, conjuncts, digits and
+word errors alongside the page score.
+
+The published OCR checkpoints remain evaluation-only under the
+[Gateway requirements](MODEL-OPERATIONS.md). The owner must approve
+an eligible vision package before a supervised trial. Require native
+word evidence, real usage and rollback. No hosted fallback is enabled.
+
+## Verification
+
+The [1,976-check inventory](../results/CHECKS103.md) covers the earlier
+research revision. At closeout 34 focused checks passed on the current
+code. Four launcher dry runs and three archived result checks used no
+GPU. The new launcher still needs its first supervised GPU execution.
+Check reservations again at that point. The private lab access note
+stays on the workstation.
+
+```bash
+PYTHONPATH="$PWD/eval:$PWD/scripts:$PWD" python3 -B -m unittest \
+  eval.test_handwriting_schedule scripts.test_lab_job \
+  scripts.test_bench_ocr eval.test_ocr_lines
+```
+
 ## Starting a short session
 
 Follow [AGENTS.md](../AGENTS.md). Routine work defaults to Sol at low
