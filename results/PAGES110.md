@@ -46,7 +46,9 @@ numeric error.
 | `scan06` | 582, 611.75, 659 | 0 | 0, 0 | 0, 0 | 0, 0 |
 | `scan08` | 475, 497, 532 | 5 | 0, 0 | 19, 1 | 48, 5 |
 
-Over all 480 page observations, 56 had a numeric error.
+Over all 480 page observations, 56 had a numeric error. A complete
+page has none, so the complete pages below are among those referred
+without one.
 
 | Rule | Referred with a numeric error | Not referred with one | Referred without one | of those complete | Not referred without one |
 | --- | --- | --- | --- | --- | --- |
@@ -110,6 +112,22 @@ Each cell gives pages with a numeric error, then pages referred by
 | `blur105` | 1; 12, 12, 12 | 6; 12, 12, 12 | 12; 12, 12, 12 | 6; 12, 12, 12 |
 | `scan08` | 1; 0, 1, 12 | 0; 0, 8, 12 | 4; 0, 3, 12 | 0; 0, 7, 12 |
 
+In the other five arms no page had a numeric error and no rule
+referred a page. Complete pages out of 12, under no rule:
+
+| Arm | Sans regular | Sans bold | Serif regular | Serif bold |
+| --- | --- | --- | --- | --- |
+| `png`, the original | 8 | 10 | 12 | 11 |
+| `blur065` | 7 | 10 | 7 | 10 |
+| `blur075` | 7 | 9 | 7 | 10 |
+| `blur085` | 7 | 9 | 5 | 10 |
+| `blur095` | 7 | 6 | 0 | 8 |
+| `blur105` | 6 | 5 | 0 | 4 |
+| `jpeg48` | 8 | 10 | 9 | 11 |
+| `noise` | 8 | 10 | 11 | 11 |
+| `scan06` | 6 | 9 | 7 | 8 |
+| `scan08` | 6 | 8 | 4 | 7 |
+
 ## What this shows
 
 * **The damage follows the typeface, as the development pages
@@ -120,10 +138,9 @@ Each cell gives pages with a numeric error, then pages referred by
   pages that read correctly.
 * **The new measure no longer splits pages by weight.** The old rule
   referred all 12 sans bold pages at 0.85 pixel and no serif regular
-  page until 1.05. Under plain blur the new measure put serif pages
-  slightly below sans pages at the same blur, which is the order in
-  which they fail. That is why `tight` caught all six error pages at
-  0.85 pixel while referring half the arm.
+  page until 1.05. At 0.85 pixel `tight` referred all 12 serif regular
+  pages, eight serif bold, four sans regular and no sans bold. That
+  order put all six error pages among the 24 it referred.
 * **Noise and compression undo that order.** In `scan08` the bold
   pages scored lower and `tight` referred 15 of them and four of 24
   regular pages. All five pages with a numeric error were regular.
@@ -146,9 +163,9 @@ Each cell gives pages with a numeric error, then pages referred by
   page size and to crops as Reader prepares them.
 * Review load. Most arms sit near the knee by design. On this
   panel `wide` referred 202 of 480 pages.
-* That a scan with a different mix of blur, noise and compression
-  would be covered. `scan08` passed only because its blur alone puts
-  every page under the `wide` threshold.
+* That scans would be covered. A threshold in these units will not
+  transfer to real scans, and `scan08` passed only because its blur
+  alone puts every page under the `wide` threshold.
 * Anything about harder numbers. Easy single-script numbers, one read.
   A referral here is a computed label. No caller saw a notice.
 
@@ -176,7 +193,10 @@ An independent reviewer checked the harness against the protocol
 before the lock and found no mismatch, leak or wrong number. It
 pointed out that no test asserted the recognition counts. That test
 was added before staging. Every figure in the tables was checked by
-script against the score file.
+script against the score file. After the read an independent review
+of this report found no wrong number, overclaim or inconsistency. The
+table of complete pages by type style was added at its request, and
+two sentences were narrowed to what the counts show.
 
 ## Open questions for a separate request
 
