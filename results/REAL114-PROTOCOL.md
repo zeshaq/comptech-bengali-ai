@@ -110,9 +110,9 @@ before the report is committed.
 
 Pages set aside are excluded from every count below and are
 reported with the rule that set them aside. The test crops are
-staged, locked by a digest over the manifest and the page ledger,
-and verified from that lock before any read; each model reads the
-locked set once.
+staged, locked by a digest over the split, the manifest and the
+page ledger, and verified from that lock before any read; each
+model reads the locked set once.
 
 Each blur fit is compared with the control fit of its own seed on
 words read, numbers read and characters matched, and the three
