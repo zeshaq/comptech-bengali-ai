@@ -60,8 +60,8 @@ Neither path, nor any host name, goes into Git.
 | --- | --- | --- | --- |
 | 1. Trust the measurements | Every comparison has a protocol, a locked input, one read and an independent check. | It is routine. | Routine since Pages 104. |
 | 2. Printed pages we generate | Know where the frozen reader fails on clean and degraded generated pages. | Each failure has a study and a decision. | Done: Pages 104 to 110, Blur 111, Sharp 113. Numbers fail silently under blur and on switched digit scripts. Blur training fixes the first at a small cost. |
-| 3. Real scans | Know how the frozen reader and the blur fits read real scanned and photographed printed pages. | Real 114 and Prep 115 are reported. | **Active.** Real 114 reported 19 December; Prep 115 remains. |
-| 4. Choose the printed reader | Decide whether a blur-trained reader replaces `syllable-27`. | A decision in the [log](DECISIONS.md) backed by phase 3 and a fix or acceptance of the letter-case errors. | Waiting for phase 3. |
+| 3. Real scans | Know how the frozen reader and the blur fits read real scanned and photographed printed pages. | Real 114 and Prep 115 are reported. | **Done.** Real 114 and Prep 115 reported 19 December. |
+| 4. Choose the printed reader | Decide whether a blur-trained reader replaces `syllable-27`. | A decision in the [log](DECISIONS.md) backed by phase 3 and a fix or acceptance of the letter-case errors. | **Ready.** Phase 3 reported; detail C116-01, W117-01 and D-01 (D-01 needs the owner). |
 | 5. Pilot test | Run the [acceptance test](ACCEPTANCE.md) on at least 500 new printed pages. | The pilot report exists. | Not started. Needs phase 4 and a page set. |
 | 6. Gateway route | One model served through Gateway with word evidence, usage and rollback. | The supervised trial passes. | Blocked. No eligible package. See the handoff. |
 | 7. Handwriting and tables | Parallel research. | Separate milestones in the roadmap. | Paused. |
@@ -340,6 +340,20 @@ the transcript's lines?
 | P115-02 | `SR` | `eval/prep115.py` from the private probe `$LAB/real114/probe.py`, with tests. | Reproduces the probe's 24 development pages: 12 prepared, 11 `model_input_size`, 1 `too_many_lines`. |
 | P115-03 | `S` | Run it on every page of both splits. It reads no text and no model output. | Every page has exactly one outcome. |
 | P115-04 | `L` then `S` | Report, review, merge. Send the finding to the Reader project as a question, not a change. | As R114-09. |
+
+P115-01 · status: done on 19 December 2026 —
+`results/PREP115-PROTOCOL.md`, committed before any test book is
+prepared.
+
+P115-02 · status: done on 19 December 2026 — `eval/prep115.py` +
+tests; the probe's 24 development pages reproduce with 0 field
+mismatches.
+
+P115-03 · status: done on 19 December 2026 — 1,159 pages, one
+outcome each, 0 violations.
+
+P115-04 · status: done on 19 December 2026 — `results/PREP115.md`,
+66 rows checked with 0 missing, independent review all `OK`.
 
 ### Owner packages
 

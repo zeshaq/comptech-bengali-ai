@@ -3,9 +3,9 @@
 ## Resume here · 19 December 2026
 
 Seven printed page studies, two training studies, one lab-only model
-comparison and Real 114, the first test on real scans, are complete,
-reviewed and on `main` (Pages 104 to 110, Blur 111, V1 Lines 112,
-Sharp 113, Real 114). Twelve fits of the printed recipe, six of them
+comparison and the two real-scan studies are complete, reviewed and
+on `main` (Pages 104 to 110, Blur 111, V1 Lines 112, Sharp 113,
+Real 114, Prep 115). Twelve fits of the printed recipe, six of them
 on blurred lines, are kept in the private lab folder and none is
 released. Each panel has been read once by each model named in its
 protocol. Any further read needs a new protocol.
@@ -49,6 +49,27 @@ scorer.
   real captures with no transcripts, 73 of them printed documents,
   carries personal details and was not used.
 
+### Done · Prep 115, the Reader's page preparation on real scans
+
+The [protocol](../results/PREP115-PROTOCOL.md), the harness
+(`eval/prep115.py`) and the [report](../results/PREP115.md) are on
+`main` with this checkpoint. On all 1,159 pages of both splits, read
+once each on 19 December 2026, the pinned Reader prepared 56.2%
+without error; only 13.9% have bands usable under the definition the
+protocol fixed; 410 pages collapsed a band over 256 pixels (the
+tallest 1,787) and 98 produced no bands. The scan-service segmenter
+matches the transcript within 1 line on 50.3% of pages, against the
+Reader's 16.6%. Real 114's fallback to the segmenter is confirmed
+necessary on 43.8% of pages. The finding goes to the Reader project
+as a question, not a change — the three questions are in the report.
+
+* **The run reads no text and no model output** — the page image
+  only. No new text read of any test page happened.
+* **Phase 3 is complete.** Real 114 and Prep 115 are both reported;
+  phase 4, choosing the printed reader, is unblocked and its
+  packages (C116-01, W117-01, D-01) are not yet detailed. D-01 needs
+  the owner.
+
 **Two things only the owner can supply.** A scan or phone photograph
 of printed copies of our own generated pages would give real optics
 with exact known text in typefaces the reader knows, which separates
@@ -67,6 +88,7 @@ printed captures would allow scoring on them.
 | [V1 Lines 112](../results/V1LINES112.md) | PaddleOCR v1, lab only, on the Blur 111 crops, scored as text. 95.23% of sharp words and 82.52% of sharp numbers read, and 122 knee pages with a numeric error against the scratch reader's 52. It met neither line. Its text was steadier under blur than the scratch reader's. |
 | [Sharp 113](../results/SHARP113.md) | 96 sharp pages with 1,174 word forms and a blurred copy, read by the frozen reader, the six Blur 111 fits and six new fits of the same two recipes. Over six seeds the blur fits lost 67 of 54,846 sharp ordinary words and no numbers, and cut blurred pages with a numeric error from 143 to 15. All three lines were met. Blur fits make more letter-case errors on `x`, `S` and `O`. |
 | [Real 114](../results/REAL114.md) | On 693 scored pages of real scanned Bangla books the blur fits read 30,918 fewer words, 819 fewer numbers and 127,102 fewer matched characters than their controls over six seeds. The line was not met; the frozen reader stays. |
+| [Prep 115](../results/PREP115.md) | On all 1,159 pages of both splits the pinned Reader prepared 56.2% without error; only 13.9% have bands usable under the fixed definition, 410 pages collapsed a band over 256 pixels and 98 produced none. The segmenter matches the transcript within 1 line on 50.3% of pages. |
 | [Blur 111](../results/BLUR111.md) | Six fits of the unchanged recipe, three on stages with half the training lines blurred, and one locked panel of 48 new pages in ten captures. Knee pages with a numeric error fell from 52, 22 and 52 to 9, 2 and 3 of 144. Two blur fits read 90 and 85 fewer sharp words and one lost 15 development words, so the recipe failed its lines. One word form swings from 4 to 105 of 105 between fits. Control seed 1217 reproduced the frozen weights. |
 
 **Reviewed.** Independent reviews of both harnesses and both reports
@@ -74,6 +96,9 @@ found no wrong number. The Pages 105 harness review came after its
 read because no reviewer was available before the lock. Real 114's
 harness was reviewed before its lock with all checks `OK`; its
 report review caught one wrong prose range, which was corrected.
+Prep 115's report review found no wrong number, overclaim or leak;
+all seven checks were `OK`, and three observations below the verdict
+line were addressed before the commit.
 
 **Owner decisions on 19 December.** Training runs of the printed
 reader are approved, starting with mildly blurred lines. Any vision
@@ -94,9 +119,11 @@ allowed lab-only testing without waiting for a licence. The first
 such run dropped PaddleOCR v1 for printed pages. Gateway's checks were
 left as they are.
 
-**Suggested next tasks, one per request.** Prep 115: the Reader's
-page preparation on real scans, as its own short study (packages
-P115-01 to P115-04 in the work plan). Test whether more same-shape
+**Suggested next tasks, one per request.** Detail the phase 4
+packages (C116-01, W117-01, D-01); D-01, replace `syllable-27` or
+keep it, needs the owner and is informed by Real 114 and Prep 115.
+Send the Prep 115 finding to the Reader project as the report's
+questions. Test whether more same-shape
 capitals in training remove the case errors. Find out why the
 unchanged recipe reads one reph conjunct 17 times with one seed and
 105 with another. Test the `wide` blur rule on other
@@ -153,7 +180,7 @@ word evidence, real usage and rollback. No hosted fallback is enabled.
 ## Verification
 
 The [1,976-check inventory](../results/CHECKS103.md) covers the earlier
-research revision. At closeout 40 focused checks passed on the current
+research revision. At closeout 44 focused checks passed on the current
 code. Four launcher dry runs and three archived result checks used no
 GPU. The new launcher still needs its first supervised GPU execution.
 Check reservations again at that point. The private lab access note
@@ -162,7 +189,8 @@ stays on the workstation.
 ```bash
 PYTHONPATH="$PWD/eval:$PWD/scripts:$PWD" python3 -B -m unittest \
   eval.test_handwriting_schedule scripts.test_lab_job \
-  scripts.test_bench_ocr eval.test_ocr_lines eval.test_real114
+  scripts.test_bench_ocr eval.test_ocr_lines eval.test_real114 \
+  eval.test_prep115
 ```
 
 ## Starting a short session

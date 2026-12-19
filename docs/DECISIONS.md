@@ -4,6 +4,22 @@ Record a date, decision, rationale, evidence, owner and what would
 change the decision. Keep predictions and individual source details
 in private storage.
 
+## 19 December 2026 · The scan-service segmenter stays the project's line segmenter for real scans
+
+[Prep 115](../results/PREP115.md) measured the pinned Reader's page
+preparation on all 1,159 pages of both splits: 56.2% prepared without
+error, 13.9% usable under the fixed definition, 410 pages with a
+collapsed band over 256 pixels and 98 with no bands. The segmenter
+Real 114 fell back to matches the transcript within 1 line on 50.3%
+of pages, against the Reader's 16.6%. The fallback is confirmed
+necessary on 43.8% of pages, so the segmenter stays the project's
+line segmenter for real scans, and the finding goes to the Reader
+project as a question, not a change. Reopen if the Reader project
+answers the report's questions — a documented input-size
+precondition, or a fix to the collapsed-band behaviour — or if the
+owner's scan-and-photo package shows the failures are typeface-
+rather than scan-driven.
+
 ## 19 December 2026 · The blur fits do not transfer to real scans
 
 [Real 114](../results/REAL114.md) tested the blur recipe on real
