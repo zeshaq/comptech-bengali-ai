@@ -61,7 +61,7 @@ Neither path, nor any host name, goes into Git.
 | 1. Trust the measurements | Every comparison has a protocol, a locked input, one read and an independent check. | It is routine. | Routine since Pages 104. |
 | 2. Printed pages we generate | Know where the frozen reader fails on clean and degraded generated pages. | Each failure has a study and a decision. | Done: Pages 104 to 110, Blur 111, Sharp 113. Numbers fail silently under blur and on switched digit scripts. Blur training fixes the first at a small cost. |
 | 3. Real scans | Know how the frozen reader and the blur fits read real scanned and photographed printed pages. | Real 114 and Prep 115 are reported. | **Done.** Real 114 and Prep 115 reported 19 December. |
-| 4. Choose the printed reader | Decide whether a blur-trained reader replaces `syllable-27`. | A decision in the [log](DECISIONS.md) backed by phase 3 and a fix or acceptance of the letter-case errors. | **Under way.** C116 reported 19 December — the augmentation did not remove the case errors, so the frozen reader stays and C116 is evidence for D-01. W117-01 detailed and ready to write; D-01 needs the owner. |
+| 4. Choose the printed reader | Decide whether a blur-trained reader replaces `syllable-27`. | A decision in the [log](DECISIONS.md) backed by phase 3 and a fix or acceptance of the letter-case errors. | **Under way.** C116 and W117 reported 19–20 December — the augmentation did not remove the case errors and the wide blur rule does not transfer to real scans, so the frozen reader stays and both are evidence for D-01. D-01 needs the owner. |
 | 5. Pilot test | Run the [acceptance test](ACCEPTANCE.md) on at least 500 new printed pages. | The pilot report exists. | Not started. Needs phase 4 and a page set. |
 | 6. Gateway route | One model served through Gateway with word evidence, usage and rollback. | The supervised trial passes. | Blocked. No eligible package. See the handoff. |
 | 7. Handwriting and tables | Parallel research. | Separate milestones in the roadmap. | Paused. |
@@ -366,9 +366,8 @@ P115-04 · status: done on 19 December 2026 — `results/PREP115.md`,
 
 ## Phase 4 packages
 
-Real 114, Prep 115 and C116 are reported. W117-01 is a protocol package,
-ready to write; D-01 is a decision and needs the owner, now carrying C116's
-evidence.
+Real 114, Prep 115, C116 and W117 are reported. D-01 is a decision and
+needs the owner, now carrying C116's and W117's evidence.
 
 ### C116 · same-shape capitals in training
 
@@ -445,7 +444,7 @@ every page with a numeric error and no sharp page, also refer the
 real-scan pages that carry a numeric error, at an acceptable
 false-referral cost?
 
-#### W117-01 · protocol · `L` · status: ready
+#### W117-01 · protocol · `L` · status: done on 20 December 2026
 
 **Goal.** `results/W117-PROTOCOL.md`, committed before the measure is run
 on the real-scan pages.
@@ -474,6 +473,18 @@ the harness before the measure is run.
 
 **Do not.** Run the measure on the real-scan pages before the protocol is
 committed and reviewed.
+
+**Result (20 December 2026).** Reported in
+[results/W117.md](../results/W117.md). The wide rule did not transfer: on
+Real 114's 693 scored pages it referred 42 of the 653 pages carrying a numeric
+error — 6.4%, against the nine in ten fixed — and none of the 40 without one,
+so the coverage line was not met. Real scans are sharp to the measure (median
+steepness 996 against the 565 threshold), so most real-scan numeric errors are
+not blur damage. The rule is precise — every referred page carries an error, in
+four soft books — but its recall is 6.4%. No referral rule is proposed from it
+and the frozen reader stays; this is evidence for D-01. The measure was
+CPU-only (Real 114's stored crops and reading, no model runs), locked before
+the comparison, and independently reviewed before it ran.
 
 ---
 
