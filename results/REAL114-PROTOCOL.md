@@ -76,9 +76,12 @@ transcript runs column by column.
 A rule, computed without any model, sets a page aside before any
 read: a page is set aside when its transcript has more lines than
 1.3 times the number of segmented bands, or the page is narrower
-than 1,000 pixels. Pages set aside are counted and reported, not
-scored. The rule removes multi-column pages and very low resolution
-pages without consulting any model or reading.
+than 1,000 pixels. Bands here are the kept bands: the segmenter's
+lines whose crop passes the size rule above; a fragment the size
+rule drops is counted as skipped and is not a band. Pages set aside
+are counted and reported, not scored. The rule removes multi-column
+pages and very low resolution pages without consulting any model or
+reading.
 
 ## Models
 
