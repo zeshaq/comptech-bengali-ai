@@ -61,7 +61,7 @@ Neither path, nor any host name, goes into Git.
 | 1. Trust the measurements | Every comparison has a protocol, a locked input, one read and an independent check. | It is routine. | Routine since Pages 104. |
 | 2. Printed pages we generate | Know where the frozen reader fails on clean and degraded generated pages. | Each failure has a study and a decision. | Done: Pages 104 to 110, Blur 111, Sharp 113. Numbers fail silently under blur and on switched digit scripts. Blur training fixes the first at a small cost. |
 | 3. Real scans | Know how the frozen reader and the blur fits read real scanned and photographed printed pages. | Real 114 and Prep 115 are reported. | **Done.** Real 114 and Prep 115 reported 19 December. |
-| 4. Choose the printed reader | Decide whether a blur-trained reader replaces `syllable-27`. | A decision in the [log](DECISIONS.md) backed by phase 3 and a fix or acceptance of the letter-case errors. | **Ready.** C116-01 and W117-01 detailed and ready to write; D-01 needs the owner. |
+| 4. Choose the printed reader | Decide whether a blur-trained reader replaces `syllable-27`. | A decision in the [log](DECISIONS.md) backed by phase 3 and a fix or acceptance of the letter-case errors. | **Under way.** C116 reported 19 December — the augmentation did not remove the case errors, so the frozen reader stays and C116 is evidence for D-01. W117-01 detailed and ready to write; D-01 needs the owner. |
 | 5. Pilot test | Run the [acceptance test](ACCEPTANCE.md) on at least 500 new printed pages. | The pilot report exists. | Not started. Needs phase 4 and a page set. |
 | 6. Gateway route | One model served through Gateway with word evidence, usage and rollback. | The supervised trial passes. | Blocked. No eligible package. See the handoff. |
 | 7. Handwriting and tables | Parallel research. | Separate milestones in the roadmap. | Paused. |
@@ -366,9 +366,9 @@ P115-04 · status: done on 19 December 2026 — `results/PREP115.md`,
 
 ## Phase 4 packages
 
-Real 114 and Prep 115 are reported, so these are detailed. C116-01 and
-W117-01 are protocol packages, ready to write; D-01 is a decision and
-needs the owner.
+Real 114, Prep 115 and C116 are reported. W117-01 is a protocol package,
+ready to write; D-01 is a decision and needs the owner, now carrying C116's
+evidence.
 
 ### C116 · same-shape capitals in training
 
@@ -381,7 +381,7 @@ were wrong only in letter case, and in 54 of those the capital and small
 shapes of the letter match — a small `x` read as a capital 33 times in
 one word, a capital `S` or `O` read as small 21 times.
 
-#### C116-01 · protocol · `L` · status: ready
+#### C116-01 · protocol · `L` · status: done on 19 December 2026
 
 **Goal.** `results/C116-PROTOCOL.md`, committed before any new fit.
 
@@ -421,6 +421,19 @@ pattern once the protocol is fixed.
 
 **Do not.** Fit, stage or read anything before the protocol is committed
 and reviewed.
+
+**Result (19 December 2026).** Reported in
+[results/C116.md](../results/C116.md). The augmentation did not remove the
+case errors: the three augmented blur fits made 135 case-only errors on the
+same-shape letters against their controls' 13, and lost 170 of 27,477 sharp
+ordinary words (0.62%, against the 0.25% limit) and 11 sharp numbers; the
+blur gain was kept (blurred pages with a numeric error fell from 65 to 6,
+halved in every seed). Two of the three fixed lines were not met, so the
+augmentation is not kept and the frozen `syllable-27` stays. This is evidence
+for D-01, not the decision. The first fit crashed on the frozen
+word-exclusion pin; the wrapper was corrected to repoint it at the augmented
+word list, an independent reviewer recomputed the corrected hash, and all six
+fits were re-run on one bundle — disclosed in the report.
 
 ---
 
