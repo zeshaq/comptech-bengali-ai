@@ -61,7 +61,7 @@ Neither path, nor any host name, goes into Git.
 | 1. Trust the measurements | Every comparison has a protocol, a locked input, one read and an independent check. | It is routine. | Routine since Pages 104. |
 | 2. Printed pages we generate | Know where the frozen reader fails on clean and degraded generated pages. | Each failure has a study and a decision. | Done: Pages 104 to 110, Blur 111, Sharp 113. Numbers fail silently under blur and on switched digit scripts. Blur training fixes the first at a small cost. |
 | 3. Real scans | Know how the frozen reader and the blur fits read real scanned and photographed printed pages. | Real 114 and Prep 115 are reported. | **Done.** Real 114 and Prep 115 reported 19 December. |
-| 4. Choose the printed reader | Decide whether a blur-trained reader replaces `syllable-27`. | A decision in the [log](DECISIONS.md) backed by phase 3 and a fix or acceptance of the letter-case errors. | **Under way.** C116 and W117 reported 19–20 December — the augmentation did not remove the case errors and the wide blur rule does not transfer to real scans, so the frozen reader stays and both are evidence for D-01. D-01 needs the owner. |
+| 4. Choose the printed reader | Decide whether a blur-trained reader replaces `syllable-27`. | A decision in the [log](DECISIONS.md) backed by phase 3 and a fix or acceptance of the letter-case errors. | **Done.** The owner decided on 20 December: the frozen `syllable-27` stays and no blur-trained reader replaces it. C116 and W117 — both reported, both failing to repair the blur recipe for real scans — are evidence behind the decision, logged with a reopen condition. |
 | 5. Pilot test | Run the [acceptance test](ACCEPTANCE.md) on at least 500 new printed pages. | The pilot report exists. | Not started. Needs phase 4 and a page set. |
 | 6. Gateway route | One model served through Gateway with word evidence, usage and rollback. | The supervised trial passes. | Blocked. No eligible package. See the handoff. |
 | 7. Handwriting and tables | Parallel research. | Separate milestones in the roadmap. | Paused. |
@@ -366,8 +366,9 @@ P115-04 · status: done on 19 December 2026 — `results/PREP115.md`,
 
 ## Phase 4 packages
 
-Real 114, Prep 115, C116 and W117 are reported. D-01 is a decision and
-needs the owner, now carrying C116's and W117's evidence.
+Real 114, Prep 115, C116 and W117 are reported. The owner decided D-01 — the
+frozen `syllable-27` stays — and it is logged in the [decision log](DECISIONS.md)
+with its evidence and a reopen condition. Phase 4 is complete.
 
 ### C116 · same-shape capitals in training
 
@@ -493,7 +494,7 @@ the comparison, and independently reviewed before it ran.
 **Question.** Does a blur-trained reader replace `syllable-27` as the
 printed reader, or does the frozen reader stay?
 
-#### D-01 · decision · `L` and `O` · status: ready
+#### D-01 · decision · `L` and `O` · status: done on 20 December 2026
 
 **Goal.** A decision in `docs/DECISIONS.md`, backed by phase 3 and a fix
 or acceptance of the letter-case errors.
@@ -517,6 +518,12 @@ change the decision.
 `docs/DECISIONS.md` with its evidence and a reopen condition.
 
 **Do not.** Decide without the owner; D-01 is tagged `O` for that reason.
+
+**Result (20 December 2026).** The owner decided: keep the frozen
+`syllable-27`; no blur-trained reader replaces it. Logged in
+[docs/DECISIONS.md](DECISIONS.md) with the evidence (Real 114, Prep 115, Sharp
+113, C116, W117), the letter-case position (O-04 stays open and does not turn
+the decision) and a reopen condition.
 
 ## Brief template for a small model
 

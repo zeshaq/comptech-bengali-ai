@@ -8,7 +8,9 @@ on `main` (Pages 104 to 110, Blur 111, V1 Lines 112, Sharp 113,
 Real 114, Prep 115, C116, W117). Eighteen fits of the printed recipe, nine
 of them on blurred lines, are kept in the private lab folder and none
 is released. Each panel has been read once by each model named in its
-protocol. Any further read needs a new protocol.
+protocol. Any further read needs a new protocol. Phase 4 is decided: the
+owner keeps the frozen `syllable-27` as the printed reader
+([decision log](DECISIONS.md)).
 
 **Start a new session from the [work plan](WORK-PLAN.md).** It lists
 the phases and the next work packages, each with its inputs, exact
@@ -66,9 +68,9 @@ as a question, not a change — the three questions are in the report.
 * **The run reads no text and no model output** — the page image
   only. No new text read of any test page happened.
 * **Phase 3 is complete.** Real 114 and Prep 115 are both reported;
-  phase 4, choosing the printed reader, is unblocked. C116 has since
-  been reported (below); W117-01 and D-01 remain, and D-01 needs the
-  owner.
+  phase 4, choosing the printed reader, is now closed too — C116, W117
+  and D-01 are all done, and the owner decided on 20 December to keep
+  the frozen reader ([DECISIONS.md](DECISIONS.md)).
 
 ### Done · C116, same-shape capitals in training
 
@@ -197,9 +199,9 @@ allowed lab-only testing without waiting for a licence. The first
 such run dropped PaddleOCR v1 for printed pages. Gateway's checks were
 left as they are.
 
-**Suggested next tasks, one per request.** D-01, replace
-`syllable-27` or keep it, needs the owner and is informed by Real 114,
-Prep 115, C116 and W117. Send the Prep 115 finding to the Reader project as
+**Suggested next tasks, one per request.** D-01 is closed — the owner
+decided to keep the frozen `syllable-27` — so the phase 4 reader question is
+settled. Send the Prep 115 finding to the Reader project as
 the report's questions. Test whether a smaller share of blurred lines
 keeps the gain with fewer case errors (C116 showed the case mix is
 learnable without blur; blur is what breaks it). Find out why the

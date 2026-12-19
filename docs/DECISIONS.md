@@ -4,6 +4,35 @@ Record a date, decision, rationale, evidence, owner and what would
 change the decision. Keep predictions and individual source details
 in private storage.
 
+## 20 December 2026 · The frozen reader stays; no blur-trained reader replaces it
+
+The owner decided the phase 4 question (D-01): `syllable-27` stays the
+printed reader, and no blur-trained reader replaces it. The options were to
+replace `syllable-27` with a blur-trained reader, keep it, or keep it and
+carry C116/W117 first; the evidence points to keeping it.
+[Real 114](../results/REAL114.md) showed the blur fits read real scanned books
+worse than their controls over six seeds — 30,918 fewer words, 819 fewer
+numbers and 127,102 fewer matched characters — so the line fixed before the
+test was not met. [Prep 115](../results/PREP115.md) showed the pinned
+Reader's page preparation fails on 43.8% of real scans, so the scan-service
+segmenter stays. [Sharp 113](../results/SHARP113.md) showed the blur recipe
+keeps its gain on generated pages but introduces letter-case errors on the
+same-shape letters; [C116](../results/C116.md) showed that rebuilding the
+training stages with more same-shape capitals does not remove them; and
+[W117](../results/W117.md) showed the Pages 110 `wide` blur referral rule does
+not transfer to real scans, referring 6.4% of the error pages. C116 and W117
+have now been carried and both failed, so the owner keeps the frozen reader.
+On letter case (O-04, whether case matters to Reader's callers): the decision
+keeps the frozen reader, whose own case errors — 34 on the C116 panel — are
+accepted as the status quo, and it does not turn on O-04, because the blur
+recipe fails on real scans for reasons independent of case, so there is no
+viable replacement for O-04 to favour. O-04 stays open for any future
+reconsideration of a different reader. Reopen if a reader is produced that
+reads real scans no worse than the frozen reader on the Real 114 line, or if
+the Reader project answers Prep 115's page-preparation questions and the
+owner's scan-and-photo package (O-01) opens a training path on these
+unfamiliar typefaces.
+
 ## 20 December 2026 · The wide blur rule does not transfer to real scans
 
 [W117](../results/W117.md) tested whether the `wide` blur referral rule of
