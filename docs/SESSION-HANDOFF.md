@@ -48,8 +48,16 @@ left as they are.
 
 **Suggested next tasks, one per request.** Test the blur recipe on
 real scans of printed pages with known text, against the frozen
-reader, counting numbers, ordinary words and letter-case errors. That
-needs a cleared set of real scans. Test whether more same-shape
+reader, counting numbers, ordinary words and letter-case errors. A
+set for this was found on 19 December and is listed in the
+[README](../README.md#datasets-and-licences): 1,166 scanned pages
+from 45 printed Bangla books, CC BY 4.0, each with a line-by-line
+transcript. Seven transcripts are empty files, every image is stored
+twice, and the transcripts hold 36,814 lines, 305,952 words and 6,370
+words with a digit. Its typefaces are not the reader's training
+typefaces, so that test will measure typeface transfer as well as
+blur. No model has read any of it. Hold out most books before
+looking at any reading. Test whether more same-shape
 capitals in training remove the case errors. Find out why the
 unchanged recipe reads one reph conjunct 17 times with one seed and
 105 with another. Test the `wide` blur rule on other
