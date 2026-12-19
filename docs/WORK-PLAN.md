@@ -345,6 +345,10 @@ P115-01 · status: done on 19 December 2026 —
 `results/PREP115-PROTOCOL.md`, committed before any test book is
 prepared.
 
+P115-02 · status: done on 19 December 2026 — `eval/prep115.py` +
+tests; the probe's 24 development pages reproduce with 0 field
+mismatches.
+
 ### Owner packages
 
 | Package | What | Why |
