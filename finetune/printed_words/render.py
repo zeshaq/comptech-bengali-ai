@@ -145,10 +145,10 @@ def render(tokens, split, index, attempt=0):
     return image, words, (style, family, font_size)
 
 
-def lines(split, counts):
+def lines(split, counts, augment=None):
     blanks, singles, per_length = counts
     rng = random.Random(f"{VERSION}/labels/{split}")
-    deck = vocab.Labels(rng, split == "dev")
+    deck = vocab.Labels(rng, split == "dev", augment)
     lengths = [0] * blanks + [1] * singles + list(range(2, 8)) * per_length
     rng.shuffle(lengths)
     unique = set()
@@ -171,7 +171,7 @@ def encode(row):
     return json.dumps(row, ensure_ascii=False, separators=(",", ":"), sort_keys=True)
 
 
-def split_files(path, counts, rasters):
+def split_files(path, counts, rasters, augment=None):
     path.mkdir(mode=0o700)
     images = path / "inputs"
     images.mkdir(mode=0o700)
@@ -181,7 +181,7 @@ def split_files(path, counts, rasters):
     chars, total, scripts = Counter(), Counter(), Counter()
     manifest, blind = path / "manifest.jsonl", images / "manifest.jsonl"
     with manifest.open("x", encoding="utf-8") as refs, blind.open("x", encoding="utf-8") as inputs:
-        for i, text in enumerate(lines(split, counts)):
+        for i, text in enumerate(lines(split, counts, augment)):
             for attempt in range(8):
                 image, words, (style, family, size) = render(text, split, i, attempt)
                 raster = (image.size, sha256(image.tobytes()).digest())
@@ -233,7 +233,7 @@ def split_files(path, counts, rasters):
     return report, (labels, tokens, image_hashes)
 
 
-def prepare(destination, smoke=False):
+def prepare(destination, smoke=False, augment=None):
     """Create only a fresh private directory. A summary marks a completed pair."""
     verify_fonts()
     if destination.is_symlink() or any((d / ".git").exists() for d in destination.resolve().parents):
@@ -241,8 +241,8 @@ def prepare(destination, smoke=False):
     destination.mkdir(mode=0o700)
     rasters = set()
     settings = SMOKE if smoke else FULL
-    train, first = split_files(destination / "train", settings["train"], rasters)
-    dev, second = split_files(destination / "dev", settings["dev"], rasters)
+    train, first = split_files(destination / "train", settings["train"], rasters, augment)
+    dev, second = split_files(destination / "dev", settings["dev"], rasters, augment)
     if any(x & y for x, y in zip(first, second, strict=True)):
         raise ValueError("shared nonblank label, token or image across splits")
     if not smoke and train["missing_characters"]:

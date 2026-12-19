@@ -230,12 +230,26 @@ TEMPLATES = {
 }
 
 
+SAME_SHAPE = frozenset("CIOPSVWXYZ")
+
+
+def same_shape(word):
+    """Whether a word contains a letter whose capital and small forms match.
+
+    A-priori set from the typeface grid (Noto Sans/Serif), fixed before any result;
+    see results/C116-PROTOCOL.md.
+    """
+    low = word.lower()
+    return any(letter.lower() in low for letter in SAME_SHAPE)
+
+
 class Labels:
     """Sample each lexical deck without replacement, refilling only when empty."""
-    def __init__(self, rng, dev):
+    def __init__(self, rng, dev, augment=None):
         self.rng, self.dev = rng, dev
         self.source = pools(dev)
         self.decks = {}
+        self.augment = augment
 
     def word(self, lang, role):
         rng = self.rng
@@ -243,11 +257,15 @@ class Labels:
             return number(rng, lang, role, self.dev)
         key = lang, role
         if not self.decks.get(key):
-            self.decks[key] = list(self.source[key])
+            words = list(self.source[key])
+            if self.augment and lang == "en":
+                words += [w for w in words if same_shape(w)] * (self.augment["oversample"] - 1)
+            self.decks[key] = words
             rng.shuffle(self.decks[key])
         text = self.decks[key].pop()
         if lang == "en" and role in "AWN":
-            text = rng.choices((text, text.title(), text.upper()), (7, 2, 1))[0]
+            mix = self.augment["mix"] if self.augment else (7, 2, 1)
+            text = rng.choices((text, text.title(), text.upper()), mix)[0]
         if role == "H":
             return text + ":"
         if rng.randrange(8):
