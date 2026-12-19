@@ -60,7 +60,7 @@ Neither path, nor any host name, goes into Git.
 | --- | --- | --- | --- |
 | 1. Trust the measurements | Every comparison has a protocol, a locked input, one read and an independent check. | It is routine. | Routine since Pages 104. |
 | 2. Printed pages we generate | Know where the frozen reader fails on clean and degraded generated pages. | Each failure has a study and a decision. | Done: Pages 104 to 110, Blur 111, Sharp 113. Numbers fail silently under blur and on switched digit scripts. Blur training fixes the first at a small cost. |
-| 3. Real scans | Know how the frozen reader and the blur fits read real scanned and photographed printed pages. | Real 114 and Prep 115 are reported. | **Active.** Development done, no protocol yet. |
+| 3. Real scans | Know how the frozen reader and the blur fits read real scanned and photographed printed pages. | Real 114 and Prep 115 are reported. | **Active.** Real 114 reported 19 December; Prep 115 remains. |
 | 4. Choose the printed reader | Decide whether a blur-trained reader replaces `syllable-27`. | A decision in the [log](DECISIONS.md) backed by phase 3 and a fix or acceptance of the letter-case errors. | Waiting for phase 3. |
 | 5. Pilot test | Run the [acceptance test](ACCEPTANCE.md) on at least 500 new printed pages. | The pilot report exists. | Not started. Needs phase 4 and a page set. |
 | 6. Gateway route | One model served through Gateway with word evidence, usage and rollback. | The supervised trial passes. | Blocked. No eligible package. See the handoff. |
@@ -185,7 +185,7 @@ cases.
 
 ---
 
-#### R114-02 · punctuation census on development transcripts · `S` · status: ready
+#### R114-02 · punctuation census on development transcripts · `S` · status: done on 19 December 2026
 
 **Goal.** Know how often the transcripts and the readings disagree
 only in spacing or marks, so the protocol can state it.
@@ -208,7 +208,7 @@ count, and the reply says so with the numbers.
 
 ---
 
-#### R114-03 · protocol · `L` · status: ready
+#### R114-03 · protocol · `L` · status: done on 19 December 2026
 
 **Goal.** `results/REAL114-PROTOCOL.md`, committed before any test
 page is segmented.
@@ -233,7 +233,7 @@ between protocol and harness.
 
 ---
 
-#### R114-04 · independent review before the lock · `S` · status: waiting for R114-03 and R114-05
+#### R114-04 · independent review before the lock · `S` · status: done on 19 December 2026
 
 **Goal.** A second reader checks the harness against the protocol.
 
@@ -248,7 +248,7 @@ verdict other than `OK` goes back to a larger model.
 
 ---
 
-#### R114-05 · harness · `SR` · status: waiting for R114-03
+#### R114-05 · harness · `SR` · status: done on 19 December 2026
 
 **Goal.** `eval/real114.py` with `eval/test_real114.py`.
 
@@ -274,7 +274,7 @@ SHA-256 beginning `26eb7a2e`.
 
 ---
 
-#### R114-06 · segment and lock the test books · `S` · status: waiting for R114-04
+#### R114-06 · segment and lock the test books · `S` · status: done on 19 December 2026
 
 **Do.** Run the harness `stage` step on the test split into a new
 folder under `$LAB/real114/`. Run `verify` with the lock it prints.
@@ -289,7 +289,7 @@ lab host equals the local one.
 
 ---
 
-#### R114-07 · one read per model · `S` · status: waiting for R114-06
+#### R114-07 · one read per model · `S` · status: done on 19 December 2026
 
 **Do.** `$LAB/real114/read.sh test <tag>` once for each of
 `syllable-27` and the twelve tags `control-1217` to `blur-1222`. The
@@ -303,7 +303,7 @@ equals the manifest's line count.
 
 ---
 
-#### R114-08 · score and tables · `S` · status: waiting for R114-07
+#### R114-08 · score and tables · `S` · status: done on 19 December 2026
 
 **Do.** Run the harness `score` step into `$LAB/scores/real114.json`.
 Copy `$LAB/sharp113/tables.py` to `$LAB/real114/tables.py` and adapt
@@ -315,7 +315,7 @@ present. The table script prints one row per model and per seed.
 
 ---
 
-#### R114-09 · report, review, merge · `L` then `S` · status: waiting for R114-08
+#### R114-09 · report, review, merge · `L` then `S` · status: done on 19 December 2026
 
 **Do.** A larger model writes `results/REAL114.md` on the pattern of
 `results/SHARP113.md` and runs the table script with the report path

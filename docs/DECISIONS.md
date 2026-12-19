@@ -4,6 +4,23 @@ Record a date, decision, rationale, evidence, owner and what would
 change the decision. Keep predictions and individual source details
 in private storage.
 
+## 19 December 2026 · The blur fits do not transfer to real scans
+
+[Real 114](../results/REAL114.md) tested the blur recipe on real
+scanned book pages, with the protocol, the split, the segmenter and
+the lines fixed before any test page was segmented. Over six seeds
+on 693 scored pages the blur fits read 30,918 fewer words, 819 fewer
+numbers and 127,102 fewer matched characters than their controls, so
+the line fixed in advance was not met. The protocol's own
+consequence applies: the frozen `syllable-27` stays the printed
+reader, and no fit is released. The recipe keeps its gain on
+generated blurred pages ([Sharp 113](../results/SHARP113.md)); it
+does not transfer to real scans, whose typefaces the fits did not
+train on. This is evidence for the phase 4 decision, not the
+decision itself. Reopen with the owner's scan-and-photo package,
+which separates capture from typeface on known text, or with a
+recipe trained on unfamiliar type.
+
 ## 19 December 2026 · Carry the wide blur rule to one further test
 
 The [second blur measure](../results/PAGES110.md) met both lines fixed
