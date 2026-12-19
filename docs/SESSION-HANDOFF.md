@@ -2,12 +2,13 @@
 
 ## Resume here · 19 December 2026
 
-Seven printed page studies and the first training study are
-complete. Pages 104 to 109 are on `main`. Pages 110 is on
-`codex/pages110`, Blur 111 on `codex/blur111` and V1 Lines 112 on
-`codex/v1lines112`, each stacked on the one before. Each
-panel has been read once by each model named in its protocol. Any
-further read needs a new protocol.
+Seven printed page studies, two training studies and one lab-only
+model comparison are complete. Pages 104 to 110, Blur 111 and V1
+Lines 112 are on `main`. Sharp 113 is on `codex/sharp113`. Twelve fits
+of the printed recipe, six of them on blurred lines, are kept in the
+private lab folder and none is released. Each panel has been read
+once by each model named in its protocol. Any further read needs a
+new protocol.
 
 | Study | Result |
 | --- | --- |
@@ -19,6 +20,7 @@ further read needs a new protocol.
 | [Pages 109](../results/PAGES109.md) | A sharpness measure fixed from the earlier crops, on 48 new pages in nine captures. It referred every page at 1.1 and 1.3 pixels of blur and no sharp, noisy, compressed or scanned page. At 0.9 pixel it caught three of 15 pages with a numeric error. It scores bold type as less sharp than regular type, and regular type fails first. |
 | [Pages 110](../results/PAGES110.md) | A second blur measure that ignores stroke weight, on 48 new pages in ten captures. Its wider threshold referred all 56 pages with a numeric error and no sharp page, and 146 of 424 pages without one. Its tighter threshold caught one of five error pages in the scan arm. Serif regular failed from 0.75 pixel and sans regular barely failed. |
 | [V1 Lines 112](../results/V1LINES112.md) | PaddleOCR v1, lab only, on the Blur 111 crops, scored as text. 95.23% of sharp words and 82.52% of sharp numbers read, and 122 knee pages with a numeric error against the scratch reader's 52. It met neither line. Its text was steadier under blur than the scratch reader's. |
+| [Sharp 113](../results/SHARP113.md) | 96 sharp pages with 1,174 word forms and a blurred copy, read by the frozen reader, the six Blur 111 fits and six new fits of the same two recipes. Over six seeds the blur fits lost 67 of 54,846 sharp ordinary words and no numbers, and cut blurred pages with a numeric error from 143 to 15. All three lines were met. Blur fits make more letter-case errors on `x`, `S` and `O`. |
 | [Blur 111](../results/BLUR111.md) | Six fits of the unchanged recipe, three on stages with half the training lines blurred, and one locked panel of 48 new pages in ten captures. Knee pages with a numeric error fell from 52, 22 and 52 to 9, 2 and 3 of 144. Two blur fits read 90 and 85 fewer sharp words and one lost 15 development words, so the recipe failed its lines. One word form swings from 4 to 105 of 105 between fits. Control seed 1217 reproduced the frozen weights. |
 
 **Reviewed.** Independent reviews of both harnesses and both reports
@@ -44,12 +46,13 @@ allowed lab-only testing without waiting for a licence. The first
 such run dropped PaddleOCR v1 for printed pages. Gateway's checks were
 left as they are.
 
-**Suggested next tasks, one per request.** Build a sharp panel with
-several hundred word forms and read it with the six Blur 111 fits and
-more seeds, to tell a real sharp-page cost from one unstable word
-form. Find out why the unchanged recipe reads one reph conjunct 17
-times with one seed and 105 with another. Test a smaller share of
-blurred lines. Test the `wide` blur rule on other
+**Suggested next tasks, one per request.** Test the blur recipe on
+real scans of printed pages with known text, against the frozen
+reader, counting numbers, ordinary words and letter-case errors. That
+needs a cleared set of real scans. Test whether more same-shape
+capitals in training remove the case errors. Find out why the
+unchanged recipe reads one reph conjunct 17 times with one seed and
+105 with another. Test the `wide` blur rule on other
 typefaces, type sizes and scan recipes. Test whether the knee scales with type size.
 For the numeric errors a text rule cannot see, test one other source
 of evidence: a second look at the digit crop, or an expected format
