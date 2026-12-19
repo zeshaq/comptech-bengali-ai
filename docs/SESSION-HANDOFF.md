@@ -3,12 +3,65 @@
 ## Resume here · 19 December 2026
 
 Seven printed page studies, two training studies and one lab-only
-model comparison are complete. Pages 104 to 110, Blur 111 and V1
-Lines 112 are on `main`. Sharp 113 is on `codex/sharp113`. Twelve fits
-of the printed recipe, six of them on blurred lines, are kept in the
-private lab folder and none is released. Each panel has been read
-once by each model named in its protocol. Any further read needs a
-new protocol.
+model comparison are complete, reviewed and on `main` (Pages 104 to
+110, Blur 111, V1 Lines 112, Sharp 113). Twelve fits of the printed
+recipe, six of them on blurred lines, are kept in the private lab
+folder and none is released. Each panel has been read once by each
+model named in its protocol. Any further read needs a new protocol.
+
+### In progress · Real 114, the first test on real scans
+
+Nothing of Real 114 is in Git yet. No protocol is written and no test
+page has been read. The work so far is development on six books.
+
+* **Data.** The transcribed scan set in the
+  [README](../README.md#datasets-and-licences) has 1,159 usable pages
+  from 45 books. The split is by book and was fixed before any
+  reading: a book is development when the first byte of the SHA-256 of
+  its folder name is below 32. That gives six development books with
+  137 pages and 39 test books with 1,022 pages. The test books are
+  unread and unsegmented. The owner also keeps a growing collection of
+  real captures with no transcripts, 73 of them printed documents. It
+  is lab-only material and carries personal details.
+* **Reader's line finder fails on these scans.** On 24 development
+  pages the pinned Reader prepared 12 without error. Eleven gave one
+  band hundreds of pixels tall and one gave too many lines. Several of
+  the 12 merged printed lines. This is a finding about page
+  preparation and deserves its own short study.
+* **The scan service's segmenter works better.** `scan-service/app/segment.py`
+  matched the transcript's line count within one on 14 of the same 24
+  pages. The misses were mostly one two-column book, where one band
+  spans both columns and the transcript runs column by column. The 137
+  development pages gave 3,951 line crops.
+* **Quick development baseline, unreviewed.** All thirteen models read
+  the development crops once. Scored as text only by aligning each
+  page's words in order, the frozen reader read 50.9% of 36,251 words:
+  70% to 83% on four single-column books, 32% on the two-column book
+  and 15% on a book scanned at about 725 pixels across. The six
+  controls read 49.3% to 51.5% and the six blur fits 47.9% to 49.6%.
+  Of 528 words with a digit the controls read 290 to 313 and the blur
+  fits 259 to 280. On these sharp scans the blur fits look slightly
+  worse, not better. Treat this as a hint for the protocol and nothing
+  more: the scorer was written in minutes and has not been reviewed,
+  and the transcripts' spacing around punctuation is not yet handled.
+
+**Next steps for Real 114, in order.** Decide how the score treats
+spacing around the danda and other punctuation, on development pages
+only. Write the protocol: the segmenter at a pinned revision, a rule
+fixed in advance for setting aside multi-column and very low
+resolution pages, text-only scoring, and the lines for reading the
+result. Given the development hint, the honest question is whether
+the blur fits read real scans no worse than their controls, and
+whether any gain appears on the pages a blur measure calls soft. Get
+an independent review, segment and lock the 39 test books, read once
+per model and report. Keep the Reader preparation finding as a
+separate short study.
+
+**Two things only the owner can supply.** A scan or phone photograph
+of printed copies of our own generated pages would give real optics
+with exact known text in typefaces the reader knows, which separates
+capture from typeface. Transcripts for a sample of the owner's own
+printed captures would allow scoring on them.
 
 | Study | Result |
 | --- | --- |
@@ -46,18 +99,8 @@ allowed lab-only testing without waiting for a licence. The first
 such run dropped PaddleOCR v1 for printed pages. Gateway's checks were
 left as they are.
 
-**Suggested next tasks, one per request.** Test the blur recipe on
-real scans of printed pages with known text, against the frozen
-reader, counting numbers, ordinary words and letter-case errors. A
-set for this was found on 19 December and is listed in the
-[README](../README.md#datasets-and-licences): 1,166 scanned pages
-from 45 printed Bangla books, CC BY 4.0, each with a line-by-line
-transcript. Seven transcripts are empty files, every image is stored
-twice, and the transcripts hold 36,814 lines, 305,952 words and 6,370
-words with a digit. Its typefaces are not the reader's training
-typefaces, so that test will measure typeface transfer as well as
-blur. No model has read any of it. Hold out most books before
-looking at any reading. Test whether more same-shape
+**Suggested next tasks, one per request.** Finish Real 114 as set
+out above. Test whether more same-shape
 capitals in training remove the case errors. Find out why the
 unchanged recipe reads one reph conjunct 17 times with one seed and
 105 with another. Test the `wide` blur rule on other
