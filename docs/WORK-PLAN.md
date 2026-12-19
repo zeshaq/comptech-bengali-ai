@@ -185,7 +185,7 @@ cases.
 
 ---
 
-#### R114-02 · punctuation census on development transcripts · `S` · status: ready
+#### R114-02 · punctuation census on development transcripts · `S` · status: done on 19 December 2026
 
 **Goal.** Know how often the transcripts and the readings disagree
 only in spacing or marks, so the protocol can state it.
@@ -208,7 +208,7 @@ count, and the reply says so with the numbers.
 
 ---
 
-#### R114-03 · protocol · `L` · status: ready
+#### R114-03 · protocol · `L` · status: done on 19 December 2026
 
 **Goal.** `results/REAL114-PROTOCOL.md`, committed before any test
 page is segmented.
@@ -233,7 +233,7 @@ between protocol and harness.
 
 ---
 
-#### R114-04 · independent review before the lock · `S` · status: waiting for R114-03 and R114-05
+#### R114-04 · independent review before the lock · `S` · status: done on 19 December 2026
 
 **Goal.** A second reader checks the harness against the protocol.
 
@@ -248,7 +248,7 @@ verdict other than `OK` goes back to a larger model.
 
 ---
 
-#### R114-05 · harness · `SR` · status: waiting for R114-03
+#### R114-05 · harness · `SR` · status: done on 19 December 2026
 
 **Goal.** `eval/real114.py` with `eval/test_real114.py`.
 
