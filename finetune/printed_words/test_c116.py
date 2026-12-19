@@ -47,6 +47,28 @@ class Wrapper(unittest.TestCase):
         finally:
             earlier.SEEDS, earlier.STAGES, scratch_data.FULL = saved
 
+    def test_the_wrapper_repoints_the_word_exclusion_pin(self):
+        import argparse
+        import supplement
+        import train_c116 as train
+        self.assertRegex(train.C116_WORD_DENY, "^[0-9a-f]{64}$")
+        self.assertNotEqual(train.C116_WORD_DENY, supplement.WORD_DENY)
+        import scratch_data
+        import train_blur111 as earlier
+        saved = (supplement.WORD_DENY, earlier.SEEDS, earlier.STAGES, scratch_data.FULL)
+        calls, seen = [], None
+        real_run = earlier.run
+        try:
+            earlier.run = lambda args: calls.append(args)
+            train.run(argparse.Namespace(arm="control", seed=1223, root=Path("/d"),
+                                         added=Path("/e"), out=Path("/o")))
+            seen = supplement.WORD_DENY
+        finally:
+            earlier.run = real_run
+            supplement.WORD_DENY, earlier.SEEDS, earlier.STAGES, scratch_data.FULL = saved
+        self.assertEqual([a.arm for a in calls], ["control"])
+        self.assertEqual(seen, train.C116_WORD_DENY)
+
 
 if __name__ == "__main__":
     unittest.main()
