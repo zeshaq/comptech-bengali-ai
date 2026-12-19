@@ -2,8 +2,8 @@
 
 ## Resume here · 19 December 2026
 
-Five printed page studies are complete. `codex/pages108` contains
-`codex/pages107`, `codex/pages106`, `codex/pages105` and `codex/pages104`. Each panel has been read once. Any further
+Six printed page studies are complete. `codex/pages109` contains
+`codex/pages104` to `codex/pages108`, each stacked on the one before. Each panel has been read once. Any further
 read needs a new protocol.
 
 | Study | Result |
@@ -13,21 +13,22 @@ read needs a new protocol.
 | [Pages 106](../results/PAGES106.md) | On 48 new pages with the same tokens, a text-only rule referred 26 of 48 wrong numeric words and 21 correct ones. A broader rule referred 30 wrong, 205 correct and every page. 20 and 18 pages still carried a silent numeric error. 18 wrong readings look like an ordinary number and no text rule can see them. |
 | [Pages 107](../results/PAGES107.md) | Six captures of the Pages 104 pages. JPEG at quality 48, weak contrast and noise cost at most three words and no number. A 1.2-pixel blur left 1,672 of 1,889 words, six complete pages and a silent numeric error on 35 of 48 pages. A combined scan arm kept 1,845 words and 405 of 408 numbers. |
 | [Pages 108](../results/PAGES108.md) | Six blur strengths on the Pages 104 pages. Up to 0.8 pixel the reader kept 99.10% of words and 406 of 408 numbers. At 1.0 pixel 27 of 48 pages carried a silent numeric error, mostly a comma read as a full stop. At 1.6 pixels 47.17% of words were exact. Small and serif regular type failed first. |
+| [Pages 109](../results/PAGES109.md) | A sharpness measure fixed from the earlier crops, on 48 new pages in nine captures. It referred every page at 1.1 and 1.3 pixels of blur and no sharp, noisy, compressed or scanned page. At 0.9 pixel it caught three of 15 pages with a numeric error. It scores bold type as less sharp than regular type, and regular type fails first. |
 
 **Reviewed.** Independent reviews of both harnesses and both reports
 found no wrong number. The Pages 105 harness review came after its
 read because no reviewer was available before the lock.
 
-**Suggested next tasks, one per request.** Test whether a sharpness
-measure on the line crop, fixed in advance, can refer a page before
-the blur knee. Test whether the knee scales with type size. For the
-numeric errors a text rule cannot see, test one other source of
-evidence on a new panel: a second look at the digit crop, or an
-expected format where a caller knows the field. Ask Reader and its
-callers whether a script switch inside one number occurs in real
-documents, and whether a comma or a full stop is the expected
-thousands separator. Keep the models unchanged. No training job or
-deployment needs to be resumed.
+**Suggested next tasks, one per request.** Make the sharpness measure
+track damage at the blur knee by accounting for stroke weight, and
+test it on a new panel. Test whether the knee scales with type size.
+For the numeric errors a text rule cannot see, test one other source
+of evidence: a second look at the digit crop, or an expected format
+where a caller knows the field. Find out why one clean identifier was
+split on Pages 109. Ask Reader and its callers whether a script switch
+inside one number occurs in real documents, and whether a comma or a
+full stop is the expected thousands separator. Keep the models
+unchanged. No training job or deployment needs to be resumed.
 
 The lab's first GPU host is reserved for this project. Local Qwen
 sessions can do the reading, lookups, test drafts and reviews for a
