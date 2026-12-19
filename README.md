@@ -24,6 +24,10 @@ See [zeteq.com/datasets](https://zeteq.com/datasets/) for official links, licenc
 | [BN-HTRd](https://doi.org/10.17632/743k6dm543.4) | CC BY 4.0 | OCR train and test (page-level hold-out; some writers appear in both splits) |
 | [BanglaWriting](https://doi.org/10.17632/r43wkvdk4w.1) | **CC BY-NC 3.0** | **Evaluation only** — do not use for training or commercial model releases |
 | [BPS2025](https://doi.org/10.17632/mt6jfkxprj.3) | CC BY 4.0 | Letter/digit experiments and an unseen-writer test |
+| [Bongabdo](https://archive.ics.uci.edu/dataset/894) | CC BY 4.0 | Full handwritten pages with transcriptions; planned for OCR training and page-level testing |
+| [Bangla Handwritten Dolil](https://data.mendeley.com/datasets/yk3c3xy9vm) | CC BY 4.0 | Handwritten land-deed (dolil) pages; planned for OCR training on legal documents |
+| [PromitoLipi](https://doi.org/10.17632/fnw59h7y89.2) | CC BY 4.0 | Handwritten images with XML labels; planned for OCR training |
+| [BanglaLekha-Isolated](https://doi.org/10.17632/hf6sf8zrkc.2) | CC BY 4.0 | Isolated characters, digits and conjuncts; planned for character-level and conjunct experiments |
 | Printed juktakkhor set | Own rendered lines (fonts under SIL OFL or GPL; see `eval/fonts/FONT-LICENCES.md`) | Printed OCR evaluation and synthetic printed training lines |
 | Aya Dataset (Bengali), Bangla-Instruct | Apache 2.0, MIT | LLM training |
 | Belebele, Global-MMLU, MMMLU, IndicQA, Bangla MMLU | See the datasets page | LLM benchmarks (Bangla MMLU / `hishab/bangla-mmlu` does not state a licence on its card) |
