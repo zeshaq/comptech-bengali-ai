@@ -14,6 +14,28 @@ type sizes and scan recipes. Do not propose it to Reader on this
 evidence. Drop `tight` and the Pages 109 rule. Reopen `tight` only
 with a measure of noise beside it.
 
+## 19 December 2026 · Test the blur recipe on real scans next
+
+[Sharp 113](../results/SHARP113.md) met all three lines fixed before
+its fits: over six seeds the blur recipe lost 0.12% of sharp ordinary
+words, lost no sharp number and at least halved blurred pages with a
+numeric error in every seed. The sharp loss in
+[Blur 111](../results/BLUR111.md) came from one word form on a narrow
+panel. The blur recipe is now a candidate for a test on real scans. It
+is not a replacement for `syllable-27`, which stays the printed reader.
+Its rise in letter-case errors must be measured on that test. Reopen
+if real scans do not show the gain.
+
+## 19 December 2026 · Treat script switches and both separators as real
+
+The owner confirmed two facts about real documents. A number can
+switch digit script part way through. Both the comma and the full
+stop are in use as separators. The [Pages 105](../results/PAGES105.md)
+errors on switched numbers are therefore a real risk and not an
+artefact of the test, and a comma read as a full stop changes a
+value. Keep both in every numeric panel. Revisit if Reader's callers
+report otherwise for a given document type.
+
 ## 19 December 2026 · Drop PaddleOCR v1 for printed pages
 
 In [one lab-only read](../results/V1LINES112.md) PaddleOCR v1 met
