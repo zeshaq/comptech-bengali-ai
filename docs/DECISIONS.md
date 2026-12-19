@@ -4,6 +4,27 @@ Record a date, decision, rationale, evidence, owner and what would
 change the decision. Keep predictions and individual source details
 in private storage.
 
+## 19 December 2026 · Carry the wide blur rule to one further test
+
+The [second blur measure](../results/PAGES110.md) met both lines fixed
+before its read with either threshold. Only the wider one covered the
+noisy, compressed scan arm, at the cost of referring 146 pages without
+a numeric error. Carry `wide` to one further test on other typefaces,
+type sizes and scan recipes. Do not propose it to Reader on this
+evidence. Drop `tight` and the Pages 109 rule. Reopen `tight` only
+with a measure of noise beside it.
+
+## 19 December 2026 · Owner decisions on training and model licences
+
+The owner approved the first training runs of the printed reader since
+the current one was frozen, starting with mildly blurred lines. Each
+run stays offline, starts from a written protocol and is judged on new
+pages against the frozen reader. The owner also confirmed that any
+vision package under Apache 2.0 or MIT may be used for offline
+evaluation. A named package still needs its exact weights, licence
+file and lock checked under the [Gateway requirements](MODEL-OPERATIONS.md)
+before a supervised trial. Neither decision approves a release.
+
 ## 19 December 2026 · Keep both referral rules as measurements only
 
 The [text rules](../results/PAGES106.md) left a silent numeric error on
