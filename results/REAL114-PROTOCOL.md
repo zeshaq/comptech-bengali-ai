@@ -64,9 +64,13 @@ development pages it prepared 12 without error, 11 hit
 12 merged printed lines. This study therefore segments with the
 scan-service segmenter: `scan-service/app/segment.py` at SHA-256
 `5ee06b3d70979e39920384434f793078056d0799b6d761c4f5180dabe2e6e74b`
-and its `crops` function. On the same 24 pages it matched the
-transcript's line count within one on 14; the misses were mostly
-one two-column book, where one band spans both columns and the
+(`segment_lines` and `deskew_full`). Each line crop is the clamped
+box cut from the deskewed page, kept when its width is 4 to 2,048
+and its height 4 to 256 pixels, written as a grayscale PNG at
+compression 6 and named by its SHA-256; identical crops are stored
+once. On the same 24 pages the segmenter matched the transcript's
+line count within one on 14; the misses were mostly one
+two-column book, where one band spans both columns and the
 transcript runs column by column.
 
 A rule, computed without any model, sets a page aside before any
