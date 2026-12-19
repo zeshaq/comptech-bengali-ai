@@ -54,9 +54,8 @@ typefaces, type sizes and scan recipes. Test whether the knee scales with type s
 For the numeric errors a text rule cannot see, test one other source
 of evidence: a second look at the digit crop, or an expected format
 where a caller knows the field. Find out why one clean identifier was
-split on Pages 109. Ask Reader and its callers whether a script switch
-inside one number occurs in real documents, and whether a comma or a
-full stop is the expected thousands separator. Keep the published
+split on Pages 109. The owner has confirmed that script switches
+inside one number occur and that both separators are in use. Keep the published
 models unchanged. No training job or deployment needs to be resumed.
 
 Stages are built and verified with the workstation's system Python

@@ -14,6 +14,16 @@ type sizes and scan recipes. Do not propose it to Reader on this
 evidence. Drop `tight` and the Pages 109 rule. Reopen `tight` only
 with a measure of noise beside it.
 
+## 19 December 2026 · Treat script switches and both separators as real
+
+The owner confirmed two facts about real documents. A number can
+switch digit script part way through. Both the comma and the full
+stop are in use as separators. The [Pages 105](../results/PAGES105.md)
+errors on switched numbers are therefore a real risk and not an
+artefact of the test, and a comma read as a full stop changes a
+value. Keep both in every numeric panel. Revisit if Reader's callers
+report otherwise for a given document type.
+
 ## 19 December 2026 · Drop PaddleOCR v1 for printed pages
 
 In [one lab-only read](../results/V1LINES112.md) PaddleOCR v1 met
