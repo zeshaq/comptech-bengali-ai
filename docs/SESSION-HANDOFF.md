@@ -2,65 +2,52 @@
 
 ## Resume here · 19 December 2026
 
-Seven printed page studies, two training studies and one lab-only
-model comparison are complete, reviewed and on `main` (Pages 104 to
-110, Blur 111, V1 Lines 112, Sharp 113). Twelve fits of the printed
-recipe, six of them on blurred lines, are kept in the private lab
-folder and none is released. Each panel has been read once by each
-model named in its protocol. Any further read needs a new protocol.
+Seven printed page studies, two training studies, one lab-only model
+comparison and Real 114, the first test on real scans, are complete,
+reviewed and on `main` (Pages 104 to 110, Blur 111, V1 Lines 112,
+Sharp 113, Real 114). Twelve fits of the printed recipe, six of them
+on blurred lines, are kept in the private lab folder and none is
+released. Each panel has been read once by each model named in its
+protocol. Any further read needs a new protocol.
 
 **Start a new session from the [work plan](WORK-PLAN.md).** It lists
 the phases and the next work packages, each with its inputs, exact
 behaviour and a pass or fail check, and says which a small local
 model may do alone.
 
-### In progress · Real 114, the first test on real scans
+### Done · Real 114, the first test on real scans
 
-Nothing of Real 114 is in Git yet. No protocol is written and no test
-page has been read. The work so far is development on six books.
+The [protocol](../results/REAL114-PROTOCOL.md), the harness
+(`eval/real114.py`) and the [report](../results/REAL114.md) are on
+`main` with this checkpoint. The protocol fixed the question, the
+book split, the pinned segmenter, the set-aside rule, the scorer and
+the lines before any test page was segmented; an independent review
+checked the harness before the lock, and a second review checked the
+report after scoring.
 
-* **Data.** The transcribed scan set in the
-  [README](../README.md#datasets-and-licences) has 1,159 usable pages
-  from 45 books. The split is by book and was fixed before any
-  reading: a book is development when the first byte of the SHA-256 of
-  its folder name is below 32. That gives six development books with
-  137 pages and 39 test books with 1,022 pages. The test books are
-  unread and unsegmented. The owner also keeps a growing collection of
-  real captures with no transcripts, 73 of them printed documents. It
-  is lab-only material and carries personal details.
-* **Reader's line finder fails on these scans.** On 24 development
-  pages the pinned Reader prepared 12 without error. Eleven gave one
-  band hundreds of pixels tall and one gave too many lines. Several of
-  the 12 merged printed lines. This is a finding about page
-  preparation and deserves its own short study.
-* **The scan service's segmenter works better.** `scan-service/app/segment.py`
-  matched the transcript's line count within one on 14 of the same 24
-  pages. The misses were mostly one two-column book, where one band
-  spans both columns and the transcript runs column by column. The 137
-  development pages gave 3,951 line crops.
-* **Quick development baseline, unreviewed.** All thirteen models read
-  the development crops once. Scored as text only by aligning each
-  page's words in order, the frozen reader read 50.9% of 36,251 words:
-  70% to 83% on four single-column books, 32% on the two-column book
-  and 15% on a book scanned at about 725 pixels across. The six
-  controls read 49.3% to 51.5% and the six blur fits 47.9% to 49.6%.
-  Of 528 words with a digit the controls read 290 to 313 and the blur
-  fits 259 to 280. On these sharp scans the blur fits look slightly
-  worse, not better. Treat this as a hint for the protocol and nothing
-  more: the scorer was written in minutes and has not been reviewed,
-  and the transcripts' spacing around punctuation is not yet handled.
+On 693 scored pages of the 39 test books — 329 of 1,022 set aside by
+the fixed rule (286 by line count, 40 by width, 3 by both) — the six
+blur fits read 30,918 fewer words, 819 fewer numbers and 127,102
+fewer matched characters than their controls over six seeds. The
+line was not met; the frozen `syllable-27` stays the printed reader.
+The frozen reader read 60.65% of word tokens; books ranged from
+25.73% to 96.47% and numbers failed independently of words. The
+development hint held at five times the pages with a reviewed
+scorer.
 
-**Next steps for Real 114, in order.** Decide how the score treats
-spacing around the danda and other punctuation, on development pages
-only. Write the protocol: the segmenter at a pinned revision, a rule
-fixed in advance for setting aside multi-column and very low
-resolution pages, text-only scoring, and the lines for reading the
-result. Given the development hint, the honest question is whether
-the blur fits read real scans no worse than their controls, and
-whether any gain appears on the pages a blur measure calls soft. Get
-an independent review, segment and lock the 39 test books, read once
-per model and report. Keep the Reader preparation finding as a
-separate short study.
+* **The test books have been read once,** by each of the thirteen
+  models named in the protocol, on 19 December 2026. The 20,235
+  blind crops, the ledger, the lock, the thirteen runs and the score
+  are in the private lab folder. Any further read needs a new
+  protocol.
+* **The Reader's line finder still fails on these scans.** On 24
+  development pages the pinned Reader prepared 12 without error;
+  this study used the scan-service segmenter instead. The finding is
+  its own short study (Prep 115 in the work plan), not part of Real
+  114.
+* **The owner's captures remain lab-only.** The growing collection of
+  real captures with no transcripts, 73 of them printed documents,
+  carries personal details and was not used.
 
 **Two things only the owner can supply.** A scan or phone photograph
 of printed copies of our own generated pages would give real optics
@@ -79,11 +66,14 @@ printed captures would allow scoring on them.
 | [Pages 110](../results/PAGES110.md) | A second blur measure that ignores stroke weight, on 48 new pages in ten captures. Its wider threshold referred all 56 pages with a numeric error and no sharp page, and 146 of 424 pages without one. Its tighter threshold caught one of five error pages in the scan arm. Serif regular failed from 0.75 pixel and sans regular barely failed. |
 | [V1 Lines 112](../results/V1LINES112.md) | PaddleOCR v1, lab only, on the Blur 111 crops, scored as text. 95.23% of sharp words and 82.52% of sharp numbers read, and 122 knee pages with a numeric error against the scratch reader's 52. It met neither line. Its text was steadier under blur than the scratch reader's. |
 | [Sharp 113](../results/SHARP113.md) | 96 sharp pages with 1,174 word forms and a blurred copy, read by the frozen reader, the six Blur 111 fits and six new fits of the same two recipes. Over six seeds the blur fits lost 67 of 54,846 sharp ordinary words and no numbers, and cut blurred pages with a numeric error from 143 to 15. All three lines were met. Blur fits make more letter-case errors on `x`, `S` and `O`. |
+| [Real 114](../results/REAL114.md) | On 693 scored pages of real scanned Bangla books the blur fits read 30,918 fewer words, 819 fewer numbers and 127,102 fewer matched characters than their controls over six seeds. The line was not met; the frozen reader stays. |
 | [Blur 111](../results/BLUR111.md) | Six fits of the unchanged recipe, three on stages with half the training lines blurred, and one locked panel of 48 new pages in ten captures. Knee pages with a numeric error fell from 52, 22 and 52 to 9, 2 and 3 of 144. Two blur fits read 90 and 85 fewer sharp words and one lost 15 development words, so the recipe failed its lines. One word form swings from 4 to 105 of 105 between fits. Control seed 1217 reproduced the frozen weights. |
 
 **Reviewed.** Independent reviews of both harnesses and both reports
 found no wrong number. The Pages 105 harness review came after its
-read because no reviewer was available before the lock.
+read because no reviewer was available before the lock. Real 114's
+harness was reviewed before its lock with all checks `OK`; its
+report review caught one wrong prose range, which was corrected.
 
 **Owner decisions on 19 December.** Training runs of the printed
 reader are approved, starting with mildly blurred lines. Any vision
@@ -104,8 +94,9 @@ allowed lab-only testing without waiting for a licence. The first
 such run dropped PaddleOCR v1 for printed pages. Gateway's checks were
 left as they are.
 
-**Suggested next tasks, one per request.** Finish Real 114 as set
-out above. Test whether more same-shape
+**Suggested next tasks, one per request.** Prep 115: the Reader's
+page preparation on real scans, as its own short study (packages
+P115-01 to P115-04 in the work plan). Test whether more same-shape
 capitals in training remove the case errors. Find out why the
 unchanged recipe reads one reph conjunct 17 times with one seed and
 105 with another. Test the `wide` blur rule on other
@@ -162,7 +153,7 @@ word evidence, real usage and rollback. No hosted fallback is enabled.
 ## Verification
 
 The [1,976-check inventory](../results/CHECKS103.md) covers the earlier
-research revision. At closeout 34 focused checks passed on the current
+research revision. At closeout 40 focused checks passed on the current
 code. Four launcher dry runs and three archived result checks used no
 GPU. The new launcher still needs its first supervised GPU execution.
 Check reservations again at that point. The private lab access note
@@ -171,7 +162,7 @@ stays on the workstation.
 ```bash
 PYTHONPATH="$PWD/eval:$PWD/scripts:$PWD" python3 -B -m unittest \
   eval.test_handwriting_schedule scripts.test_lab_job \
-  scripts.test_bench_ocr eval.test_ocr_lines
+  scripts.test_bench_ocr eval.test_ocr_lines eval.test_real114
 ```
 
 ## Starting a short session
