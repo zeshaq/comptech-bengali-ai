@@ -13,13 +13,17 @@ a result.
 ## How to use this file
 
 1. Find the first package whose status is `ready` and whose
-   dependencies are `done`.
+   dependencies are `done`. A small model should not read this whole
+   file. Read this section, the rules below and the one package, from
+   its `####` heading to the next line of three dashes.
 2. Check its tag. If the tag is above what you are, stop and say so.
 3. Read only the files it names, in the ranges it names.
 4. Do the work. Run the check. A package is done only when its check
    passes exactly as written.
 5. Report: what you made, the check's output, anything you could not
-   do. Do not start the next package.
+   do. Do not start the next package. If you are not allowed to run
+   commands, say that the check is not run. Whoever started you runs
+   it.
 
 | Tag | Who may do it |
 | --- | --- |
@@ -75,7 +79,7 @@ and one read of them by all thirteen models. See the handoff.
 
 ---
 
-#### R114-01 · text scorer module · `SR` · status: ready
+#### R114-01 · text scorer module · `SR` · status: done on 19 December 2026
 
 **Goal.** A small module that turns a page's transcript and a page's
 reading into counts. No model, no files, no network.
@@ -174,6 +178,11 @@ this package and confirms every example above is in the tests.
 **Do not.** Import any other project module. Read any data. Change any
 other file.
 
+**Outcome.** A local Qwen model wrote both files from this package
+alone. Its four tests passed, a larger model read every line, and the
+module agreed with a separate private implementation on 4,000 random
+cases.
+
 ---
 
 #### R114-02 · punctuation census on development transcripts · `S` · status: ready
@@ -199,7 +208,7 @@ count, and the reply says so with the numbers.
 
 ---
 
-#### R114-03 · protocol · `L` · status: ready after R114-01
+#### R114-03 · protocol · `L` · status: ready
 
 **Goal.** `results/REAL114-PROTOCOL.md`, committed before any test
 page is segmented.
@@ -380,6 +389,11 @@ Rules that made it work:
 
 * Put the brief in a file inside the worktree and tell the model to
   read that file. Name every file it may read.
+* Give line ranges. Asked to read this whole plan and do one package,
+  the model stalled for 19 minutes and wrote nothing. Asked to read
+  only the package's 100 lines, it finished in a few minutes.
+* A model that may edit files but not run commands cannot run its own
+  check. Run the check yourself before accepting the work.
 * One output per job. A review answers letters. A writing job creates
   named files against stated examples.
 * For a report check, give the scores as a plain-text extract in short
