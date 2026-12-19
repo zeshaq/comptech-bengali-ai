@@ -4,6 +4,26 @@ Record a date, decision, rationale, evidence, owner and what would
 change the decision. Keep predictions and individual source details
 in private storage.
 
+## 19 December 2026 · More same-shape capitals do not remove the blur fits' case errors
+
+[C116](../results/C116.md) tested whether rebuilding the training stages
+with more same-shape capitals and small letters — case mix (4,3,3) instead
+of (7,2,1), plus 2× oversampling of same-shape English words — removes the
+blur fits' case-only errors. The protocol, the panel, the six fits and the
+three lines were fixed before any fit. On a new 96-page panel carrying the
+same-shape letters, the three augmented blur fits made 135 case-only errors
+on the same-shape letters against their controls' 13, and lost 170 of 27,477
+sharp ordinary words (0.62%, against the 0.25% limit) and 11 sharp numbers.
+The blur gain held — pages with a numeric error under blur fell from 65 to 6,
+halved in every seed. Two of the three lines were not met, so the
+augmentation is not kept and the frozen `syllable-27` stays the printed
+reader. The augmented controls read the panel's case almost perfectly (0, 0
+and 13 errors): the case mix is learnable without blur, and blur is what
+breaks it. This is evidence for the phase 4 decision (D-01), not the
+decision itself, and D-01 still needs the owner. Reopen with a different
+blur share, a case-aware loss, or the owner's answer (O-04) on whether
+letter case matters to Reader's callers.
+
 ## 19 December 2026 · The scan-service segmenter stays the project's line segmenter for real scans
 
 [Prep 115](../results/PREP115.md) measured the pinned Reader's page

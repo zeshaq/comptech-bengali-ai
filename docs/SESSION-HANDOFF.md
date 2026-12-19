@@ -2,12 +2,12 @@
 
 ## Resume here · 19 December 2026
 
-Seven printed page studies, two training studies, one lab-only model
+Seven printed page studies, three training studies, one lab-only model
 comparison and the two real-scan studies are complete, reviewed and
 on `main` (Pages 104 to 110, Blur 111, V1 Lines 112, Sharp 113,
-Real 114, Prep 115). Twelve fits of the printed recipe, six of them
-on blurred lines, are kept in the private lab folder and none is
-released. Each panel has been read once by each model named in its
+Real 114, Prep 115, C116). Eighteen fits of the printed recipe, nine
+of them on blurred lines, are kept in the private lab folder and none
+is released. Each panel has been read once by each model named in its
 protocol. Any further read needs a new protocol.
 
 **Start a new session from the [work plan](WORK-PLAN.md).** It lists
@@ -66,9 +66,45 @@ as a question, not a change — the three questions are in the report.
 * **The run reads no text and no model output** — the page image
   only. No new text read of any test page happened.
 * **Phase 3 is complete.** Real 114 and Prep 115 are both reported;
-  phase 4, choosing the printed reader, is unblocked and its
-  packages (C116-01, W117-01, D-01) are not yet detailed. D-01 needs
-  the owner.
+  phase 4, choosing the printed reader, is unblocked. C116 has since
+  been reported (below); W117-01 and D-01 remain, and D-01 needs the
+  owner.
+
+### Done · C116, same-shape capitals in training
+
+The [protocol](../results/C116-PROTOCOL.md), the harness
+(`eval/c116.py`) and the [report](../results/C116.md) are on `main`
+with this checkpoint. The augmentation did **not** remove the blur
+fits' case errors. The training stages were rebuilt with more
+same-shape capitals and small letters (case mix (4,3,3) instead of
+(7,2,1), plus 2× oversampling of same-shape English words), and six
+new fits were tested on a new 96-page panel carrying those letters,
+locked before the first fit and read once by the frozen reader and
+the six fits.
+
+The three augmented blur fits made 135 case-only errors on the
+same-shape letters against their controls' 13, and lost 170 of 27,477
+sharp ordinary words (0.62%, against the 0.25% limit) and 11 sharp
+numbers. The blur gain held — pages with a numeric error under blur
+fell from 65 to 6, halved in every seed. Two of the three lines fixed
+in advance were not met, so the augmentation is not kept and the
+frozen `syllable-27` stays. This is evidence for D-01, not the
+decision. The augmented controls read the panel's case almost
+perfectly (0, 0 and 13 errors): the case mix is learnable without
+blur, and blur is what breaks it.
+
+* **The panel was staged, verified byte-for-byte and locked before the
+  first fit,** and all six fits were listed in a model lock — with the
+  four rebuilt stage digests — before any page was read. Each of the
+  seven models read the same 4,320 blind crops once on 19 December
+  2026. The crops, ledger, locks, runs and score are in the private
+  lab folder; any further read needs a new protocol.
+* **One fix was needed mid-flight.** The first fit crashed on the
+  frozen word-exclusion pin; the wrapper was corrected to repoint that
+  pin at the augmented word list, an independent reviewer recomputed
+  the corrected hash and found the fix sound and fail-closed, and all
+  six fits were re-run on one bundle. This and the other interpretation
+  notes are disclosed in the report.
 
 **Two things only the owner can supply.** A scan or phone photograph
 of printed copies of our own generated pages would give real optics
@@ -89,6 +125,7 @@ printed captures would allow scoring on them.
 | [Sharp 113](../results/SHARP113.md) | 96 sharp pages with 1,174 word forms and a blurred copy, read by the frozen reader, the six Blur 111 fits and six new fits of the same two recipes. Over six seeds the blur fits lost 67 of 54,846 sharp ordinary words and no numbers, and cut blurred pages with a numeric error from 143 to 15. All three lines were met. Blur fits make more letter-case errors on `x`, `S` and `O`. |
 | [Real 114](../results/REAL114.md) | On 693 scored pages of real scanned Bangla books the blur fits read 30,918 fewer words, 819 fewer numbers and 127,102 fewer matched characters than their controls over six seeds. The line was not met; the frozen reader stays. |
 | [Prep 115](../results/PREP115.md) | On all 1,159 pages of both splits the pinned Reader prepared 56.2% without error; only 13.9% have bands usable under the fixed definition, 410 pages collapsed a band over 256 pixels and 98 produced none. The segmenter matches the transcript within 1 line on 50.3% of pages. |
+| [C116](../results/C116.md) | The training stages were rebuilt with more same-shape capitals and small letters and six new fits tested on a new 96-page panel carrying those letters. The three augmented blur fits made 135 case-only errors on the same-shape letters against their controls' 13 and lost 170 of 27,477 sharp ordinary words; the blur gain held. Two of the three fixed lines were not met, so the augmentation is not kept and the frozen reader stays. |
 | [Blur 111](../results/BLUR111.md) | Six fits of the unchanged recipe, three on stages with half the training lines blurred, and one locked panel of 48 new pages in ten captures. Knee pages with a numeric error fell from 52, 22 and 52 to 9, 2 and 3 of 144. Two blur fits read 90 and 85 fewer sharp words and one lost 15 development words, so the recipe failed its lines. One word form swings from 4 to 105 of 105 between fits. Control seed 1217 reproduced the frozen weights. |
 
 **Reviewed.** Independent reviews of both harnesses and both reports
@@ -119,12 +156,13 @@ allowed lab-only testing without waiting for a licence. The first
 such run dropped PaddleOCR v1 for printed pages. Gateway's checks were
 left as they are.
 
-**Suggested next tasks, one per request.** Detail the phase 4
-packages (C116-01, W117-01, D-01); D-01, replace `syllable-27` or
-keep it, needs the owner and is informed by Real 114 and Prep 115.
-Send the Prep 115 finding to the Reader project as the report's
-questions. Test whether more same-shape
-capitals in training remove the case errors. Find out why the
+**Suggested next tasks, one per request.** Write and run the W117-01
+protocol (the wide blur rule on real scans); D-01, replace
+`syllable-27` or keep it, needs the owner and is informed by Real 114,
+Prep 115 and C116. Send the Prep 115 finding to the Reader project as
+the report's questions. Test whether a smaller share of blurred lines
+keeps the gain with fewer case errors (C116 showed the case mix is
+learnable without blur; blur is what breaks it). Find out why the
 unchanged recipe reads one reph conjunct 17 times with one seed and
 105 with another. Test the `wide` blur rule on other
 typefaces, type sizes and scan recipes. Test whether the knee scales with type size.
