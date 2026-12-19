@@ -3,9 +3,9 @@
 ## Resume here · 19 December 2026
 
 Seven printed page studies, three training studies, one lab-only model
-comparison and the two real-scan studies are complete, reviewed and
+comparison and the three real-scan studies are complete, reviewed and
 on `main` (Pages 104 to 110, Blur 111, V1 Lines 112, Sharp 113,
-Real 114, Prep 115, C116). Eighteen fits of the printed recipe, nine
+Real 114, Prep 115, C116, W117). Eighteen fits of the printed recipe, nine
 of them on blurred lines, are kept in the private lab folder and none
 is released. Each panel has been read once by each model named in its
 protocol. Any further read needs a new protocol.
@@ -106,6 +106,42 @@ blur, and blur is what breaks it.
   six fits were re-run on one bundle. This and the other interpretation
   notes are disclosed in the report.
 
+### Done · W117, the wide blur rule on real scans
+
+The [protocol](../results/W117-PROTOCOL.md), the harness
+(`eval/w117.py`) and the [report](../results/W117.md) are on `main`
+with this checkpoint. The `wide` blur referral rule of [Pages
+110](../results/PAGES110.md) — refer a page when its steepness is
+below 565 — did **not transfer** to real scans. Reusing Real 114's
+locked test stage (693 scored real-scan book pages) and its stored
+frozen `syllable-27` reading, the unchanged rule referred 42 of the
+653 pages carrying a numeric error — 6.4%, against the nine in ten the
+protocol fixed — and none of the 40 pages without one. The coverage
+line was not met.
+
+Real scans are sharp to the measure: median page steepness is 996 on
+the error pages and 1000 on the clean ones, against the 565 threshold
+Pages 110 calibrated on blurred generated pages. Most real-scan numeric
+errors are therefore not blur damage — 611 error pages are sharp and
+unreferred. The rule is precise, every page it referred carries an
+error, concentrated in four soft books, but its recall is 6.4% and its
+ranking signal is weak (0.640). The threshold does not transfer, no
+referral rule is proposed from it, and the frozen `syllable-27` stays.
+This is evidence for D-01, not the decision.
+
+* **The measure was CPU-only** — Real 114's stored segmenter crops and
+  frozen-reader reading, with no re-read, no re-segmentation and no
+  model runs. Every page's steepness and referral were computed and
+  locked (measure `ff8e6c5f…`) before the referral was compared
+  against the numeric-error labels. The measure and the scorer are
+  pinned by SHA-256 and the Real 114 stage lock was verified before
+  use.
+* **An independent reviewer checked the protocol and the harness
+  before the measure ran,** recomputing the measure on sample crops and
+  finding no gap; the measure and the score were each run once. The
+  report discloses the interpretive ~34% false-referral bound, the
+  segmenter-crop unit mismatch and the degenerate span≈0 bands.
+
 **Two things only the owner can supply.** A scan or phone photograph
 of printed copies of our own generated pages would give real optics
 with exact known text in typefaces the reader knows, which separates
@@ -126,6 +162,7 @@ printed captures would allow scoring on them.
 | [Real 114](../results/REAL114.md) | On 693 scored pages of real scanned Bangla books the blur fits read 30,918 fewer words, 819 fewer numbers and 127,102 fewer matched characters than their controls over six seeds. The line was not met; the frozen reader stays. |
 | [Prep 115](../results/PREP115.md) | On all 1,159 pages of both splits the pinned Reader prepared 56.2% without error; only 13.9% have bands usable under the fixed definition, 410 pages collapsed a band over 256 pixels and 98 produced none. The segmenter matches the transcript within 1 line on 50.3% of pages. |
 | [C116](../results/C116.md) | The training stages were rebuilt with more same-shape capitals and small letters and six new fits tested on a new 96-page panel carrying those letters. The three augmented blur fits made 135 case-only errors on the same-shape letters against their controls' 13 and lost 170 of 27,477 sharp ordinary words; the blur gain held. Two of the three fixed lines were not met, so the augmentation is not kept and the frozen reader stays. |
+| [W117](../results/W117.md) | On Real 114's 693 scored real-scan pages and the frozen reader's stored reading — CPU only, no model runs — the unchanged Pages 110 `wide` rule referred 42 of the 653 pages carrying a numeric error (6.4%, against the nine in ten fixed) and none of the 40 without one. Real scans are sharp to the measure (median steepness 996 against the 565 threshold), so most real-scan numeric errors are not blur damage. The rule is precise but its recall is 6.4%; the threshold does not transfer and the frozen reader stays. |
 | [Blur 111](../results/BLUR111.md) | Six fits of the unchanged recipe, three on stages with half the training lines blurred, and one locked panel of 48 new pages in ten captures. Knee pages with a numeric error fell from 52, 22 and 52 to 9, 2 and 3 of 144. Two blur fits read 90 and 85 fewer sharp words and one lost 15 development words, so the recipe failed its lines. One word form swings from 4 to 105 of 105 between fits. Control seed 1217 reproduced the frozen weights. |
 
 **Reviewed.** Independent reviews of both harnesses and both reports
@@ -135,7 +172,11 @@ harness was reviewed before its lock with all checks `OK`; its
 report review caught one wrong prose range, which was corrected.
 Prep 115's report review found no wrong number, overclaim or leak;
 all seven checks were `OK`, and three observations below the verdict
-line were addressed before the commit.
+line were addressed before the commit. C116 and W117 were each
+independently reviewed — C116's harness before its fits and its report
+after, its three wording corrections applied before the merge; W117's
+protocol and harness before its measure ran, and its report before
+this merge.
 
 **Owner decisions on 19 December.** Training runs of the printed
 reader are approved, starting with mildly blurred lines. Any vision
@@ -156,10 +197,9 @@ allowed lab-only testing without waiting for a licence. The first
 such run dropped PaddleOCR v1 for printed pages. Gateway's checks were
 left as they are.
 
-**Suggested next tasks, one per request.** Write and run the W117-01
-protocol (the wide blur rule on real scans); D-01, replace
+**Suggested next tasks, one per request.** D-01, replace
 `syllable-27` or keep it, needs the owner and is informed by Real 114,
-Prep 115 and C116. Send the Prep 115 finding to the Reader project as
+Prep 115, C116 and W117. Send the Prep 115 finding to the Reader project as
 the report's questions. Test whether a smaller share of blurred lines
 keeps the gain with fewer case errors (C116 showed the case mix is
 learnable without blur; blur is what breaks it). Find out why the

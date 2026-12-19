@@ -4,6 +4,27 @@ Record a date, decision, rationale, evidence, owner and what would
 change the decision. Keep predictions and individual source details
 in private storage.
 
+## 20 December 2026 · The wide blur rule does not transfer to real scans
+
+[W117](../results/W117.md) tested whether the `wide` blur referral rule of
+[Pages 110](../results/PAGES110.md), unchanged — refer a page when its
+steepness is below 565 — also refers the real-scan pages that carry a numeric
+error. The protocol, the measure, the panel and the two lines were fixed
+before the measure ran, on Real 114's 693 scored pages and its stored
+frozen-reader reading, CPU only with no model runs. The rule referred 42 of
+the 653 pages carrying a numeric error — 6.4%, against the nine in ten fixed
+— and none of the 40 without one, so the coverage line was not met. Real
+scans are sharp to the measure, median page steepness 996 against the 565
+threshold Pages 110 calibrated on blurred generated pages, so most real-scan
+numeric errors are not blur damage: 611 error pages are sharp and unreferred.
+The rule is precise — every page it referred carries an error, in four soft
+books — but its recall is 6.4% and its ranking signal is weak (0.640). The
+threshold does not transfer, no referral rule is proposed from it, and the
+frozen `syllable-27` stays. This is evidence for the phase 4 decision (D-01),
+not the decision itself, and D-01 still needs the owner. Reopen only with a
+threshold recalibrated on real scans or a different measure, if the weak
+signal is ever worth chasing.
+
 ## 19 December 2026 · More same-shape capitals do not remove the blur fits' case errors
 
 [C116](../results/C116.md) tested whether rebuilding the training stages
