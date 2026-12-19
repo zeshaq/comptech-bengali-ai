@@ -16,7 +16,7 @@ import vocabulary as vocab
 # mix gave three in ten. Same-shape-letter words are drawn twice as often, so the
 # same-shape letters appear at least as often as any other letter in both case forms.
 # The lower-case share falls from 70% to 40%, so the absolute rate of same-shape small
-# forms drops below the base mix (about 0.65x its count in a direct Labels test); protocol
+# forms drops below the base mix (about 0.6x its count in a direct Labels test); protocol
 # constraint 3 is met on its guardrail reading — the reader still sees both cases of each
 # letter — and the report states the measured rates. The mix and oversample were fixed
 # before any fit.
