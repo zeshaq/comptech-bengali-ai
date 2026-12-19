@@ -31,6 +31,13 @@ class Text(unittest.TestCase):
         self.assertEqual(v.tokens("ক\u09c7\u09be"), ["ক\u09cb"])
         self.assertEqual(v.tokens("১২,৩ 12,3"), ["১২,৩", "12,3"])
         self.assertEqual(v.tokens(""), [])
+        self.assertEqual(v.tokens("Sender sender"), ["Sender", "sender"])
+        self.assertEqual(v.tokens("12,300."), ["12,300."])
+
+    def test_scratch_words_are_joined_in_order_without_positions(self):
+        rows = [dict(id="a", words=[dict(text="১২", box=[9, 0, 12, 5], score=.5), dict(text="Sender", box=[0, 0, 5, 5])]),
+                dict(id="b", words=[])]
+        self.assertEqual(v.joined(rows), dict(a="১২ Sender", b=""))
 
     def test_matched_aligns_words_in_order(self):
         self.assertEqual(v.matched(list("abcd"), list("abcd")), ([True] * 4, []))
@@ -94,6 +101,8 @@ class Counts(unittest.TestCase):
         texts[key] = ""                                                                      # an empty reading
         _, key, words = self.first("jpeg48", 4, True)
         texts[key] = "  ".join(words) + "\n"                                                 # spacing only
+        _, key, words = self.first("blur125", 5, False)
+        texts[key] = " ".join(reversed(words))                                               # the same words reordered
         groups, outcomes = v.tally(self.ledger, texts)
         soft = groups["blur095"]
         self.assertEqual((soft["lines_exact"], soft["words_exact"], soft["numeric_exact"], soft["extra_words"],
@@ -106,6 +115,9 @@ class Counts(unittest.TestCase):
         self.assertEqual((empty["empty_lines"], empty["lines_exact"], empty["pages_exact"],
                           empty["numeric_error_pages"]), (1, 539, 47, 0))
         self.assertEqual(dict(groups["jpeg48"]), dict(groups["blur065"]))
+        swapped = groups["blur125"]
+        self.assertEqual((swapped["lines_exact"], swapped["pages_exact"], swapped["numeric_error_pages"]), (539, 47, 0))
+        self.assertLess(swapped["words_exact"], self.words)
         self.assertEqual((groups["knee"]["numeric_error_pages"], groups["sharp"]["numeric_error_pages"]), (1, 1))
         self.assertEqual(outcomes["blur095", a]["sound"], [False])
         self.assertEqual(outcomes["blur095", b]["sound"], [True])

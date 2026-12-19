@@ -135,10 +135,15 @@ def load_v1(run, inputs, expected):
     return proof, texts
 
 
+def joined(rows):
+    """Each observed crop's words in reading order as one line of text. Positions and scores are left out."""
+    return {row["id"]: " ".join(w["text"] for w in row["words"]) for row in rows}
+
+
 def load_scratch(run, inputs, expected):
     """The frozen reader's words on the same crops, joined into one line of text each."""
     proof, rows = confidence.load_run(run, inputs, expected)
-    return proof, {row["id"]: " ".join(w["text"] for w in row["words"]) for row in rows}
+    return proof, joined(rows)
 
 
 def score(engine, root, lock_sha, v1_run, scratch_run):
