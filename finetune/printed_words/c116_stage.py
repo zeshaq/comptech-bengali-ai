@@ -13,9 +13,13 @@ import render
 import vocabulary as vocab
 
 # English words: 40% lower case, 30% title, 30% upper -> 60% capitals, where the base
-# mix gave three in ten. Same-shape-letter words are drawn twice as often, which holds
-# their small forms above the natural rate while the capital share rises. The mix and
-# oversample were validated against the three protocol constraints before any fit.
+# mix gave three in ten. Same-shape-letter words are drawn twice as often, so the
+# same-shape letters appear at least as often as any other letter in both case forms.
+# The lower-case share falls from 70% to 40%, so the absolute rate of same-shape small
+# forms drops below the base mix (about 0.65x its count in a direct Labels test); protocol
+# constraint 3 is met on its guardrail reading — the reader still sees both cases of each
+# letter — and the report states the measured rates. The mix and oversample were fixed
+# before any fit.
 AUGMENT = {"mix": (4, 3, 3), "oversample": 2}
 
 
