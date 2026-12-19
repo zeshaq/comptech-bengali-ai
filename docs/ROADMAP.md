@@ -19,6 +19,9 @@ correct and zero unflagged numeric errors. The [acceptance proposal](ACCEPTANCE.
 defines the denominators, owner decisions and stopping rules. No
 current study qualifies as that test.
 
+The [work plan](WORK-PLAN.md) breaks the milestones below into phases
+and session-sized work packages.
+
 ## Order of work
 
 | Stage | Demonstration that moves us forward | Status on 18 December 2026 |

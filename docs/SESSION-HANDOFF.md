@@ -9,6 +9,11 @@ recipe, six of them on blurred lines, are kept in the private lab
 folder and none is released. Each panel has been read once by each
 model named in its protocol. Any further read needs a new protocol.
 
+**Start a new session from the [work plan](WORK-PLAN.md).** It lists
+the phases and the next work packages, each with its inputs, exact
+behaviour and a pass or fail check, and says which a small local
+model may do alone.
+
 ### In progress · Real 114, the first test on real scans
 
 Nothing of Real 114 is in Git yet. No protocol is written and no test
