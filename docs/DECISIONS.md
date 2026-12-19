@@ -14,6 +14,30 @@ type sizes and scan recipes. Do not propose it to Reader on this
 evidence. Drop `tight` and the Pages 109 rule. Reopen `tight` only
 with a measure of noise beside it.
 
+## 19 December 2026 · Keep the frozen reader after the first blur fits
+
+[Blur 111](../results/BLUR111.md) fitted the unchanged recipe on lines
+of which half were blurred. All three seeds cut pages with a numeric
+error under blur by more than half. Two seeds read about 90 fewer
+sharp words than their controls and one lost 15 development words, so
+the recipe failed two of the three lines fixed before training. Keep
+`syllable-27` as the printed reader. Do not use any Blur 111 fit
+outside the lab. Reopen with a sharp panel of several hundred word
+forms and more seeds, which can tell a real sharp-page cost from one
+unstable word form.
+
+## 19 December 2026 · Lab-only testing does not wait for a licence
+
+The owner allows lab testing of a vision package whose licence check
+fails, because nothing leaves the lab. The exception covers offline
+runs on the reserved lab GPUs only. It does not cover a release, a
+live Gateway route, a caller-visible answer or sharing adapted
+weights. The CC BY-SA terms of both PaddleOCR checkpoints still apply
+if an adaptation is ever shared. Gateway's own licence and file checks
+stay as they are until a direct lab run shows a package is worth a
+supervised trial. The first such run is PaddleOCR v1 on pages the
+scratch reader has already read.
+
 ## 19 December 2026 · Owner decisions on training and model licences
 
 The owner approved the first training runs of the printed reader since
