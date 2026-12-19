@@ -45,7 +45,7 @@ def prepare_page(engine, row):
                   orientation=doc.orientation, error=page["error"], bands=len(page["bands"]),
                   transcript_lines=len(row["lines"]),
                   heights=[min(hs), sorted(hs)[len(hs) // 2], max(hs)] if hs else None,
-                  crops=len(crops))
+                  over_cap=sum(h > HEIGHT_CAP for h in hs), crops=len(crops))
     return record
 
 
@@ -55,7 +55,7 @@ def usable(record):
         return False
     if abs(record["bands"] - record["transcript_lines"]) > 1:
         return False
-    return record["heights"] is not None and record["heights"][2] <= HEIGHT_CAP
+    return record["over_cap"] == 0
 
 
 def summary(records):

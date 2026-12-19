@@ -70,10 +70,10 @@ probe.
 
 Per page the record carries: id, split, book, source and rendered
 size, orientation, the page error or null, band count, transcript
-line count, band heights — minimum, median and maximum — and crop
-count. The error kinds the probe recorded are `model_input_size` and
-`too_many_lines`; any other kind is recorded as it comes and counted
-on its own, never merged.
+line count, band heights — minimum, median and maximum — the count
+of bands taller than 256 pixels, and crop count. The error kinds the
+probe recorded are `model_input_size` and `too_many_lines`; any other
+kind is recorded as it comes and counted on its own, never merged.
 
 The harness (package P115-02) is built from the private probe and
 must first reproduce it: 24 development pages, 12 prepared, 11
