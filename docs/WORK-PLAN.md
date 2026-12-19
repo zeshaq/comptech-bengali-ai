@@ -341,6 +341,10 @@ the transcript's lines?
 | P115-03 | `S` | Run it on every page of both splits. It reads no text and no model output. | Every page has exactly one outcome. |
 | P115-04 | `L` then `S` | Report, review, merge. Send the finding to the Reader project as a question, not a change. | As R114-09. |
 
+P115-01 · status: done on 19 December 2026 —
+`results/PREP115-PROTOCOL.md`, committed before any test book is
+prepared.
+
 ### Owner packages
 
 | Package | What | Why |
