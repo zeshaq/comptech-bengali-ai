@@ -17,6 +17,8 @@ class Pins(unittest.TestCase):
                          "bcdb886cdedf99738e2744279d910c367ce5cc0075b3859db65795f1f6ac33a2")
         self.assertEqual(w117.PINS["pages109.py"],
                          "ebacb8560540227e979c80a07529d8f2d6ad765f1deb2ff940be8fab0f170752")
+        self.assertEqual(w117.PINS["pages104.py"],
+                         "71145385038e810e803278b0ad850011b5e2934314e3fc01614ffba0d9f7d86f")
         self.assertEqual(w117.PINS["real114_text.py"],
                          "31bc7da34ea6260cfb83e0f5bc78f3ea61a0a12498809672c87ba4ca601929b7")
         self.assertEqual(sorted(p.name for p in EVAL.glob("*.py") if p.name in w117.PINS),
@@ -75,6 +77,12 @@ class Lines(unittest.TestCase):
         self.assertEqual(outcomes["referred_complete"], 1)
         self.assertEqual(outcomes["referred_error"], 2)
         self.assertEqual(outcomes["referred_clean"], 1)
+
+    def test_aside_counts_report_the_set_asides_and_the_kept_total(self):
+        ledger = [{"aside": True, "aside_reason": "lines"}, {"aside": True, "aside_reason": "lines"},
+                  {"aside": True, "aside_reason": "width"}, {"aside": True, "aside_reason": "both"},
+                  {"aside": False, "aside_reason": None}, {"aside": False, "aside_reason": None}]
+        self.assertEqual(w117._aside_counts(ledger), {"lines": 2, "width": 1, "both": 1, "kept": 2})
 
 
 class Statistics(unittest.TestCase):

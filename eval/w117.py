@@ -24,6 +24,7 @@ confidence = base.confidence
 # the labels cannot drift from the studies that fixed them.
 PINS = {"pages110.py": "bcdb886cdedf99738e2744279d910c367ce5cc0075b3859db65795f1f6ac33a2",
         "pages109.py": "ebacb8560540227e979c80a07529d8f2d6ad765f1deb2ff940be8fab0f170752",
+        "pages104.py": "71145385038e810e803278b0ad850011b5e2934314e3fc01614ffba0d9f7d86f",
         "real114_text.py": "31bc7da34ea6260cfb83e0f5bc78f3ea61a0a12498809672c87ba4ca601929b7"}
 # Real 114's locked test stage (results/REAL114.md), reused here without re-staging.
 REAL114_TEST_LOCK = "a461ee0471cea64aeaec25d6a92169c4668505a6fec81dfd39a5ad37fe8f156f"
@@ -118,6 +119,13 @@ def _tally(facts):
     return outcomes, lines
 
 
+def _aside_counts(ledger):
+    """How many pages each set-aside rule removed, with the total kept, counted as Real 114 counts them."""
+    out = Counter(page["aside_reason"] for page in ledger if page["aside"])
+    out["kept"] = sum(not page["aside"] for page in ledger)
+    return dict(out)
+
+
 def score(staged, index_json, runs, measure_path, out):
     """The locked referral against the frozen reader's numeric errors: outcomes, lines and counts."""
     _pins()
@@ -154,7 +162,7 @@ def score(staged, index_json, runs, measure_path, out):
         study=dict(measure_sha256=digest(measure_raw), manifest_sha256=lock["manifest_sha256"],
                    ledger_sha256=lock["ledger_sha256"], harness_sha256=digest(Path(__file__).read_bytes()),
                    wide=WIDE),
-        pages_scored=len(facts), outcomes=dict(outcomes), lines=lines,
+        pages_scored=len(facts), aside=_aside_counts(ledger), outcomes=dict(outcomes), lines=lines,
         steepness=dict(all=_spread(facts), with_error=_spread([f for f in facts if f["error"]]),
                        without_error=_spread([f for f in facts if not f["error"]])),
         ranking=_ranking(facts),
