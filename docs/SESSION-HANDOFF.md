@@ -2,9 +2,12 @@
 
 ## Resume here · 19 December 2026
 
-Six printed page studies are complete. `codex/pages109` contains
-`codex/pages104` to `codex/pages108`, each stacked on the one before. Each panel has been read once. Any further
-read needs a new protocol.
+Seven printed page studies and the first training study are
+complete. Pages 104 to 109 are on `main`. Pages 110 is on
+`codex/pages110`, Blur 111 on `codex/blur111` and V1 Lines 112 on
+`codex/v1lines112`, each stacked on the one before. Each
+panel has been read once by each model named in its protocol. Any
+further read needs a new protocol.
 
 | Study | Result |
 | --- | --- |
@@ -14,21 +17,51 @@ read needs a new protocol.
 | [Pages 107](../results/PAGES107.md) | Six captures of the Pages 104 pages. JPEG at quality 48, weak contrast and noise cost at most three words and no number. A 1.2-pixel blur left 1,672 of 1,889 words, six complete pages and a silent numeric error on 35 of 48 pages. A combined scan arm kept 1,845 words and 405 of 408 numbers. |
 | [Pages 108](../results/PAGES108.md) | Six blur strengths on the Pages 104 pages. Up to 0.8 pixel the reader kept 99.10% of words and 406 of 408 numbers. At 1.0 pixel 27 of 48 pages carried a silent numeric error, mostly a comma read as a full stop. At 1.6 pixels 47.17% of words were exact. Small and serif regular type failed first. |
 | [Pages 109](../results/PAGES109.md) | A sharpness measure fixed from the earlier crops, on 48 new pages in nine captures. It referred every page at 1.1 and 1.3 pixels of blur and no sharp, noisy, compressed or scanned page. At 0.9 pixel it caught three of 15 pages with a numeric error. It scores bold type as less sharp than regular type, and regular type fails first. |
+| [Pages 110](../results/PAGES110.md) | A second blur measure that ignores stroke weight, on 48 new pages in ten captures. Its wider threshold referred all 56 pages with a numeric error and no sharp page, and 146 of 424 pages without one. Its tighter threshold caught one of five error pages in the scan arm. Serif regular failed from 0.75 pixel and sans regular barely failed. |
+| [V1 Lines 112](../results/V1LINES112.md) | PaddleOCR v1, lab only, on the Blur 111 crops, scored as text. 95.23% of sharp words and 82.52% of sharp numbers read, and 122 knee pages with a numeric error against the scratch reader's 52. It met neither line. Its text was steadier under blur than the scratch reader's. |
+| [Blur 111](../results/BLUR111.md) | Six fits of the unchanged recipe, three on stages with half the training lines blurred, and one locked panel of 48 new pages in ten captures. Knee pages with a numeric error fell from 52, 22 and 52 to 9, 2 and 3 of 144. Two blur fits read 90 and 85 fewer sharp words and one lost 15 development words, so the recipe failed its lines. One word form swings from 4 to 105 of 105 between fits. Control seed 1217 reproduced the frozen weights. |
 
 **Reviewed.** Independent reviews of both harnesses and both reports
 found no wrong number. The Pages 105 harness review came after its
 read because no reviewer was available before the lock.
 
-**Suggested next tasks, one per request.** Make the sharpness measure
-track damage at the blur knee by accounting for stroke weight, and
-test it on a new panel. Test whether the knee scales with type size.
+**Owner decisions on 19 December.** Training runs of the printed
+reader are approved, starting with mildly blurred lines. Any vision
+package under Apache 2.0 or MIT may be used for offline evaluation.
+See the [decision log](DECISIONS.md). A full retrain of the scratch
+reader takes about six and a half minutes on the reserved L40S.
+
+**No vision package is eligible yet.** The licence choice is settled,
+but [model operations](MODEL-OPERATIONS.md#gateway-eligibility) lists
+no snapshot that passes. Both PaddleOCR checkpoints are CC BY-SA. The
+Comptech Gemma LICENSE file omits two words of the Apache text, and
+its publisher must issue a corrected revision. The staged Google Gemma
+snapshot has no separate LICENSE and no vision approval. All four
+contain file names outside Gateway's allowlist, and none has shown
+native word positions with scores. The shortest path is a corrected
+Comptech Gemma revision, then the file and response checks. The owner
+allowed lab-only testing without waiting for a licence. The first
+such run dropped PaddleOCR v1 for printed pages. Gateway's checks were
+left as they are.
+
+**Suggested next tasks, one per request.** Build a sharp panel with
+several hundred word forms and read it with the six Blur 111 fits and
+more seeds, to tell a real sharp-page cost from one unstable word
+form. Find out why the unchanged recipe reads one reph conjunct 17
+times with one seed and 105 with another. Test a smaller share of
+blurred lines. Test the `wide` blur rule on other
+typefaces, type sizes and scan recipes. Test whether the knee scales with type size.
 For the numeric errors a text rule cannot see, test one other source
 of evidence: a second look at the digit crop, or an expected format
 where a caller knows the field. Find out why one clean identifier was
 split on Pages 109. Ask Reader and its callers whether a script switch
 inside one number occurs in real documents, and whether a comma or a
-full stop is the expected thousands separator. Keep the models
-unchanged. No training job or deployment needs to be resumed.
+full stop is the expected thousands separator. Keep the published
+models unchanged. No training job or deployment needs to be resumed.
+
+Stages are built and verified with the workstation's system Python
+and Pillow 10.2.0. A different Pillow release renders different bytes
+and the verify step rejects the stage.
 
 The lab's first GPU host is reserved for this project. Local Qwen
 sessions can do the reading, lookups, test drafts and reviews for a
