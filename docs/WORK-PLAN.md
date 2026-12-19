@@ -61,7 +61,7 @@ Neither path, nor any host name, goes into Git.
 | 1. Trust the measurements | Every comparison has a protocol, a locked input, one read and an independent check. | It is routine. | Routine since Pages 104. |
 | 2. Printed pages we generate | Know where the frozen reader fails on clean and degraded generated pages. | Each failure has a study and a decision. | Done: Pages 104 to 110, Blur 111, Sharp 113. Numbers fail silently under blur and on switched digit scripts. Blur training fixes the first at a small cost. |
 | 3. Real scans | Know how the frozen reader and the blur fits read real scanned and photographed printed pages. | Real 114 and Prep 115 are reported. | **Done.** Real 114 and Prep 115 reported 19 December. |
-| 4. Choose the printed reader | Decide whether a blur-trained reader replaces `syllable-27`. | A decision in the [log](DECISIONS.md) backed by phase 3 and a fix or acceptance of the letter-case errors. | **Ready.** Phase 3 reported; detail C116-01, W117-01 and D-01 (D-01 needs the owner). |
+| 4. Choose the printed reader | Decide whether a blur-trained reader replaces `syllable-27`. | A decision in the [log](DECISIONS.md) backed by phase 3 and a fix or acceptance of the letter-case errors. | **Ready.** C116-01 and W117-01 detailed and ready to write; D-01 needs the owner. |
 | 5. Pilot test | Run the [acceptance test](ACCEPTANCE.md) on at least 500 new printed pages. | The pilot report exists. | Not started. Needs phase 4 and a page set. |
 | 6. Gateway route | One model served through Gateway with word evidence, usage and rollback. | The supervised trial passes. | Blocked. No eligible package. See the handoff. |
 | 7. Handwriting and tables | Parallel research. | Separate milestones in the roadmap. | Paused. |
@@ -364,15 +364,135 @@ P115-04 · status: done on 19 December 2026 — `results/PREP115.md`,
 | O-03 | Publish a revision of the Comptech Gemma model with the unaltered Apache 2.0 licence text. | The shortest path to an eligible vision package. |
 | O-04 | Say whether letter case matters to Reader's callers. | Decides how much the blur fits' case errors weigh in phase 4. |
 
-## Phase 4 packages, not yet detailed
+## Phase 4 packages
 
-| Package | Tag | What |
-| --- | --- | --- |
-| C116-01 | `L` | Protocol: do more same-shape capitals and small letters in training remove the blur fits' case errors without losing the gain? |
-| W117-01 | `L` | Protocol: the `wide` blur rule of Pages 110 on real scans. |
-| D-01 | `L` and `O` | Decision: replace `syllable-27` or keep it. |
+Real 114 and Prep 115 are reported, so these are detailed. C116-01 and
+W117-01 are protocol packages, ready to write; D-01 is a decision and
+needs the owner.
 
-Detail these only after Real 114 is reported.
+### C116 · same-shape capitals in training
+
+**Question.** Do more examples of same-shape capitals and small letters
+in training remove the blur fits' case errors without losing the blur
+gain? This is the second of [Sharp 113](../results/SHARP113.md)'s open
+questions. On its sharp arms the blur fits had 3 to 19 case-only errors
+each against the controls' none to seven; 59 of the 174 words they lost
+were wrong only in letter case, and in 54 of those the capital and small
+shapes of the letter match — a small `x` read as a capital 33 times in
+one word, a capital `S` or `O` read as small 21 times.
+
+#### C116-01 · protocol · `L` · status: ready
+
+**Goal.** `results/C116-PROTOCOL.md`, committed before any new fit.
+
+**Read.** `results/SHARP113.md` and `results/SHARP113-PROTOCOL.md` (the
+case errors, the three lines and the training recipe);
+`finetune/printed_words/train_sharp113.py` and
+`finetune/printed_words/vocabulary.py` (the trainer wrapper and the word
+lists the training data is drawn from).
+
+**It must fix.**
+
+* The hypothesis: adding more same-shape capitals and small letters to
+  the training lines removes the case-only errors on those letters.
+* The training change: which letters count as same-shape (at least the
+  ones the errors fell on — `x`, `S`, `O` — and the rest of the set whose
+  capital and small shapes match), how many more examples, which
+  generator type styles carry them, and whether the small letters are
+  added with them or alone.
+* The arms and seeds: the capital-augmented blur fits against the Sharp
+  113 blur fits and controls, on as many seeds as the budget allows. The
+  owner approved training runs; a full retrain is about six and a half
+  minutes on the reserved L40S.
+* The panel: new sharp pages carrying the same-shape capitals and small
+  letters, plus blurred copies, locked and read once, in the Sharp 113
+  pattern (`eval/sharp113.py` under Pillow 10.2.0, a network-disabled
+  observer on one reserved L40S).
+* The lines: the case-only errors on the same-shape letters fall to the
+  controls' level; the blur gain is kept (pages with a numeric error under
+  blur at least halved against control, as in Sharp 113); the sharp word
+  and number lines of Sharp 113 are not lost.
+* The stop condition, and what would count as the gain being lost.
+
+**Check.** An independent review finds no gap between the protocol and
+the harness and the lock before any new fit. The execution packages
+(fits, panel, reads, score, report) follow the Sharp 113 and Real 114
+pattern once the protocol is fixed.
+
+**Do not.** Fit, stage or read anything before the protocol is committed
+and reviewed.
+
+---
+
+### W117 · the wide blur rule on real scans
+
+**Question.** Does the `wide` blur referral rule of
+[Pages 110](../results/PAGES110.md), which on generated pages referred
+every page with a numeric error and no sharp page, also refer the
+real-scan pages that carry a numeric error, at an acceptable
+false-referral cost?
+
+#### W117-01 · protocol · `L` · status: ready
+
+**Goal.** `results/W117-PROTOCOL.md`, committed before the measure is run
+on the real-scan pages.
+
+**Read.** `results/PAGES110.md` and its protocol (the `wide` measure, its
+threshold and the two lines); `results/REAL114.md` and
+`results/REAL114-PROTOCOL.md` (the real-scan pages and where their
+numeric errors were found).
+
+**It must fix.**
+
+* The measure and threshold: the Pages 110 `wide` rule, unchanged.
+* The panel: the real-scan pages of Real 114, with the numeric-error
+  findings already scored, split so the measure is fixed before the
+  referral is read against them.
+* The lines: the rule refers the real-scan pages carrying a numeric
+  error, and the false-referral cost on pages without one is bounded the
+  way Pages 110 bounded it.
+* What a referral means on a real scan, where the blur is the scanner's
+  and not a controlled Gaussian one, and how that differs from the
+  generated-page calibration.
+* The stop condition.
+
+**Check.** An independent review finds no gap between the protocol and
+the harness before the measure is run.
+
+**Do not.** Run the measure on the real-scan pages before the protocol is
+committed and reviewed.
+
+---
+
+### D-01 · choose the printed reader
+
+**Question.** Does a blur-trained reader replace `syllable-27` as the
+printed reader, or does the frozen reader stay?
+
+#### D-01 · decision · `L` and `O` · status: ready
+
+**Goal.** A decision in `docs/DECISIONS.md`, backed by phase 3 and a fix
+or acceptance of the letter-case errors.
+
+**Inputs.** [Real 114](../results/REAL114.md): the blur fits read real
+scans worse than their controls (words −30,918, numbers −819, characters
+−127,102 over six seeds), so the line was not met.
+[Prep 115](../results/PREP115.md): the Reader's page preparation fails on
+43.8% of real scans, and the scan-service segmenter stays.
+[Sharp 113](../results/SHARP113.md): the blur recipe keeps its gain on
+generated pages but introduces the case errors.
+[O-04](#owner-packages): whether letter case matters to Reader's callers
+decides how much the case errors weigh.
+
+**It must fix.** The options — replace `syllable-27` with a blur-trained
+reader, keep the frozen reader, or keep it and carry C116/W117 first; the
+evidence for each; the owner's answer on letter case; and what would
+change the decision.
+
+**Check.** The owner decides; the decision is logged in
+`docs/DECISIONS.md` with its evidence and a reopen condition.
+
+**Do not.** Decide without the owner; D-01 is tagged `O` for that reason.
 
 ## Brief template for a small model
 
