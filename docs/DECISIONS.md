@@ -14,6 +14,16 @@ type sizes and scan recipes. Do not propose it to Reader on this
 evidence. Drop `tight` and the Pages 109 rule. Reopen `tight` only
 with a measure of noise beside it.
 
+## 19 December 2026 · Drop PaddleOCR v1 for printed pages
+
+In [one lab-only read](../results/V1LINES112.md) PaddleOCR v1 met
+neither line fixed in advance. It read 95.23% of words and 82.52% of
+numeric words on sharp printed crops and had more pages with a numeric
+error than the scratch reader under blur. Do not build word evidence
+or a Gateway exception for it for printed pages. Its steadiness under
+blur and its handwriting results are separate questions. Reopen for
+print only with a prompt or adaptation shown to keep digit scripts.
+
 ## 19 December 2026 · Keep the frozen reader after the first blur fits
 
 [Blur 111](../results/BLUR111.md) fitted the unchanged recipe on lines
