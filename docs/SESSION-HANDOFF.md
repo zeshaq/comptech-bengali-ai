@@ -1,5 +1,97 @@
 # Bengali AI project handoff
 
+## Resume here · 19 December 2026
+
+Six printed page studies are complete. `codex/pages109` contains
+`codex/pages104` to `codex/pages108`, each stacked on the one before. Each panel has been read once. Any further
+read needs a new protocol.
+
+| Study | Result |
+| --- | --- |
+| [Pages 104](../results/PAGES104.md) | On 48 invented pages in four new layouts the scratch reader placed and read 1,881 of 1,889 words from the original and 1,880 from a JPEG copy. All 408 numeric words were exact. Only 41 and 40 pages were complete. |
+| [Pages 105](../results/PAGES105.md) | On the same pages with a script switch or letters inside numeric tokens, 355 and 358 of 408 numeric words were exact. 36 and 35 pages carried a silent numeric error. Controls and ordinary words were unchanged. Every switched-token error exchanged Bengali and ASCII zero, or ASCII 8 and Bengali ৪. |
+| [Pages 106](../results/PAGES106.md) | On 48 new pages with the same tokens, a text-only rule referred 26 of 48 wrong numeric words and 21 correct ones. A broader rule referred 30 wrong, 205 correct and every page. 20 and 18 pages still carried a silent numeric error. 18 wrong readings look like an ordinary number and no text rule can see them. |
+| [Pages 107](../results/PAGES107.md) | Six captures of the Pages 104 pages. JPEG at quality 48, weak contrast and noise cost at most three words and no number. A 1.2-pixel blur left 1,672 of 1,889 words, six complete pages and a silent numeric error on 35 of 48 pages. A combined scan arm kept 1,845 words and 405 of 408 numbers. |
+| [Pages 108](../results/PAGES108.md) | Six blur strengths on the Pages 104 pages. Up to 0.8 pixel the reader kept 99.10% of words and 406 of 408 numbers. At 1.0 pixel 27 of 48 pages carried a silent numeric error, mostly a comma read as a full stop. At 1.6 pixels 47.17% of words were exact. Small and serif regular type failed first. |
+| [Pages 109](../results/PAGES109.md) | A sharpness measure fixed from the earlier crops, on 48 new pages in nine captures. It referred every page at 1.1 and 1.3 pixels of blur and no sharp, noisy, compressed or scanned page. At 0.9 pixel it caught three of 15 pages with a numeric error. It scores bold type as less sharp than regular type, and regular type fails first. |
+
+**Reviewed.** Independent reviews of both harnesses and both reports
+found no wrong number. The Pages 105 harness review came after its
+read because no reviewer was available before the lock.
+
+**Suggested next tasks, one per request.** Make the sharpness measure
+track damage at the blur knee by accounting for stroke weight, and
+test it on a new panel. Test whether the knee scales with type size.
+For the numeric errors a text rule cannot see, test one other source
+of evidence: a second look at the digit crop, or an expected format
+where a caller knows the field. Find out why one clean identifier was
+split on Pages 109. Ask Reader and its callers whether a script switch
+inside one number occurs in real documents, and whether a comma or a
+full stop is the expected thousands separator. Keep the models
+unchanged. No training job or deployment needs to be resumed.
+
+The lab's first GPU host is reserved for this project. Local Qwen
+sessions can do the reading, lookups, test drafts and reviews for a
+study when their server is up. Write or closely review anything that
+defines a measurement yourself.
+
+## Previous checkpoint · 18 December 2026
+
+Use `codex/session-practices` for this checkpoint. The research through
+study 103 is already on `main` at `cff8c0a`. The branch adds the
+standalone [job runner](OFFLINE-JOBS.md) at `30024d5` and the
+[digit comparison](DECISIONS.md) at `d92d35c`. Keep the published
+models unchanged. No training job or deployment needs to be resumed.
+
+**Task suggested then, since completed as Pages 104.** Establish a fresh printed development baseline
+on cleared, unfamiliar layouts. Freeze the source split and expected
+word positions before inference. Compare the same originals and JPEG
+copies. Count exact words in position, complete pages, silent numeric
+errors and referrals separately. Include leading zeroes, both digit
+scripts and adjacent codes. Stop after one paired report and independent
+review. Keep the proposed 500-page release set sealed.
+
+| What to carry forward | What the evidence means |
+| --- | --- |
+| [Printed receipts](../results/READER-RECEIPT-PAGES.md) | On 96 synthetic receipts the scratch reader placed and read 2,930 of 2,976 words correctly. Only 58 pages were exact. |
+| [Handwriting](../results/BONG76.md) | On 111 Bongabdo scans the learned layout brought stock v1 to 20.67% grapheme error and our three-reader ensemble to 21.17%. No page was exact. Keep these pages for diagnosis only. |
+| [GPU transfers](../results/RING87.md) | Four reusable slots reduced pinned host memory by 73.47% with matching outputs and 99.6% of paired throughput. GPU reservation stayed unchanged. |
+| [Reader and Gateway](../results/READER-BUDGET103.md) | Eight crops fit an empty ten-call allowance on each page. None fit three calls. Usage and envelopes were simulated. |
+
+For handwriting, prioritize recognition on unfamiliar writers. Below
+10% grapheme error is a proposed research milestone. The longer-term
+1% goal remains unproven. Report missing lines, conjuncts, digits and
+word errors alongside the page score.
+
+The published OCR checkpoints remain evaluation-only under the
+[Gateway requirements](MODEL-OPERATIONS.md). The owner must approve
+an eligible vision package before a supervised trial. Require native
+word evidence, real usage and rollback. No hosted fallback is enabled.
+
+## Verification
+
+The [1,976-check inventory](../results/CHECKS103.md) covers the earlier
+research revision. At closeout 34 focused checks passed on the current
+code. Four launcher dry runs and three archived result checks used no
+GPU. The new launcher still needs its first supervised GPU execution.
+Check reservations again at that point. The private lab access note
+stays on the workstation.
+
+```bash
+PYTHONPATH="$PWD/eval:$PWD/scripts:$PWD" python3 -B -m unittest \
+  eval.test_handwriting_schedule scripts.test_lab_job \
+  scripts.test_bench_ocr eval.test_ocr_lines
+```
+
+## Starting a short session
+
+Follow [AGENTS.md](../AGENTS.md). Routine work defaults to Sol at low
+effort in this trusted project. Keep one question per experiment and use
+the [offline job runner](OFFLINE-JOBS.md) for training and benchmarking.
+For a status request, check the saved receipt first. Reuse a completed
+run and ask for one independent review at a major decision.
+Check the [decision log](DECISIONS.md) before reopening a settled question.
+
 ## Purpose
 
 Bengali AI develops and evaluates Bangla and English OCR models for
@@ -40,8 +132,10 @@ results do not qualify a printed vision model.
 
 ## Continue the work
 
-Use this worktree on branch `codex/llm-evaluation`. Inspect `git status -sb`
-and `git log -5 --oneline` first. Preserve the clean original checkout.
+Use this worktree and a feature branch based on the intended revision.
+Inspect `git status -sb` and `git log -5 --oneline` first. Preserve the
+clean original checkout. To undo a local milestone, review
+its diff and use `git revert <commit>` on the feature branch.
 Keep model weights, raw predictions, credentials and customer data out of Git.
 Check GPU reservations before any run. Use new output paths and keep
 development, validation and held-out evidence separate.

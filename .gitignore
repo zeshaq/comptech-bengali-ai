@@ -47,6 +47,7 @@ logs/
 *.7z
 
 # Secrets and cluster credentials
+/docs/GPU-HANDOFF.md
 kubeconfig
 .kube/
 *.pem
