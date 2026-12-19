@@ -4,6 +4,15 @@ Record a date, decision, rationale, evidence, owner and what would
 change the decision. Keep predictions and individual source details
 in private storage.
 
+## 19 December 2026 · Keep both referral rules as measurements only
+
+The [text rules](../results/PAGES106.md) left a silent numeric error on
+about two pages in five. The [sharpness rule](../results/PAGES109.md)
+caught three of 15 error pages at the blur knee. Neither is proposed to
+Reader. Each was fixed on earlier readings and tested once on a new
+panel. Reopen with a rule that sees more than the text, or a sharpness
+measure that accounts for stroke weight, and a new panel.
+
 ## 19 December 2026 · Report withheld pages apart from referrals
 
 An offline page study has no caller-visible notice. [Pages 104](../results/PAGES104.md)
