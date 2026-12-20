@@ -4,6 +4,18 @@ Record a date, decision, rationale, evidence, owner and what would
 change the decision. Keep predictions and individual source details
 in private storage.
 
+## 20 December 2026 · A pretrained reader leads on real scans
+
+[Real 118](../results/REAL118.md) gave the frozen `syllable-27`, PaddleOCR v1
+and its printed base the same 2,459 line crops from the six development books.
+The base read 93.53% of words against 77.23% and 253 of 298 numbers against
+214, and met the line fixed in advance. v1 read more words but 51 fewer
+numbers, and did not. Under the protocol, the small reader is no longer
+extended for real scans and the search moves to a pretrained model with a
+usable licence. The base stays lab only: it is CC BY-SA and returns no word
+positions. `syllable-27` remains the printed reader until a replacement
+qualifies. Reopen if pages the base cannot have seen reverse the order.
+
 ## 20 December 2026 · Redrawing numbers is not pursued as a check
 
 The [self-rendering probe](../results/SELFRENDER.md) compared each emitted
