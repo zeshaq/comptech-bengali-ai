@@ -11,8 +11,9 @@ is now served through the company LiteLLM service as `paddleocr-bangla`.
 The owner asked for this. `syllable-27` stays the printed reader.
 
 * **Call it** with the OpenAI chat format: one image, then the text `OCR:`,
-  at temperature 0. Each project has its own key, limited to this model.
-  Addresses and keys stay in private notes.
+  at temperature 0. Each project has its own key, which also
+  reaches Muse Glimmer 1.5 FP8 as `comptech-ai`. That server's accuracy on
+  real scans is unmeasured. Addresses and keys stay in private notes.
 * **Send one cropped line at a time.** The [Real 118](../results/REAL118.md) scores, 93.53% of
   words and 253 of 298 numbers, came from line crops. Whole pages are untested.
   The limit is 4,096 tokens for image and answer together.
