@@ -22,6 +22,9 @@ only because of its licence. The 39 test books stay closed.
 [Real 119](../results/REAL119.md) is done. Muse Glimmer 1.5, Apache 2.0, read 92.15% of words and 228
 of 298 numbers on the same crops in its 4-bit release. It is promising, but missed the number line.
 
+PaddleOCR base is now available through LiteLLM for lab use. See the
+[decision log](DECISIONS.md) before calling it. Locked studies keep their own pinned harness.
+
 **The next step needs the owner.** The options are a full-precision or FP8 run once an engine supports
 version 1.5, a fine-tune on licensed scans, or a test on printed pages that have never been online.
 
