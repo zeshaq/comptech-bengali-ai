@@ -13,9 +13,15 @@ The [self-rendering probe](../results/SELFRENDER.md) is done and negative under 
 With the page's exact font it caught every silent error at no cost. With that font withheld it
 caught 12 of 18 and 13 of 19 against the 14 and 15 needed, so no full study follows.
 
-**The active next step is real scans.** On the six Real 114 development books, rank what causes the
-frozen reader's errors, then read the same line crops with PaddleOCR v1 and its printed base. The 39
-test books stay closed. It needs its own protocol first.
+[Real 118](../results/REAL118.md) is done. On 91 development pages of real books the printed
+PaddleOCR base read 93.53% of words against 77.23% for `syllable-27`, and 253 of 298 numbers against
+214. Unfamiliar type was the main cause seen in 60 inspected
+words, and joined columns account for most of the lost lines. The base stays lab
+only because of its licence. The 39 test books stay closed.
+
+**The active next step is a pretrained model with a usable licence.** The owner agreed to try Muse
+Glimmer 1.5, an Apache 2.0 image and text model, on the same 2,459 crops and scorer, offline. It needs
+its own short protocol first. Pages that no pretrained model can have seen are also needed.
 
 **Start a new session from the [work plan](WORK-PLAN.md).** It lists the phases and the next work
 packages, each with its inputs, exact behaviour and a pass or fail check, and says which a small
@@ -291,7 +297,7 @@ stays on the workstation.
 PYTHONPATH="$PWD/eval:$PWD/scripts:$PWD" python3 -B -m unittest \
   eval.test_handwriting_schedule scripts.test_lab_job \
   scripts.test_bench_ocr eval.test_ocr_lines eval.test_real114 \
-  eval.test_prep115
+  eval.test_prep115 eval.test_real118 eval.test_selfrender
 ```
 
 ## Starting a short session
