@@ -4,6 +4,27 @@ Record a date, decision, rationale, evidence, owner and what would
 change the decision. Keep predictions and individual source details
 in private storage.
 
+## 20 December 2026 · PaddleOCR base is served through LiteLLM for the lab
+
+The printed PaddleOCR base, revision `1429249a4aff1455812af052e58701cf2462684c`,
+is now served through the company LiteLLM service as `paddleocr-bangla`.
+The owner asked for this. `syllable-27` stays the printed reader.
+
+* **Call it** with the OpenAI chat format: one image, then the text `OCR:`,
+  at temperature 0. Each project has its own key, limited to this model.
+  Addresses and keys stay in private notes.
+* **Send one cropped line at a time.** The [Real 118](../results/REAL118.md) scores, 93.53% of
+  words and 253 of 298 numbers, came from line crops. Whole pages are untested.
+  The limit is 4,096 tokens for image and answer together.
+* **It returns text only:** no word positions and no confidence.
+* **Lab only.** The licence is CC BY-SA 4.0. Do not use it in a release or
+  with customer documents. LiteLLM logs requests, so send nothing personal.
+* **Checked** on 20 December 2026 with two generated lines per key. All four
+  came back exact. The served engine has not been compared with the benchmark
+  harness, so its accuracy on real scans is not established.
+
+Rollback: remove the LiteLLM route. Reopen if the licence position changes.
+
 ## 20 December 2026 · Muse Glimmer 1.5 is a candidate worth developing
 
 [Real 119](../results/REAL119.md) gave Meta's 4-bit Muse Glimmer 1.5 the Real
