@@ -19,9 +19,9 @@ about as well as the base?
 | --- | --- |
 | Crops | Real 118's 2,459 line crops from 91 development pages, same manifest. The 39 test books stay closed. |
 | Model | Meta's own 4-bit GGUF release with its image projector, pinned by revision and SHA-256. No drafter. The result describes this compressed version only. |
-| Engine | Official llama.cpp CUDA container b13499, pinned by digest, which contains the merged 1.5 image support. One L40S, no network. |
-| Call | One crop per call, temperature 0, seed 42, at most 256 new tokens, thinking off if the model allows it. |
-| Prompt | One prompt, settled on clean generated lines only and committed before the real crops are read. |
+| Engine | Official llama.cpp CUDA container b13499, pinned by digest, which contains the merged 1.5 image support. Two L40S cards, one server each with eight slots, no network. |
+| Call | One crop per call, temperature 0, seed 42, at most 1,024 new tokens including private reasoning, reasoning effort `low`, the lowest offered. |
+| Prompt | "OCR this single line of printed Bangla and English. Return only the characters you see, in order. Do not translate, correct or explain. Copy Bengali digits (০-৯) as Bengali digits and English digits (0-9) as English digits." |
 | Scorer | `eval/real118.py`, unchanged. The stored readings of the other three models are reused. |
 | Reads | One. A crashed run may resume its unread crops. No prompt or setting changes afterwards. |
 
@@ -39,3 +39,14 @@ Bangla text at all, stop and report that.
 Extra words matter here because a general model can write fluent text
 that is not on the page. Speed is reported, not scored. The model may
 have seen these books in training, as may the others.
+
+## Settled on generated lines, before any real crop
+
+The first trial used the planned 256-token limit and the model's default
+effort. Nearly every answer was empty, because private reasoning used the
+whole limit and cannot be switched off. The effort and limit above replace
+that plan. Two prompts then read the same 14 clean generated lines, the
+part of a 24-line sample that fitted the time allowed. Each read 13 lines
+exactly, 50 of 51 words and all 10 numbers. The one that used fewer tokens
+was kept. Batched slots and a second card were added for time. They can
+change a few answers through rounding, and apply to every crop alike.

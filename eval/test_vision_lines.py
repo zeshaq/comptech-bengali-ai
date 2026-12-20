@@ -11,7 +11,7 @@ class Reader(unittest.TestCase):
     def test_request_is_greedy_and_holds_the_image_and_prompt(self):
         body = v.request(b"png", "read")
         parts = body["messages"][0]["content"]
-        self.assertEqual((body["temperature"], body["max_tokens"]), (0, 256))
+        self.assertEqual((body["temperature"], body["max_tokens"]), (0, 1024))
         self.assertEqual(parts[0]["image_url"]["url"], "data:image/png;base64,cG5n")
         self.assertEqual(parts[1]["text"], "read")
 
