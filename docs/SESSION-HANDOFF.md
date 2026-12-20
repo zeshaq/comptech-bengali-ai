@@ -19,9 +19,11 @@ PaddleOCR base read 93.53% of words against 77.23% for `syllable-27`, and 253 of
 words, and joined columns account for most of the lost lines. The base stays lab
 only because of its licence. The 39 test books stay closed.
 
-**The active next step is a pretrained model with a usable licence.** The owner agreed to try Muse
-Glimmer 1.5, an Apache 2.0 image and text model, on the same 2,459 crops and scorer, offline. It needs
-its own short protocol first. Pages that no pretrained model can have seen are also needed.
+[Real 119](../results/REAL119.md) is done. Muse Glimmer 1.5, Apache 2.0, read 92.15% of words and 228
+of 298 numbers on the same crops in its 4-bit release. It is promising, but missed the number line.
+
+**The next step needs the owner.** The options are a full-precision or FP8 run once an engine supports
+version 1.5, a fine-tune on licensed scans, or a test on printed pages that have never been online.
 
 **Start a new session from the [work plan](WORK-PLAN.md).** It lists the phases and the next work
 packages, each with its inputs, exact behaviour and a pass or fail check, and says which a small
@@ -297,7 +299,7 @@ stays on the workstation.
 PYTHONPATH="$PWD/eval:$PWD/scripts:$PWD" python3 -B -m unittest \
   eval.test_handwriting_schedule scripts.test_lab_job \
   scripts.test_bench_ocr eval.test_ocr_lines eval.test_real114 \
-  eval.test_prep115 eval.test_real118 eval.test_selfrender
+  eval.test_prep115 eval.test_real118 eval.test_selfrender eval.test_vision_lines
 ```
 
 ## Starting a short session
