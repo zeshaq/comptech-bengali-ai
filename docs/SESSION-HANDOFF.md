@@ -1,6 +1,26 @@
 # Bengali AI project handoff
 
-## Resume here · 19 December 2026
+## Resume here · 20 December 2026
+
+The silent-numeric line is closed. The [silent-numeric
+diagnostic](../results/SILENTNUM.md) re-analysed the locked Pages 106 panel with no new read: no
+caller-knowable field format is a practical catch for the silent numeric errors. The two formats
+Pages 106 named referred none of the 18 silent errors in the original arm, and the only rule that
+caught all of them referred 235 of 360 correct numbers. Harness, tests and report are on `main`
+(PR #22).
+
+**The active next step is the self-rendering feasibility probe**, approved by the owner on
+20 December. The pixels of the digit are the last evidence source for the silent errors. A
+preliminary measurement shows the lookalike pairs the reader confuses render nearly identically, so
+the prior is a weak signal — measure it, do not assume it. There is no new model read: the probe
+reuses the locked Pages 106 stage, and the agreed stop condition is a clean negative if no threshold
+separates. The local paths and the exact probe plan are kept outside this repository.
+
+**Start a new session from the [work plan](WORK-PLAN.md).** It lists the phases and the next work
+packages, each with its inputs, exact behaviour and a pass or fail check, and says which a small
+local model may do alone.
+
+## Previous checkpoint · 19 December 2026
 
 Seven printed page studies, three training studies, one lab-only model
 comparison and the three real-scan studies are complete, reviewed and
