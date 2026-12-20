@@ -1,0 +1,41 @@
+# Real 119 protocol · can Muse Glimmer 1.5 read real Bangla scans?
+
+Written on 20 December 2026 before Muse Glimmer 1.5 read any real scan.
+This is a development comparison on pages already used for development.
+It cannot qualify a model and is not the proposed
+[pilot test](../docs/ACCEPTANCE.md).
+
+## Question
+
+[Real 118](REAL118.md) found the printed PaddleOCR base clearly better than
+`syllable-27` on real scans, but its licence keeps it lab only. Muse
+Glimmer 1.5 is a general 30B image and text model under Apache 2.0. Its
+card gives no Bangla or text-reading result. Does it read the same crops
+about as well as the base?
+
+## Fixed
+
+| Item | Choice |
+| --- | --- |
+| Crops | Real 118's 2,459 line crops from 91 development pages, same manifest. The 39 test books stay closed. |
+| Model | Meta's own 4-bit GGUF release with its image projector, pinned by revision and SHA-256. No drafter. The result describes this compressed version only. |
+| Engine | Official llama.cpp CUDA container b13499, pinned by digest, which contains the merged 1.5 image support. One L40S, no network. |
+| Call | One crop per call, temperature 0, seed 42, at most 256 new tokens, thinking off if the model allows it. |
+| Prompt | One prompt, settled on clean generated lines only and committed before the real crops are read. |
+| Scorer | `eval/real118.py`, unchanged. The stored readings of the other three models are reused. |
+| Reads | One. A crashed run may resume its unread crops. No prompt or setting changes afterwards. |
+
+If the generated lines show that the engine or model cannot return plain
+Bangla text at all, stop and report that.
+
+## Lines, against the base's 18,898 of 20,206 words, 253 of 298 numbers and 1,288 extra words
+
+| Outcome | Needs | Next step to propose |
+| --- | --- | --- |
+| Competitive | Words within two points (at least 18,494), numbers at least 247, and at most 2,576 extra words | A test on pages no model can have seen, then Gateway checks and word positions. |
+| Promising | Not competitive, but clearly better than `syllable-27` by Real 118's three conditions | Consider fine-tuning on licensed scans. |
+| Neither | Anything else | Drop it for reading scans. |
+
+Extra words matter here because a general model can write fluent text
+that is not on the page. Speed is reported, not scored. The model may
+have seen these books in training, as may the others.
