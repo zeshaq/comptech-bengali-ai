@@ -9,12 +9,13 @@ Pages 106 named referred none of the 18 silent errors in the original arm, and t
 caught all of them referred 235 of 360 correct numbers. Harness, tests and report are on `main`
 (PR #22).
 
-**The active next step is the self-rendering feasibility probe**, approved by the owner on
-20 December. The pixels of the digit are the last evidence source for the silent errors. A
-preliminary measurement shows the lookalike pairs the reader confuses render nearly identically, so
-the prior is a weak signal — measure it, do not assume it. There is no new model read: the probe
-reuses the locked Pages 106 stage, and the agreed stop condition is a clean negative if no threshold
-separates. The local paths and the exact probe plan are kept outside this repository.
+The [self-rendering probe](../results/SELFRENDER.md) is done and negative under its fixed lines.
+With the page's exact font it caught every silent error at no cost. With that font withheld it
+caught 12 of 18 and 13 of 19 against the 14 and 15 needed, so no full study follows.
+
+**The active next step is real scans.** On the six Real 114 development books, rank what causes the
+frozen reader's errors, then read the same line crops with PaddleOCR v1 and its printed base. The 39
+test books stay closed. It needs its own protocol first.
 
 **Start a new session from the [work plan](WORK-PLAN.md).** It lists the phases and the next work
 packages, each with its inputs, exact behaviour and a pass or fail check, and says which a small

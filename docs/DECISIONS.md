@@ -4,6 +4,18 @@ Record a date, decision, rationale, evidence, owner and what would
 change the decision. Keep predictions and individual source details
 in private storage.
 
+## 20 December 2026 · Redrawing numbers is not pursued as a check
+
+The [self-rendering probe](../results/SELFRENDER.md) compared each emitted
+number and its close alternatives with the stored pixels of the locked Pages
+106 panel. With the page's exact font it caught all 18 silent errors and
+referred no correct number. With the page's typeface family withheld it caught
+12 of 18 in the original and 13 of 19 in the copy at a 5% cost, against the 14
+and 15 fixed in advance. Real documents rarely come in a font we hold, so no
+full study follows. The owner agreed to run the probe as a short check and then
+move to real scans. Reopen for a caller whose documents use a known font that
+we hold.
+
 ## 20 December 2026 · The frozen reader stays; no blur-trained reader replaces it
 
 The owner decided the phase 4 question (D-01): `syllable-27` stays the
