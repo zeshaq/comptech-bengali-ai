@@ -4,6 +4,17 @@ Record a date, decision, rationale, evidence, owner and what would
 change the decision. Keep predictions and individual source details
 in private storage.
 
+## 20 December 2026 · Muse Glimmer 1.5 is a candidate worth developing
+
+[Real 119](../results/REAL119.md) gave Meta's 4-bit Muse Glimmer 1.5 the Real
+118 crops, with every line fixed before it read a real scan. It read 92.15% of
+words against the PaddleOCR base's 93.53%, and 228 of 298 numbers against the
+247 needed to be called competitive. It is clearly better than `syllable-27`
+and its licence is Apache 2.0. The protocol's next step is to consider
+fine-tuning on licensed scans. Any fine-tune, full-precision run or release
+check needs its own request. Reopen if pages no model can have seen change
+the order, or if the Gateway checks rule the package out.
+
 ## 20 December 2026 · A pretrained reader leads on real scans
 
 [Real 118](../results/REAL118.md) gave the frozen `syllable-27`, PaddleOCR v1
