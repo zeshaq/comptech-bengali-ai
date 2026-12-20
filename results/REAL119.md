@@ -44,8 +44,8 @@ opened.
   equal leaves Muse at 228 and moves the base to 262. One sampled page
   number, ১৮৪, came back as `১b8`.
 * **It leaves pictures alone.** Muse returned nothing for 180 crops. All 14
-  inspected were pieces of drawings with no text. The base wrote a short
-  invented answer on every one of the 180. Filling Muse's blanks with the
+  inspected were pieces of drawings with no text. The base wrote
+  something on every one of the 180, a single token on 160 of them. Filling Muse's blanks with the
   base's answers would not add one correct word or number.
 * **It did not run on.** No answer reached the token limit.
 

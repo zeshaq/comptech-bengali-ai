@@ -12,6 +12,7 @@ class Reader(unittest.TestCase):
         body = v.request(b"png", "read")
         parts = body["messages"][0]["content"]
         self.assertEqual((body["temperature"], body["max_tokens"]), (0, 1024))
+        self.assertEqual((body["seed"], body["chat_template_kwargs"]), (42, dict(reasoning_effort="low")))
         self.assertEqual(parts[0]["image_url"]["url"], "data:image/png;base64,cG5n")
         self.assertEqual(parts[1]["text"], "read")
 
