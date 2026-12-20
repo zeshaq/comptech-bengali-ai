@@ -15,7 +15,8 @@ caught 12 of 18 and 13 of 19 against the 14 and 15 needed, so no full study foll
 
 [Real 118](../results/REAL118.md) is done. On 91 development pages of real books the printed
 PaddleOCR base read 93.53% of words against 77.23% for `syllable-27`, and 253 of 298 numbers against
-214. Unfamiliar type and joined columns explain most of the small reader's errors. The base stays lab
+214. Unfamiliar type was the main cause seen in 60 inspected
+words, and joined columns account for most of the lost lines. The base stays lab
 only because of its licence. The 39 test books stay closed.
 
 **The active next step is a pretrained model with a usable licence.** The owner agreed to try Muse
@@ -296,7 +297,7 @@ stays on the workstation.
 PYTHONPATH="$PWD/eval:$PWD/scripts:$PWD" python3 -B -m unittest \
   eval.test_handwriting_schedule scripts.test_lab_job \
   scripts.test_bench_ocr eval.test_ocr_lines eval.test_real114 \
-  eval.test_prep115
+  eval.test_prep115 eval.test_real118 eval.test_selfrender
 ```
 
 ## Starting a short session

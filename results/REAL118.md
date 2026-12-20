@@ -41,8 +41,10 @@ The 39 test books were not opened.
 | 5 | 3,845 of 5,334 | 4,981 | 5,121 | 155 of 160 |
 | 6 | 3,606 of 4,162 | 3,970 | 4,048 | 52 of 52 |
 
-Book 4 stays near half for every reader. Its scans hold two columns that
-the segmenter joins into one line, so a better reader cannot repair it.
+Book 4 is the lowest book for every reader. The two pretrained readers
+reach about half of its words and `syllable-27` under a third. Its scans
+hold two columns that the segmenter joins into one line, which a better
+reader alone cannot repair.
 
 A check added after the result, outside the fixed lines: with Bengali and
 ASCII digits treated as equal, v1 read 240 numbers and `syllable-27` 215.
