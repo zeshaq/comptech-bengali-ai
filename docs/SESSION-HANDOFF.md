@@ -2,6 +2,11 @@
 
 ## Resume here · 26 December 2026
 
+Read through the first checkpoint heading for current work. See
+[worker usage](OFFLINE-JOBS.md#routine-worker-usage) for compact task
+inputs, advisory targets and private receipt generation. Routine workers
+use Sol at low effort. Check the actual run banner for drift.
+
 The [DATA-01 receipt](DOCUMENT-FACTORY.md#data-01-receipt--26-december-2026)
 reconciles all ten collections and five PDF groups. The [DATA-02 Gazette audit](DOCUMENT-FACTORY.md#data-02-private-gazette-audit)
 found raw Bengali characters on six of 386 inspected pages. All four

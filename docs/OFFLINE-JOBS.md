@@ -131,3 +131,27 @@ unwinds every lock from the attempt before the caller handles the error.
 A rejected job is terminal in this simulation. The real launcher accepts
 a single reserved UUID and retains the guarded retry policy. The drill
 does not establish cross-host scheduling or actual container shutdown.
+
+## Routine worker usage
+
+Use the [worker skill](../.agents/skills/bengali-lab-worker/SKILL.md) for a
+scoped offline coding job. Supply the issue, allowed paths, acceptance
+checks and test command. Restrict initial handoff reading to the current
+checkpoint. Retrieve only the sections or functions needed to resolve
+a specific question. The supervisor owns retry limits and Git commits.
+
+The [budget helper](../scripts/worker_budget.py) describes the current
+nine-slot plan, including the initial reservation drill. The private
+supervisor uses a reviewed copy. Specify Sol and low effort explicitly
+in isolated clones, and check each CLI banner. Use a local receipt for
+the last handoff. Before scheduling, verify prerequisite commits, reuse
+completed outputs and distinguish review tasks from implementation.
+
+Run `python3 -B scripts/worker_budget.py "$PRIVATE"` on the private
+journal directory to regenerate `CURRENT-STATE.json` and `usage.md`.
+The inputs are progress.jsonl and numbered CLI logs. The summary adds
+reported CLI tokens across attempts. An interrupted or missing total is
+unknown. Recorded tokens are a lower bound when any are missing. Targets
+flag overruns for review. They never authorize more work or reduce the
+required tests. Compare verified tasks of similar scope before claiming
+any measured savings.
