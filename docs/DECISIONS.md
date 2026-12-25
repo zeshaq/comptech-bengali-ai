@@ -4,6 +4,14 @@ Record a date, decision, rationale, evidence, owner and what would
 change the decision. Keep predictions and individual source details
 in private storage.
 
+## 26 December 2026 · propose an inference-time routing study
+
+The lab will keep the current reader unchanged. [Hybrid 01](../results/HYBRID-01.md)
+gained 237 development words only with the benefit of reference text.
+The project owner must approve the next study on separate cleared sources.
+Reconsider routing after a locked selector beats the primary control
+within the agreed numeric risk, referrals and page cost limits.
+
 ## 20 December 2026 · Muse Glimmer 1.5 is a candidate worth developing
 
 [Real 119](../results/REAL119.md) gave Meta's 4-bit Muse Glimmer 1.5 the Real
