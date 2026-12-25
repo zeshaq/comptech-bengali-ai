@@ -62,7 +62,7 @@ Neither path, nor any host name, goes into Git.
 | 2. Printed pages we generate | Know where the frozen reader fails on clean and degraded generated pages. | Each failure has a study and a decision. | Done: Pages 104 to 110, Blur 111, Sharp 113. Numbers fail silently under blur and on switched digit scripts. Blur training fixes the first at a small cost. |
 | 3. Real scans | Know how the frozen reader and the blur fits read real scanned and photographed printed pages. | Real 114 and Prep 115 are reported. | **Done.** Real 114 and Prep 115 reported 19 December. |
 | 4. Choose the printed reader | Decide whether a blur-trained reader replaces `syllable-27`. | A decision in the [log](DECISIONS.md) backed by phase 3 and a fix or acceptance of the letter-case errors. | **Done.** The owner decided on 20 December: the frozen `syllable-27` stays and no blur-trained reader replaces it. C116 and W117 — both reported, both failing to repair the blur recipe for real scans — are evidence behind the decision, logged with a reopen condition. |
-| 5. Pilot preparation and test | Select a candidate and prepare the sealed set. | After the phase 6 supervised trial, run the [acceptance test](ACCEPTANCE.md) on at least 500 fresh pages and review the report. | Catalogue counts reconciled. Resolve eligibility for DATA-02. |
+| 5. Pilot preparation and test | Select a candidate and prepare the sealed set. | After the phase 6 supervised trial, run the [acceptance test](ACCEPTANCE.md) on at least 500 fresh pages and review the report. | Catalogue counts reconciled. Private Gazette audit complete. Other PDFs pending clearance. |
 | 6. Gateway route | Qualify one eligible package before the sealed test. | The supervised trial passes with native word evidence, usage and rollback. | Blocked pending an eligible package and approval. |
 | 7. Handwriting and tables | Parallel research. | Separate milestones in the roadmap. | Paused. |
 
@@ -549,7 +549,7 @@ receipt and a reviewed list of sources eligible for inspection.
 
 ---
 
-#### DATA-02 · classify PDF pages · `SR` · status: awaiting source clearance
+#### DATA-02 · classify PDF pages · `SR` · status: private Gazette subset complete, remaining sources pending clearance
 
 Follow [the page checks](DOCUMENT-FACTORY.md#from-documents-to-verified-examples)
 only on eligible material. Separate text presence from transcription

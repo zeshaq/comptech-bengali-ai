@@ -84,6 +84,48 @@ there are no PDF reservations. Retain the receipt and both ledgers together.
 python3 -B scripts/document_catalogue.py "$DATA" "$PRIVATE/data01-new" --reserved "$PRIVATE/reserved-pdfs.txt"
 ```
 
+## DATA-02 private Gazette audit
+
+Only the Gazette had an identified private testing use. The other
+2,119 PDFs (88,071 pages before deduplication) remain pending rights
+and prior-use checks. The 67 Gazette files had unique hashes across
+the full catalogue. Earlier lab work selected 19 pages. Excluding
+all 13 documents named in either saved selection or its scoring key
+removed 37 pages. Previous selection work considered the wider corpus,
+so the remainder is development material.
+
+| Private inspection | Documents | Pages |
+| --- | ---: | ---: |
+| Prior selection excluded at document level | 13 | 37 |
+| Inspected with Poppler | 54 | 386 |
+| Total | 67 | 423 |
+
+Of the 386 inspected pages, 332 had extracted text without a listed
+raster image and 54 had both. None were image-only, blank, vector-only
+or unreadable under the classifier. Only six contained any character
+in the Bengali Unicode block. This measures raw extraction before any
+legacy-font conversion. A page can contain English or encoded Bengali
+even when that count is zero.
+
+For each combination of layer type and Bengali character presence,
+compare the top of the first page in ledger order against its extracted
+opening. All four samples had visible mismatches across mastheads,
+body text and a table. This diagnostic cannot estimate the corpus error
+rate. Zero page transcripts and zero geometries were independently
+verified for training. Legacy font decoding and human verification
+remain open needs.
+
+The [classifier](../scripts/pdf_layers.py) takes the private DATA-01
+directory, Gazette PDF directory, reviewed SHA-256 allowlist and a fresh
+private destination, in that order. Construct the list by excluding the
+previously selected documents and any newly reserved sources. The
+operator owns that exclusion step. The command hashes files for identity
+and invokes Poppler only for listed unique Gazette entries marked for
+review. The initial receipt was independently checked against the exact
+allowlist, exclusions, per-document totals, inventory and page ledger.
+The synthetic controls include raster text with a contradictory invisible
+text layer. Both text and geometry require separate validation.
+
 ## From documents to verified examples
 
 1. **Register sources.** Start with the existing inventory. Assign opaque

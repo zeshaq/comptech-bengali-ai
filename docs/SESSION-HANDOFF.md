@@ -3,8 +3,11 @@
 ## Resume here · 26 December 2026
 
 The [DATA-01 receipt](DOCUMENT-FACTORY.md#data-01-receipt--26-december-2026)
-reconciles all ten collections and five PDF groups. Before [DATA-02](WORK-PLAN.md#phase-5-preparation),
-resolve source eligibility and cross-edition overlap. Keep the 39 test
+reconciles all ten collections and five PDF groups. The [DATA-02 Gazette audit](DOCUMENT-FACTORY.md#data-02-private-gazette-audit)
+found raw Bengali characters on six of 386 inspected pages. All four
+sampled openings mismatched the rendered ink. No training references
+were verified. Resolve eligibility and overlap for the remaining sources
+before further inspection. Keep the 39 test
 books closed. The initial run counted metadata without a reserved PDF
 hash list. Future runs require an explicit reservation decision.
 
