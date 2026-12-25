@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Run one offline OCR recipe on a reserved lab GPU or inspect its saved receipt."""
 import argparse
+from contextlib import contextmanager, ExitStack
 import fcntl
 import hashlib
 import json
@@ -81,6 +82,24 @@ def check_idle(gpu):
         raise RuntimeError("GPU identity mismatch or active compute process")
 
 
+@contextmanager
+def claim_devices(lab, devices, probe):
+    """Lock an already granted set together, then recheck before launch."""
+    ordered = sorted(devices)
+    if len(ordered) != len(set(ordered)) or any(
+            not re.fullmatch(r"GPU-[0-9a-fA-F-]+", device) for device in ordered):
+        raise ValueError("Invalid device set")
+    with ExitStack() as stack:
+        for device in ordered:
+            lock = stack.enter_context((lab / (device + ".lock")).open("a"))
+            fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+            if os.fstat(lock.fileno()).st_size:
+                raise RuntimeError("Unresolved GPU lock marker")
+        for device in ordered:
+            probe(device)
+        yield
+
+
 def collect(run, job, sources):
     if run.is_symlink() or run.parent.is_symlink():
         raise ValueError("Unexpected result directory")
@@ -130,8 +149,20 @@ def run(a):
             or any(a.out.is_relative_to(a.lab / m) for m in MODELS.values())):
         raise ValueError("Keep new output outside Git and the input tree")
     manifest = a.input / INPUTS[a.job]
-    state = dict(job=a.job, status="preparing", started=int(time.time()), arguments=recipe(a),
+    state = dict(schema=1, dry_run=a.dry_run, validation="pending", launched=False,
+                 job=a.job, status="preparing", started=int(time.time()), arguments=recipe(a),
                  manifest=digest(manifest), image=IMAGE, gpu=a.reserved_gpu, runner=digest(Path(__file__)))
+    retry = getattr(a, "retry_from", None)
+    if retry:
+        previous = show(retry, False)
+        if (a.dry_run or previous.get("dry_run") is not False
+                or previous["status"] != "failed" or previous.get("launched") is not False
+                or previous.get("retry") or "sources" not in previous):
+            raise ValueError("Only an original pre-launch failure can be retried")
+        for key in ("schema", "manifest", "job", "arguments", "image", "runner", "gpu"):
+            if previous[key] != state[key]:
+                raise ValueError("Incompatible retry snapshot")
+        state["retry"] = digest(retry / "receipt.json")
     a.out.mkdir(mode=0o700)
     publish(a.out, state)
     try:
@@ -142,22 +173,32 @@ def run(a):
         for name in files:
             (code / name).write_bytes((ROOT / directory / name).read_bytes())
         state["sources"] = {name: digest(code / name) for name in files}
+        if retry and state["sources"] != previous["sources"]:
+            raise ValueError("Retry source mismatch")
         cmd = command(a)
         if a.dry_run:
             state["status"] = "planned"
         else:
-            lock_path = a.lab / (a.reserved_gpu + ".lock")
-            with (a.out / "private.log").open("xb") as log, lock_path.open("a") as lock:
-                fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
-                check_idle(a.reserved_gpu)
-                state.update(status="running")
+            if retry and (retry / "retry.claim").exists():
+                raise FileExistsError("Retry already claimed")
+            devices = claim_devices(a.lab, [a.reserved_gpu], check_idle)
+            with (a.out / "private.log").open("xb") as log, devices:
+                if digest(manifest) != state["manifest"]:
+                    raise ValueError("Input manifest changed before launch")
+                if retry:
+                    # Claim once across concurrent attempts. A crash after this
+                    # point requires reconciliation, never an automatic replay.
+                    with (retry / "retry.claim").open("x") as claim:
+                        claim.write(str(a.out))
+                state.update(status="running", launched=True)
                 publish(a.out, state)
                 subprocess.run(cmd, check=True, stdin=subprocess.DEVNULL, stdout=log, stderr=log)
             if digest(manifest) != state["manifest"]:
                 raise ValueError("Input manifest changed")
-            state.update(collect(a.out / "artifacts/run", a.job, state["sources"]), status="complete")
+            state.update(collect(a.out / "artifacts/run", a.job, state["sources"]),
+                         status="complete", validation="verified")
     except BaseException as exc:
-        state.update(status="failed", error=type(exc).__name__)
+        state.update(status="failed", validation="failed", error=type(exc).__name__)
         raise
     finally:
         state["ended"] = int(time.time())
@@ -165,9 +206,14 @@ def run(a):
     return state
 
 
-def show(folder, verify):
+def show(folder, verify, input_dir=None):
     state = json.loads((folder / "receipt.json").read_bytes())
+    if input_dir is not None:
+        if not verify or digest(input_dir / INPUTS[state["job"]]) != state["manifest"]:
+            raise ValueError("Expected verified matching input manifest")
     if verify:
+        if "schema" in state and (state["schema"] != 1 or state.get("validation") != "verified"):
+            raise ValueError("Unsupported or unverified receipt")
         if state["status"] != "complete":
             raise ValueError("No completed run")
         for name in SOURCES[state["job"]][1:]:
@@ -188,6 +234,7 @@ def main():
         for key in ("lab", "input", "out"):
             job.add_argument("--" + key, required=True, type=Path)
         job.add_argument("--reserved-gpu", required=True)
+        job.add_argument("--retry-from", type=Path, help="Original failed pre-launch folder")
         job.add_argument("--dry-run", action="store_true", help="Stage code only, without GPU or Docker access")
         if name == "ocr":
             job.add_argument("--model", choices=MODELS, required=True)
@@ -198,9 +245,10 @@ def main():
     read = jobs.add_parser("show")
     read.add_argument("folder", type=Path)
     read.add_argument("--verify", action="store_true")
+    read.add_argument("--input", type=Path, help="Compare original manifest with --verify")
     a = parser.parse_args()
     try:
-        state = show(a.folder, a.verify) if a.job == "show" else run(a)
+        state = show(a.folder, a.verify, a.input) if a.job == "show" else run(a)
     except (OSError, ValueError, KeyError, TypeError, RuntimeError, subprocess.SubprocessError) as exc:
         sys.exit(f"Job unavailable or invalid ({type(exc).__name__}). Check private files on the host.")
     # Keep the larger hashes and host identifiers in the private receipt.

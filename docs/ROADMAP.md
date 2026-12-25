@@ -30,9 +30,9 @@ Paperclip pilot.
 
 **Start with the existing collection.** The [Document Factory plan](DOCUMENT-FACTORY.md)
 records ten datasets and 88,494 PDF pages before deduplication. The
-first [work package](WORK-PLAN.md#phase-5-preparation) reconciles
-source counts and restrictions. The second measures which eligible pages
-have usable Bengali text. Use those findings to target new collection.
+first [work package](WORK-PLAN.md#phase-5-preparation) reconciled
+source counts. Resolve rights and prior-use restrictions before the second
+package measures which eligible pages have usable Bengali text. Use those findings to target new collection.
 
 | Proposed window | Deliverable | What determines the next step |
 | --- | --- | --- |

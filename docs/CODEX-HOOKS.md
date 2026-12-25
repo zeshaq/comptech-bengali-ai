@@ -51,3 +51,27 @@ Verify the bundle from the shared repository with
 `python3 -B install.py "$PROJECT" bengali --check` using the checkout
 root as PROJECT. Disable definitions in `/hooks` before reverting the
 installation commit.
+
+## Scheduled worker observations
+
+The private controller imports a reviewed copy of the handler and passes
+`observer(directory, job)` into the [budget helper](../scripts/worker_budget.py).
+Use a private directory outside the checkout. The controller records
+started, completed, failed and cached invocations alongside reported
+CLI totals. A completed invocation means the CLI returned a response
+under the configured model policy. Consult the job journal for test and
+commit outcomes. A cache hit reuses an earlier answer.
+
+Run `python3 -I -B .codex/events.py summary "$PRIVATE/hook-counts"`
+where PRIVATE is the scheduler directory. Keep supervisor counts separate
+from native model events and the usage report. Their coverage overlaps.
+Only future invocations contribute. To roll back the scheduled integration,
+restore the prior controllers and budget helper together between runs.
+Disable individual native definitions through `/hooks`.
+
+## Checks
+
+Run `python3 -B -m unittest discover -s .codex` and
+`python3 -B -m unittest scripts.test_worker_budget`. These use synthetic
+events and temporary files. Check native counts after a trusted session
+to verify delivery on that installation.

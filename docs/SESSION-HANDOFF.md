@@ -2,21 +2,53 @@
 
 ## Resume here · 26 December 2026
 
-[Codex diagnostics](CODEX-HOOKS.md) separate codex and codex2 usage.
-Review hook trust in each CLI before relying on counts.
+[Codex diagnostics](CODEX-HOOKS.md) separate codex and codex2 usage. Scheduled
+workers record local invocation counters. Check native hook trust in
+both CLIs in each clone before relying on model-request or shell counts.
 
-Start at [DATA-01](WORK-PLAN.md#phase-5-preparation). The
-[Document Factory plan](DOCUMENT-FACTORY.md) records the inventory,
-proposed virtual scanner and hybrid OCR studies. Reconcile source
-restrictions before inspecting PDF text. The 1,166-transcript book
-collection already belongs to Real 114. Keep the 39 test books closed.
-The [roadmap](ROADMAP.md#priorities-after-real-119) schedules the owner
-study choice after the audit. No new experiment has run. The frozen
-printed reader remains `syllable-27`.
+Read through the first checkpoint heading for current work. See
+[worker usage](OFFLINE-JOBS.md#routine-worker-usage) for compact task
+inputs, advisory targets and private receipt generation. Routine workers
+use Sol at low effort. Check the actual run banner for drift.
 
-The [AI Lab plan](AI-LAB.md) covers the dashboard, distributed workers
-and optional agent trial. GitHub milestones track delivery. DATA-01
-remains the first package.
+The [DATA-01 receipt](DOCUMENT-FACTORY.md#data-01-receipt--26-december-2026)
+reconciles all ten collections and five PDF groups. The [DATA-02 Gazette audit](DOCUMENT-FACTORY.md#data-02-private-gazette-audit)
+found raw Bengali characters on six of 386 inspected pages. All four
+sampled openings mismatched the rendered ink. No training references
+were verified. Resolve eligibility and overlap for the remaining sources
+before further inspection. Keep the 39 test
+books closed. The initial run counted metadata without a reserved PDF
+hash list. Future runs require an explicit reservation decision.
+
+OPS-01 added [versioned receipts and guarded pre-launch recovery](OFFLINE-JOBS.md).
+Tests used synthetic jobs only. The [AI Lab plan](AI-LAB.md) covers
+dashboard and worker sizing. The frozen reader remains `syllable-27`.
+
+[DATA-03](DOCUMENT-FACTORY.md#data-03-financial-annotation-audit)
+found 44 review candidates and 290 quarantined records. No financial
+labels were approved. Leave real overlays pending sample approval.
+[OPS-03](OFFLINE-JOBS.md#ops-03-reservation-drills) exercised a bounded
+queue and all-or-nothing resource claims with synthetic slots. The live
+launcher still requires one explicit reservation.
+
+LAB-01 (#34) generates a static read-only inventory from synthetic
+DATA-01 aggregates. Run `python3 -B scripts/lab_dashboard.py --demo /tmp/lab.html`
+and open the file locally. Freshness is fixed at generation. Failed imports
+report on stderr and preserve the last page. Review the aggregate contract
+before considering real receipts. Keep individual records out.
+
+LAB-02 (#35) adds `scripts.lab_comparison.compare` for synthetic aggregate
+receipts. It rejects mismatched panels, splits, revisions, denominators
+and mixed measured/simulated runs. Missing metrics stay null. Qualification
+comes from registry metadata. Review the schema before dashboard integration.
+Run `python3 -B -m unittest scripts.test_lab_comparison`.
+
+Worker benchmark (#32) emits JSON for a serial control and a capped CPU
+process sweep. A four-item, two-round smoke run with a cap of two matched
+all outputs and stopped on throughput regression with pool overhead
+included. The focused unittest covers parity, caps, metrics and stop
+conditions. Leave larger runs pending. Tiny timings do not establish a
+worker operating point, and peak RSS covers the largest individual worker.
 
 ## Research checkpoint · 20 December 2026
 

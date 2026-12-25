@@ -59,6 +59,97 @@ unresolved class mapping and Dolil's sensitive records visible in the
 catalogue. BN-HTRd is tracked separately. Use the prior study ledgers
 to exclude reserved sources before any content inspection.
 
+## DATA-01 receipt · 26 December 2026
+
+The [catalogue command](../scripts/document_catalogue.py) reproduced
+all five group totals above. Independent reaggregation of the private
+ledger verified both file hashes, 2,186 opaque PDF IDs, 2,165 distinct
+hashes, 18 duplicate groups and 88,494 pages. The source register covers
+all ten collections at collection level. The PDF ledger records 2,119
+pending rights or prior-use checks and 67 Gazette files for private review.
+No page has yet been cleared for training by this audit.
+
+The initial metadata run used no PDF reservation list. Known protected
+book and handwriting sources are image collections excluded from page
+inspection. The counts cannot establish whether downloads reproduce
+reserved works. Before DATA-02, reconcile editions and reservations
+against the private study ledgers and admit only explicitly cleared sources.
+
+For repeat inventories, use a fresh private destination outside Git and
+the input tree. Supply one lowercase SHA-256 per reserved PDF. A matching
+copy gets no page inspection. Use `--no-reserved-pdfs` only after confirming
+there are no PDF reservations. Retain the receipt and both ledgers together.
+
+```bash
+python3 -B scripts/document_catalogue.py "$DATA" "$PRIVATE/data01-new" --reserved "$PRIVATE/reserved-pdfs.txt"
+```
+
+## DATA-02 private Gazette audit
+
+Only the Gazette had an identified private testing use. The other
+2,119 PDFs (88,071 pages before deduplication) remain pending rights
+and prior-use checks. The 67 Gazette files had unique hashes across
+the full catalogue. Earlier lab work selected 19 pages. Excluding
+all 13 documents named in either saved selection or its scoring key
+removed 37 pages. Previous selection work considered the wider corpus,
+so the remainder is development material.
+
+| Private inspection | Documents | Pages |
+| --- | ---: | ---: |
+| Prior selection excluded at document level | 13 | 37 |
+| Inspected with Poppler | 54 | 386 |
+| Total | 67 | 423 |
+
+Of the 386 inspected pages, 332 had extracted text without a listed
+raster image and 54 had both. None were image-only, blank, vector-only
+or unreadable under the classifier. Only six contained any character
+in the Bengali Unicode block. This measures raw extraction before any
+legacy-font conversion. A page can contain English or encoded Bengali
+even when that count is zero.
+
+For each combination of layer type and Bengali character presence,
+compare the top of the first page in ledger order against its extracted
+opening. All four samples had visible mismatches across mastheads,
+body text and a table. This diagnostic cannot estimate the corpus error
+rate. Zero page transcripts and zero geometries were independently
+verified for training. Legacy font decoding and human verification
+remain open needs.
+
+The [classifier](../scripts/pdf_layers.py) takes the private DATA-01
+directory, Gazette PDF directory, reviewed SHA-256 allowlist and a fresh
+private destination, in that order. Construct the list by excluding the
+previously selected documents and any newly reserved sources. The
+operator owns that exclusion step. The command hashes files for identity
+and invokes Poppler only for listed unique Gazette entries marked for
+review. The initial receipt was independently checked against the exact
+allowlist, exclusions, per-document totals, inventory and page ledger.
+The synthetic controls include raster text with a contradictory invisible
+text layer. Both text and geometry require separate validation.
+
+## DATA-03 financial annotation audit
+
+The prior private crop preparation script suggested sorting the full
+set of 339 original upload names lexicographically, including the five
+without annotations. Use the one-based rank to index the zero-padded
+image sequence. Across 334 records with 2,001 rectangles, direct numeric
+matching reproduced dimensions for five records. Ranking reproduced
+dimensions for all 334. This remains a hypothesis about the export order.
+
+Quarantine 243 records with shared dimensions and 47 more linked to
+prior field work. The private ledger identifies 171 prior-use records
+by matching current file hashes for the original filenames, including
+copies. Thirteen records correspond to images with duplicate bytes.
+One rectangle failed geometry checks. These flags overlap. The result
+is 290 quarantined records and 44 candidates for private review. Five
+images remain unassigned. Zero mappings are verified.
+
+The [audit command](../scripts/findoc_mapping.py) requires the collection
+root, a fresh private destination and `--prior` with the private field
+ledger. Keep any `--review-ids` file and generated HTML private. The
+overlay uses local image links. Only synthetic overlay fixtures have
+been checked. Keep #30 open pending approved visual review and
+independent source confirmation. Do not use these candidates as labels.
+
 ## From documents to verified examples
 
 1. **Register sources.** Start with the existing inventory. Assign opaque

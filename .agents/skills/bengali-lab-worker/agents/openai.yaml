@@ -1,0 +1,4 @@
+interface:
+  display_name: "Bengali Lab Worker"
+  short_description: "Run a scoped Bengali AI Lab issue with compact context"
+  default_prompt: "Use $bengali-lab-worker to complete one ready Bengali AI Lab task and verify the result."

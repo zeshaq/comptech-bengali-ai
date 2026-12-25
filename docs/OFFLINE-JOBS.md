@@ -78,6 +78,22 @@ python3 -B scripts/lab_job.py show "$out"
 python3 -B scripts/lab_job.py show "$out" --verify
 ```
 
+Schema 1 includes the manifest hash, launch mode, launch state and
+validation outcome alongside existing metrics and artifact hashes.
+Use `show "$out" --verify --input "$INPUT"` to compare the recipe
+manifest as well. Existing completed receipts remain verifiable.
+This check covers the manifest. Keep the underlying data and model
+snapshots frozen and verify them against their own study locks.
+
+For a failed live job that staged sources and stopped before launch,
+recheck the reservation and repeat the same recipe with a fresh
+`--out` and `--retry-from "$out"` pointing to the original folder.
+Use the original receipt in place. The runner checks the same manifest,
+code, image, device and settings. An exclusive claim allows one retry
+launch. A failed dry run, nonempty device lock marker, prior claim or
+possible model execution requires investigation. Never clear a claim
+to replay a model read.
+
 The receipt records the last observed state. A killed process can leave
 `running` behind. Check the actual process and reservation before any
 retry. For a failure, inspect only the relevant part of `launcher.log`
@@ -100,3 +116,42 @@ python3 -B eval/score_ocr_lines.py "$INPUT" "$baseline/artifacts/run" \
 Share a short decision, the revision, aggregate metric changes and
 remaining errors. A completed job proves execution only. Require the
 [acceptance checks](ACCEPTANCE.md) before any release recommendation.
+
+## OPS-03 reservation drills
+
+Run `python3 -B -m unittest scripts.test_lab_queue scripts.test_lab_job`
+from the repository root. The [simulation](../scripts/lab_queue.py) uses
+temporary lock files and injected idle checks. It models waiting capacity,
+a fixed set of grants, queued cancellation and cancellation requested
+while a worker is running. The context exits when the simulated worker
+exits, so a cancellation request alone cannot free a slot.
+
+Acquisition is nonblocking and ordered. A conflict or failed idle check
+unwinds every lock from the attempt before the caller handles the error.
+A rejected job is terminal in this simulation. The real launcher accepts
+a single reserved UUID and retains the guarded retry policy. The drill
+does not establish cross-host scheduling or actual container shutdown.
+
+## Routine worker usage
+
+Use the [worker skill](../.agents/skills/bengali-lab-worker/SKILL.md) for a
+scoped offline coding job. Supply the issue, allowed paths, acceptance
+checks and test command. Restrict initial handoff reading to the current
+checkpoint. Retrieve only the sections or functions needed to resolve
+a specific question. The supervisor owns retry limits and Git commits.
+
+The [budget helper](../scripts/worker_budget.py) describes the current
+nine-slot plan, including the initial reservation drill. The private
+supervisor uses a reviewed copy. Specify Sol and low effort explicitly
+in isolated clones, and check each CLI banner. Use a local receipt for
+the last handoff. Before scheduling, verify prerequisite commits, reuse
+completed outputs and distinguish review tasks from implementation.
+
+Run `python3 -B scripts/worker_budget.py "$PRIVATE"` on the private
+journal directory to regenerate `CURRENT-STATE.json` and `usage.md`.
+The inputs are progress.jsonl and numbered CLI logs. The summary adds
+reported CLI tokens across attempts. An interrupted or missing total is
+unknown. Recorded tokens are a lower bound when any are missing. Targets
+flag overruns for review. They never authorize more work or reduce the
+required tests. Compare verified tasks of similar scope before claiming
+any measured savings.

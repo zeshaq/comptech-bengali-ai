@@ -163,3 +163,67 @@ class Jobs(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "manifest changed"):
             job.run(self.args())
         self.assertEqual(job.show(self.out, False)["status"], "failed")
+
+    def test_retry_prelaunch_once(self):
+        first = self.out
+        with patch.object(job, "check_idle", side_effect=KeyboardInterrupt):
+            with self.assertRaises(KeyboardInterrupt):
+                job.run(self.args())
+        self.out = self.root / "retry"
+        a = self.args()
+        a.retry_from = first
+        a.batch_size = 2
+        with self.assertRaises(ValueError):
+            job.run(a)
+        a.batch_size = 1
+        result = job.run(a)
+        self.assertEqual(result["validation"], "verified")
+        self.assertEqual(result["schema"], 1)
+        self.assertEqual(job.show(self.out, True, self.data), result)
+        a.out = self.root / "duplicate"
+        with self.assertRaises(FileExistsError):
+            job.run(a)
+        (self.data / "manifest.jsonl").write_text("changed")
+        with self.assertRaises(ValueError):
+            job.show(self.out, True, self.data)
+        self.docker.assert_called_once()
+
+    def test_interrupted_after_launch_cannot_retry(self):
+        self.docker.side_effect = KeyboardInterrupt
+        with self.assertRaises(KeyboardInterrupt):
+            job.run(self.args())
+        a = self.args()
+        a.retry_from = self.out
+        a.out = self.root / "retry"
+        with self.assertRaises(ValueError):
+            job.run(a)
+        self.docker.assert_called_once()
+
+    def test_stale_lock_marker(self):
+        (self.lab / (GPU + ".lock")).write_text("unresolved")
+        with self.assertRaises(RuntimeError):
+            job.run(self.args())
+        self.docker.assert_not_called()
+
+    def test_failed_plan_cannot_become_live_retry(self):
+        with patch.object(job, "command", side_effect=ValueError):
+            with self.assertRaises(ValueError):
+                job.run(self.args(dry=True))
+        a = self.args()
+        a.retry_from = self.out
+        a.out = self.root / "live"
+        with self.assertRaises(ValueError):
+            job.run(a)
+        self.smi.assert_not_called()
+        self.docker.assert_not_called()
+
+    def test_legacy_and_incompatible_schema(self):
+        result = job.run(self.args())
+        result["schema"] = 99
+        job.publish(self.out, result)
+        with self.assertRaises(ValueError):
+            job.show(self.out, True)
+        for key in ("schema", "launched", "validation", "dry_run"):
+            result.pop(key, None)
+        job.publish(self.out, result)
+        self.assertEqual(job.show(self.out, True), result)
