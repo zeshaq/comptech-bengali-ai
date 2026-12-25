@@ -28,6 +28,12 @@ and open the file locally. Freshness is fixed at generation. Failed imports
 report on stderr and preserve the last page. Review the aggregate contract
 before considering real receipts. Keep individual records out.
 
+LAB-02 (#35) adds `scripts.lab_comparison.compare` for synthetic aggregate
+receipts. It rejects mismatched panels, splits, revisions, denominators
+and mixed measured/simulated runs. Missing metrics stay null. Qualification
+comes from registry metadata. Review the schema before dashboard integration.
+Run `python3 -B -m unittest scripts.test_lab_comparison`.
+
 ## Research checkpoint · 20 December 2026
 
 The silent-numeric line is closed. The [silent-numeric
