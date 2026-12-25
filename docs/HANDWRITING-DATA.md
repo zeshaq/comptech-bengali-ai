@@ -1,7 +1,7 @@
 # Handwriting source inventory
 
-The local `bangla-docs-for-ocr/datasets` directory contains six distinct
-collections. Count the images once even if both an archive and extracted
+This guide covers six of the ten local collections. See the
+[document inventory](DOCUMENT-FACTORY.md#what-we-already-have) for the other four. Count the images once even if both an archive and extracted
 directory exist. The project data directory also has BN-HTRd. Use private
 storage for staging. Do not put original images, transcripts, contributor
 identifiers or predicted readings in Git.

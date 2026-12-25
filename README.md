@@ -28,7 +28,7 @@ See [zeteq.com/datasets](https://zeteq.com/datasets/) for official links, licenc
 | [Bangla Handwritten Dolil](https://data.mendeley.com/datasets/yk3c3xy9vm) | CC BY 4.0 | Handwritten land-deed (dolil) pages; planned for OCR training on legal documents |
 | [PromitoLipi](https://doi.org/10.17632/fnw59h7y89.2) | CC BY 4.0 | Handwritten images with XML labels; planned for OCR training |
 | [BanglaLekha-Isolated](https://doi.org/10.17632/hf6sf8zrkc.2) | CC BY 4.0 | Isolated characters, digits and conjuncts; planned for character-level and conjunct experiments |
-| [Dataset for Bangla Text Detection and Recognition](https://doi.org/10.17632/n57phs3k4t.1) | CC BY 4.0 | 1,166 scanned pages from 45 printed Bangla books with a line-by-line transcript for each; planned as the first real-scan test of the printed reader. Evaluation only until its book sources are reviewed |
+| [Dataset for Bangla Text Detection and Recognition](https://doi.org/10.17632/n57phs3k4t.1) | CC BY 4.0 | 1,166 scanned pages from 45 printed Bangla books with a line-by-line transcript for each; used in [Real 114](results/REAL114.md). Evaluation only until its book sources are reviewed |
 | [BengaliPrintDB](https://doi.org/10.17632/5d9dtxkpmw.1) | CC BY 4.0 | 450 scanned pages from nine printed Bengali books, without transcripts; not usable for scoring |
 | Printed juktakkhor set | Own rendered lines (fonts under SIL OFL or GPL; see `eval/fonts/FONT-LICENCES.md`) | Printed OCR evaluation and synthetic printed training lines |
 | Aya Dataset (Bengali), Bangla-Instruct | Apache 2.0, MIT | LLM training |

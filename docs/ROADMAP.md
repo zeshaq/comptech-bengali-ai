@@ -22,9 +22,64 @@ current study qualifies as that test.
 The [work plan](WORK-PLAN.md) breaks the milestones below into phases
 and session-sized work packages.
 
+The [AI Lab implementation plan](AI-LAB.md) maps ten delivery areas to
+their dependencies, dashboard views, worker benchmarks and optional
+Paperclip pilot.
+
+## Priorities after Real 119
+
+**Start with the existing collection.** The [Document Factory plan](DOCUMENT-FACTORY.md)
+records ten datasets and 88,494 PDF pages before deduplication. The
+first [work package](WORK-PLAN.md#phase-5-preparation) reconciles
+source counts and restrictions. The second measures which eligible pages
+have usable Bengali text. Use those findings to target new collection.
+
+| Proposed window | Deliverable | What determines the next step |
+| --- | --- | --- |
+| Weeks 1–2 | Private catalogue, PDF text audit and gaps by document type | Identify cleared sources with verified text or prioritize annotation and collection of matching originals and scans. |
+| Weeks 3–4 | One owner-selected feasibility study | Start with archived hybrid error analysis if the four ledgers reconcile. Otherwise consider a fresh-page baseline or paired scanner calibration. |
+| Weeks 5–8 | One controlled improvement on separate real sources | Test selective routing if errors complement each other, or calibrated augmentation if physical capture is limiting. Stop after the reviewed comparison. |
+| Weeks 9–12 | Whole-page evidence and readiness review | Proceed to supervised qualification only with an eligible package. Defer the sealed pilot until all prerequisites pass. |
+
+These windows are estimates. Each experiment needs a separate request,
+a locked protocol and independent review. The first fresh-page comparison
+should use never-online material because the development books may have
+appeared in model training.
+
+On the same 91 development pages, the frozen `syllable-27` read 77.23%
+of words and 214 of 298 numbers. The lab-only PaddleOCR base read 93.53%
+and 253. Four-bit Muse Glimmer 1.5 read 92.15% and 228, falling 19 numbers
+short of the study target. These scores measure recognition on supplied
+lines. Muse returned no word positions. [Real 119](../results/REAL119.md)
+
+### Proposed sequence for printed OCR
+
+| When | Owner and deliverable | Decision |
+| --- | --- | --- |
+| Candidate screening | Bengali AI reviews saved outputs for original text, native word positions and scores. Record which packages can supply all three. | Keep text-only models as research comparisons. If none qualify, prioritize finding an eligible reader with native evidence for the product. |
+| Fresh-page study | Owner supplies cleared, never-online material. Bengali AI prepares a private development set with checked words, numbers, reading order and locations. Include mixed scripts, leading zeroes and columns. | Lock a protocol and source split before inference. Keep training sources, the 39 test books and the future pilot set separate. Stop if rights or references are incomplete. |
+| Compare readers | Run approved offline candidates and the frozen control once on identical line crops. Report exact words and numbers, extra readings and failures by document. Independently review the score. | Set thresholds for this new set before the run. Advance only on a word gain with numeric and extra-reading safeguards met. If the gain disappears, inspect failures before spending GPU time on training. |
+| Improve one weakness | If number recognition limits a promising reader, compare one licensed fine-tune with its untouched parent on separate sources. A supported FP8 or full-precision comparison is an alternative study with the same controls. | Require more exact numbers without losing words or adding false numbers. Confirm on fresh sources before changing the baseline. |
+| Verify whole pages | Document Reader and Bengali AI compare supplied crops with full-page processing on development scans. Count joined columns, missed lines, wrong locations, silent number errors and review workload. | Fix page preparation first if correct crops fail on full pages. Require traceable original words and caller-visible review for uncertain fields before qualification. [Prep 115](../results/PREP115.md) |
+| Qualify and test | Owner approves one eligible package. Gateway and Reader verify both caller identities, evidence, real usage, budgets and rollback in a supervised trial. Then run the sealed pilot once under agreed rules. | Stop on any failed requirement. An independent review of all [acceptance checks](ACCEPTANCE.md) precedes a separate owner decision on activation. |
+
+### Parallel priorities
+
+1. **Handwriting** · When resumed, compare with stock v1 on complete
+   pages from new writers. The ensemble reached 20.84% grapheme error
+   after margin changes, with zero exact pages out of 111. Track omitted
+   lines and digit changes alongside the proposed goal of under 10%
+   grapheme error. [Margins 88](../results/MARGINS88.md)
+2. **Tables and extraction** · Verify cell anchors, spans and empty
+   cells before extracting facts. Require the right source role and
+   abstention on missing or conflicting evidence.
+3. **GPU work** · Check reservations before each offline job. Record
+   throughput, memory and elapsed time for the same inputs alongside
+   quality. Scale only after a reviewed single comparison.
+
 ## Order of work
 
-| Stage | Demonstration that moves us forward | Status on 18 December 2026 |
+| Stage | Demonstration that moves us forward | Status on 26 December 2026 |
 | --- | --- | --- |
 | 1. Establish trustworthy baselines | Reconstruct source splits, count omissions and verify results independently. | Completed for the current comparisons. Some real handwriting labels remain disputed. |
 | 2. Read and locate printed words | Preserve whole identifiers, reading order and source coordinates across page formats. | Active. Script changes still slip past high scores. |

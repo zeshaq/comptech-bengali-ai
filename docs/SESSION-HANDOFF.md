@@ -1,6 +1,21 @@
 # Bengali AI project handoff
 
-## Resume here · 20 December 2026
+## Resume here · 26 December 2026
+
+Start at [DATA-01](WORK-PLAN.md#phase-5-preparation). The
+[Document Factory plan](DOCUMENT-FACTORY.md) records the inventory,
+proposed virtual scanner and hybrid OCR studies. Reconcile source
+restrictions before inspecting PDF text. The 1,166-transcript book
+collection already belongs to Real 114. Keep the 39 test books closed.
+The [roadmap](ROADMAP.md#priorities-after-real-119) schedules the owner
+study choice after the audit. No new experiment has run. The frozen
+printed reader remains `syllable-27`.
+
+The [AI Lab plan](AI-LAB.md) covers the dashboard, distributed workers
+and optional agent trial. GitHub milestones track delivery. DATA-01
+remains the first package.
+
+## Research checkpoint · 20 December 2026
 
 The silent-numeric line is closed. The [silent-numeric
 diagnostic](../results/SILENTNUM.md) re-analysed the locked Pages 106 panel with no new read: no
