@@ -2,18 +2,15 @@
 
 ## Resume here · 26 December 2026
 
-Start at [DATA-01](WORK-PLAN.md#phase-5-preparation). The
-[Document Factory plan](DOCUMENT-FACTORY.md) records the inventory,
-proposed virtual scanner and hybrid OCR studies. Reconcile source
-restrictions before inspecting PDF text. The 1,166-transcript book
-collection already belongs to Real 114. Keep the 39 test books closed.
-The [roadmap](ROADMAP.md#priorities-after-real-119) schedules the owner
-study choice after the audit. No new experiment has run. The frozen
-printed reader remains `syllable-27`.
+The [DATA-01 receipt](DOCUMENT-FACTORY.md#data-01-receipt--26-december-2026)
+reconciles all ten collections and five PDF groups. Before [DATA-02](WORK-PLAN.md#phase-5-preparation),
+resolve source eligibility and cross-edition overlap. Keep the 39 test
+books closed. The initial run counted metadata without a reserved PDF
+hash list. Future runs require an explicit reservation decision.
 
-The [AI Lab plan](AI-LAB.md) covers the dashboard, distributed workers
-and optional agent trial. GitHub milestones track delivery. DATA-01
-remains the first package.
+OPS-01 added [versioned receipts and guarded pre-launch recovery](OFFLINE-JOBS.md).
+Tests used synthetic jobs only. The [AI Lab plan](AI-LAB.md) covers
+dashboard and worker sizing. The frozen reader remains `syllable-27`.
 
 ## Research checkpoint · 20 December 2026
 

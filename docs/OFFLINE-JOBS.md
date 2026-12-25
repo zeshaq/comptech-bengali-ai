@@ -78,6 +78,22 @@ python3 -B scripts/lab_job.py show "$out"
 python3 -B scripts/lab_job.py show "$out" --verify
 ```
 
+Schema 1 includes the manifest hash, launch mode, launch state and
+validation outcome alongside existing metrics and artifact hashes.
+Use `show "$out" --verify --input "$INPUT"` to compare the recipe
+manifest as well. Existing completed receipts remain verifiable.
+This check covers the manifest. Keep the underlying data and model
+snapshots frozen and verify them against their own study locks.
+
+For a failed live job that staged sources and stopped before launch,
+recheck the reservation and repeat the same recipe with a fresh
+`--out` and `--retry-from "$out"` pointing to the original folder.
+Use the original receipt in place. The runner checks the same manifest,
+code, image, device and settings. An exclusive claim allows one retry
+launch. A failed dry run, nonempty device lock marker, prior claim or
+possible model execution requires investigation. Never clear a claim
+to replay a model read.
+
 The receipt records the last observed state. A killed process can leave
 `running` behind. Check the actual process and reservation before any
 retry. For a failure, inspect only the relevant part of `launcher.log`

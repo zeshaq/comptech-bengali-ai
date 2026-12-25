@@ -59,6 +59,31 @@ unresolved class mapping and Dolil's sensitive records visible in the
 catalogue. BN-HTRd is tracked separately. Use the prior study ledgers
 to exclude reserved sources before any content inspection.
 
+## DATA-01 receipt · 26 December 2026
+
+The [catalogue command](../scripts/document_catalogue.py) reproduced
+all five group totals above. Independent reaggregation of the private
+ledger verified both file hashes, 2,186 opaque PDF IDs, 2,165 distinct
+hashes, 18 duplicate groups and 88,494 pages. The source register covers
+all ten collections at collection level. The PDF ledger records 2,119
+pending rights or prior-use checks and 67 Gazette files for private review.
+No page has yet been cleared for training by this audit.
+
+The initial metadata run used no PDF reservation list. Known protected
+book and handwriting sources are image collections excluded from page
+inspection. The counts cannot establish whether downloads reproduce
+reserved works. Before DATA-02, reconcile editions and reservations
+against the private study ledgers and admit only explicitly cleared sources.
+
+For repeat inventories, use a fresh private destination outside Git and
+the input tree. Supply one lowercase SHA-256 per reserved PDF. A matching
+copy gets no page inspection. Use `--no-reserved-pdfs` only after confirming
+there are no PDF reservations. Retain the receipt and both ledgers together.
+
+```bash
+python3 -B scripts/document_catalogue.py "$DATA" "$PRIVATE/data01-new" --reserved "$PRIVATE/reserved-pdfs.txt"
+```
+
 ## From documents to verified examples
 
 1. **Register sources.** Start with the existing inventory. Assign opaque
