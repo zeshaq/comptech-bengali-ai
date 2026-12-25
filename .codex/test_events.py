@@ -20,6 +20,18 @@ class Activity(unittest.TestCase):
                           token_usage=dict(input_tokens=10, output_tokens=3,
                                            cached_input_tokens=7, reasoning_output_tokens=1))
 
+    def test_both_cli_profiles(self):
+        for home in (".codex", ".codex-2"):
+            with patch.dict("os.environ", CODEX_HOME=str(Path.home() / home)):
+                events.save(self.folder, self.event)
+                events.worker(self.folder, "job", "started")
+        result = events.summary(self.folder)
+        self.assertEqual(result["observed_tokens"], 26)
+        self.assertEqual(result["supervisor"], {"started": 2})
+        self.assertEqual({k: v["observed_tokens"] for k, v in result["by_account"].items()},
+                         {"codex": 13, "codex2": 13})
+        self.assertEqual(len(list(self.folder.glob("*.json"))), 3)
+
     def test_concurrent_workers_and_retries(self):
         with ThreadPoolExecutor(4) as pool:
             list(pool.map(lambda _: events.save(self.folder, self.event), range(20)))
