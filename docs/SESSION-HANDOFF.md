@@ -2,6 +2,10 @@
 
 ## Resume here · 26 December 2026
 
+[Codex diagnostics](CODEX-HOOKS.md) adapt seven AutoML hooks. Scheduled
+workers record local invocation counters. Check native hook trust in
+each clone before relying on model-request or shell counts.
+
 Read through the first checkpoint heading for current work. See
 [worker usage](OFFLINE-JOBS.md#routine-worker-usage) for compact task
 inputs, advisory targets and private receipt generation. Routine workers

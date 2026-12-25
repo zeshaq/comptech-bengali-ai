@@ -119,8 +119,16 @@ def refresh(folder):
     return state
 
 
-def invoke(cli, repo, prompt, log, result, mode, timeout):
+def invoke(cli, repo, prompt, log, result, mode, timeout, observer=None):
     """Pin the routine profile even in clones without trusted project settings."""
+    def notify(state, tokens=None):
+        if observer is not None:
+            try:
+                observer((state, tokens))
+            except (OSError, ValueError, TypeError, AttributeError, RecursionError):
+                # A missing diagnostic must never cause a second model request.
+                pass
+
     cache = result.with_name(result.name + ".verified")
     def signature():
         key = [str(repo), MODEL, EFFORT, mode, prompt]
@@ -128,25 +136,32 @@ def invoke(cli, repo, prompt, log, result, mode, timeout):
         return request + " " + hashlib.sha256(result.read_bytes()).hexdigest()
 
     if result.is_file() and cache.is_file() and cache.read_text() == signature():
+        notify("cached")
         return
     cache.unlink(missing_ok=True)
     result.unlink(missing_ok=True)
     cmd = [cli, "exec", "--model", MODEL, "--effort", EFFORT, "--no-subagents",
            "--ephemeral", "--sandbox", mode, "--web-search", "disabled", "-o", str(result), "-"]
     offset = log.stat().st_size if log.exists() else 0
-    with log.open("ab") as stream:
-        stream.write(b"\n=== worker attempt ===\n")
-        stream.flush()
-        subprocess.run(cmd, input=prompt.encode(), cwd=repo, stdout=stream,
-                       stderr=stream, check=True, timeout=timeout)
-    with log.open("rb") as stream:
-        stream.seek(offset)
-        attempts = read_usage(stream.read().decode(errors="replace"))
-    if len(attempts) != 1 or not attempts[0]["matches_policy"]:
-        raise ValueError("Check the routine model and effort before accepting output")
-    if not result.is_file() or not result.read_text().strip():
-        raise ValueError("Missing worker result")
-    save(cache.parent, cache.name, signature())
+    notify("started")
+    try:
+        with log.open("ab") as stream:
+            stream.write(b"\n=== worker attempt ===\n")
+            stream.flush()
+            subprocess.run(cmd, input=prompt.encode(), cwd=repo, stdout=stream,
+                           stderr=stream, check=True, timeout=timeout)
+        with log.open("rb") as stream:
+            stream.seek(offset)
+            attempts = read_usage(stream.read().decode(errors="replace"))
+        if len(attempts) != 1 or not attempts[0]["matches_policy"]:
+            raise ValueError("Check the routine model and effort before accepting output")
+        if not result.is_file() or not result.read_text().strip():
+            raise ValueError("Missing worker result")
+        save(cache.parent, cache.name, signature())
+    except BaseException:
+        notify("failed")
+        raise
+    notify("completed", attempts[0]["tokens"])
 
 
 def review_context(root, issue):
