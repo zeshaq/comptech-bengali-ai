@@ -2,6 +2,9 @@
 
 ## Resume here · 26 December 2026
 
+[Codex diagnostics](CODEX-HOOKS.md) separate codex and codex2 usage.
+Review hook trust in each CLI before relying on counts.
+
 Start at [DATA-01](WORK-PLAN.md#phase-5-preparation). The
 [Document Factory plan](DOCUMENT-FACTORY.md) records the inventory,
 proposed virtual scanner and hybrid OCR studies. Reconcile source
