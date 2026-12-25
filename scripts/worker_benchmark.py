@@ -62,18 +62,18 @@ def p95(values):
     return ordered[math.ceil(0.95 * len(ordered)) - 1]
 
 
-def measure(workers, items, rounds):
+def measure(workers, items, rounds, start=0):
     before = io_counters()
     started = perf_counter()
     if workers == 1:
-        results = [work(index, rounds) for index in range(items)]
+        results = [work(index, rounds) for index in range(start, start + items)]
     else:
         results = []
         with ProcessPoolExecutor(max_workers=workers) as pool:
             # Keep submissions bounded independently of the manifest size.
             batch_size = 2 * workers
             for offset in range(0, items, batch_size):
-                batch = range(offset, min(offset + batch_size, items))
+                batch = range(start + offset, start + min(offset + batch_size, items))
                 results.extend(pool.map(work, batch, repeat(rounds)))
     elapsed = perf_counter() - started
     after = io_counters()

@@ -155,3 +155,31 @@ unknown. Recorded tokens are a lower bound when any are missing. Targets
 flag overruns for review. They never authorize more work or reduce the
 required tests. Compare verified tasks of similar scope before claiming
 any measured savings.
+
+### Recovery and retry limits
+
+The nine-slot controller holds one writer lock. Before another numbered
+CLI request, the helper checks both logs for the slot. Two prior attempts,
+an unverified model or usage total, or recorded spend at or above the
+slot target blocks the request. Verified identical responses can still
+be reused. This admission check cannot cap an in-flight response.
+
+Use file-backed user timers for the dated slots with Persistent=yes,
+user lingering, a staggered startup check, dependency ordering and a
+time guard. A missed slot may resume only before the plan deadline.
+Preserve the read-only service restrictions and completion receipts.
+Disable the dated timers after the plan. To undo a migration, disable
+the replacements before restoring only unexpired original units and
+the prior reviewed helper between runs.
+
+### Two-host synthetic CPU check
+
+From the project root run
+`python3 -B -m scripts.pool_benchmark "$FIRST" "$SECOND" "$NEW_PRIVATE_DIR"`
+as a standalone job. Use distinct time-synchronised Linux hosts with
+Python 3.12, spare capacity for 40 and 24 workers and existing SSH access.
+Only synthetic indices and benchmark code go to the workers.
+The serial control runs on the first host. The distributed sweep splits
+4,096 indices 5 to 3. The wall interval includes process startup and
+teardown and excludes transport. The p95 values are per host.
+See the [December measurements](../results/POOL-CPU.md).

@@ -107,3 +107,24 @@ class WorkerBudget(unittest.TestCase):
                 self.assertEqual(call.call_count, 3)
             records = budget.read_usage("=== worker attempt ===\ninterrupted\n" + log.read_text())
             self.assertEqual([r["tokens"] for r in records], [None, 876, 876, 876])
+
+    def test_numbered_job_retry_ceiling(self):
+        from unittest.mock import patch
+        with TemporaryDirectory() as tmp:
+            folder = Path(tmp)
+            log = folder / "05-coding.log"
+            result = folder / "answer"
+            result.write_text("keep")
+            header = "=== worker attempt ===\nmodel: gpt-6.2-sol\nreasoning effort: low\n"
+            for body in (header, header + "tokens used\n12,000\n",
+                         (header + "tokens used\n10\n") * 2):
+                log.write_text(body)
+                with patch.object(budget.subprocess, "run") as call:
+                    with self.assertRaises(budget.BudgetStop):
+                        budget.invoke("codex", folder, "new", log, result, "read-only", 30)
+                    call.assert_not_called()
+                self.assertEqual(result.read_text(), "keep")
+            log.write_text(header + "tokens used\n11,999\n")
+            budget.check_retry(log)
+            log.write_text(header + "tokens used\n12,000\n")
+            budget.check_retry(folder / "06-session.log")

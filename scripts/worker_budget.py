@@ -102,7 +102,7 @@ def refresh(folder):
     state = snapshot(folder)
     lines = ["# Bengali Lab overnight usage", "",
              f"Recorded CLI tokens across attempts: {state['known_tokens']:,}. "
-             "Missing totals remain unknown. Targets are advisory.", "",
+             "Missing totals remain unknown. Targets block new retries. A single call may exceed its target.", "",
              "| Issue | Last event | Commit | Model / effort | Tokens | Target |",
              "| --- | --- | --- | --- | ---: | ---: |"]
     for job in state["jobs"]:
@@ -117,6 +117,31 @@ def refresh(folder):
     save(folder, "CURRENT-STATE.json", json.dumps(state, indent=2) + "\n")
     save(folder, "usage.md", "\n".join(lines) + "\n")
     return state
+
+
+class BudgetStop(RuntimeError):
+    """A further model request needs manual review."""
+
+
+def check_retry(log):
+    """The controller holds the writer lock. Enforce limits before a new call."""
+    match = re.fullmatch(r"(\d{2})-(coding|session)\.log", log.name)
+    if not match:
+        return
+    slot = int(match[1]) - 1
+    if not 0 <= slot < len(ISSUES) - 1:
+        raise BudgetStop("Not a model slot")
+    attempts = []
+    for kind in ("coding", "session"):
+        path = log.with_name(f"{slot+1:02d}-{kind}.log")
+        if path.exists():
+            rows = read_usage(path.read_text(errors="replace"))
+            if not rows or any(a["tokens"] is None or not a["matches_policy"] for a in rows):
+                raise BudgetStop("Unverified prior usage")
+            attempts.extend(rows)
+    target = TARGETS.get(ISSUES[slot], 3000)
+    if len(attempts) >= 2 or sum(a["tokens"] for a in attempts) >= target:
+        raise BudgetStop("Slot retry or token limit reached")
 
 
 def invoke(cli, repo, prompt, log, result, mode, timeout, observer=None):
@@ -138,6 +163,7 @@ def invoke(cli, repo, prompt, log, result, mode, timeout, observer=None):
     if result.is_file() and cache.is_file() and cache.read_text() == signature():
         notify("cached")
         return
+    check_retry(log)
     cache.unlink(missing_ok=True)
     result.unlink(missing_ok=True)
     cmd = [cli, "exec", "--model", MODEL, "--effort", EFFORT, "--no-subagents",
