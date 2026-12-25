@@ -6,7 +6,7 @@ packages small enough for one short session. Read the
 [working agreement](../AGENTS.md) for the rules. Then take **one**
 package from this file, do exactly what it says and stop.
 
-Written on 19 December 2026. Update a package's status line when it is
+Updated on 26 December 2026. Update a package's status line when it is
 done. Add packages for a later phase only when the phase before it has
 a result.
 
@@ -62,8 +62,8 @@ Neither path, nor any host name, goes into Git.
 | 2. Printed pages we generate | Know where the frozen reader fails on clean and degraded generated pages. | Each failure has a study and a decision. | Done: Pages 104 to 110, Blur 111, Sharp 113. Numbers fail silently under blur and on switched digit scripts. Blur training fixes the first at a small cost. |
 | 3. Real scans | Know how the frozen reader and the blur fits read real scanned and photographed printed pages. | Real 114 and Prep 115 are reported. | **Done.** Real 114 and Prep 115 reported 19 December. |
 | 4. Choose the printed reader | Decide whether a blur-trained reader replaces `syllable-27`. | A decision in the [log](DECISIONS.md) backed by phase 3 and a fix or acceptance of the letter-case errors. | **Done.** The owner decided on 20 December: the frozen `syllable-27` stays and no blur-trained reader replaces it. C116 and W117 — both reported, both failing to repair the blur recipe for real scans — are evidence behind the decision, logged with a reopen condition. |
-| 5. Pilot test | Run the [acceptance test](ACCEPTANCE.md) on at least 500 new printed pages. | The pilot report exists. | Not started. Needs phase 4 and a page set. |
-| 6. Gateway route | One model served through Gateway with word evidence, usage and rollback. | The supervised trial passes. | Blocked. No eligible package. See the handoff. |
+| 5. Pilot preparation and test | Select a candidate and prepare the sealed set. | After the phase 6 supervised trial, run the [acceptance test](ACCEPTANCE.md) on at least 500 fresh pages and review the report. | Awaiting the next study decision. |
+| 6. Gateway route | Qualify one eligible package before the sealed test. | The supervised trial passes with native word evidence, usage and rollback. | Blocked pending an eligible package and approval. |
 | 7. Handwriting and tables | Parallel research. | Separate milestones in the roadmap. | Paused. |
 
 ## Phase 3 packages
@@ -524,6 +524,24 @@ change the decision.
 [docs/DECISIONS.md](DECISIONS.md) with the evidence (Real 114, Prep 115, Sharp
 113, C116, W117), the letter-case position (O-04 stays open and does not turn
 the decision) and a reopen condition.
+
+## Phase 5 preparation
+
+#### D-02 · choose the next printed study · `O` · status: awaiting owner
+
+Read [Real 119](../results/REAL119.md) and the [proposed sequence](ROADMAP.md#priorities-after-real-119).
+Choose one of the following and record the choice and rationale in the
+[decision log](DECISIONS.md) before drafting the study protocol.
+
+* Fresh never-online pages (recommended). Identify cleared sources and
+  who can verify the references. O-01 can supply a controlled capture
+  comparison. Keep variants of the same page together.
+* Fine-tuning. Identify licensed training scans and disjoint evaluation sources.
+* Precision comparison. Confirm engine support for the exact version and precision.
+
+**Done when** the decision names one study, its baseline, available
+inputs and prerequisites. If a prerequisite is missing, record the blocker.
+Stop before running a model or opening held-out data.
 
 ## Brief template for a small model
 

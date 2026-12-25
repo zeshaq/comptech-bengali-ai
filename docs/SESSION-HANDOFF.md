@@ -1,6 +1,14 @@
 # Bengali AI project handoff
 
-## Resume here · 20 December 2026
+## Resume here · 26 December 2026
+
+The [roadmap](ROADMAP.md#priorities-after-real-119) proposes a fresh-page
+comparison first. The owner chooses the next study in
+[D-02](WORK-PLAN.md#phase-5-preparation). Muse supplied no word positions
+in Real 119, so check native evidence before selecting a pilot candidate.
+The frozen printed reader remains `syllable-27`.
+
+## Research checkpoint · 20 December 2026
 
 The silent-numeric line is closed. The [silent-numeric
 diagnostic](../results/SILENTNUM.md) re-analysed the locked Pages 106 panel with no new read: no
