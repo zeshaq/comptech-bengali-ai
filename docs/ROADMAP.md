@@ -22,6 +22,10 @@ current study qualifies as that test.
 The [work plan](WORK-PLAN.md) breaks the milestones below into phases
 and session-sized work packages.
 
+The [AI Lab implementation plan](AI-LAB.md) maps ten delivery areas to
+their dependencies, dashboard views, worker benchmarks and optional
+Paperclip pilot.
+
 ## Priorities after Real 119
 
 **Start with the existing collection.** The [Document Factory plan](DOCUMENT-FACTORY.md)

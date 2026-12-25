@@ -11,6 +11,10 @@ The [roadmap](ROADMAP.md#priorities-after-real-119) schedules the owner
 study choice after the audit. No new experiment has run. The frozen
 printed reader remains `syllable-27`.
 
+The [AI Lab plan](AI-LAB.md) covers the dashboard, distributed workers
+and optional agent trial. GitHub milestones track delivery. DATA-01
+remains the first package.
+
 ## Research checkpoint · 20 December 2026
 
 The silent-numeric line is closed. The [silent-numeric

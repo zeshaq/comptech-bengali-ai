@@ -527,6 +527,9 @@ the decision) and a reopen condition.
 
 ## Phase 5 preparation
 
+See the [AI Lab plan](AI-LAB.md) for the implementation milestones
+that support these packages.
+
 #### DATA-01 · reconcile the source catalogue · `SR` · status: ready
 
 Use [the inventory](DOCUMENT-FACTORY.md#what-we-already-have), existing
