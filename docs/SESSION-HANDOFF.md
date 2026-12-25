@@ -43,17 +43,21 @@ and mixed measured/simulated runs. Missing metrics stay null. Qualification
 comes from registry metadata. Review the schema before dashboard integration.
 Run `python3 -B -m unittest scripts.test_lab_comparison`.
 
-[CPU sweep](../results/POOL-CPU.md) completed through 64 workers.
-Use 32 for a representative trial before choosing live capacity.
-[Retry admission](OFFLINE-JOBS.md#recovery-and-retry-limits) now blocks
-unknown prior usage, exhausted targets and third attempts. Dated jobs
-use persistent timers with a cutoff. No live reboot was performed.
+[Selector 01](../results/SELECTOR-01.md) failed the development gate.
+It added 75 extra words and gained no exact words. Keep the current
+reader unchanged. The archived books cannot provide a fresh-source
+evaluation. Confirm suitable cleared sources before any further study.
 
-[Hybrid 01](../results/HYBRID-01.md) passed the development feasibility
-gate with reference-assisted selection. The next decision is whether
-to lock a selector on distinct cleared development sources. No route
-or model changed. Overnight work through #32 is integrated here.
-The later workflow validator slot remains separate.
+The [results dashboard](OFFLINE-JOBS.md#selector-01-reproduction) reports
+the replay alongside the real scan preparation benchmark. At 32 CPU
+workers all 2,459 line outputs matched serial with estimated throughput
+of 2,543 crops/s. This excludes model time. The [synthetic sweep](../results/POOL-CPU.md)
+is a separate control. No live concurrency change was made.
+
+[Retry admission](OFFLINE-JOBS.md#recovery-and-retry-limits) blocks
+unknown prior usage, exhausted targets and third attempts. Dated jobs
+use persistent timers with a cutoff. Overnight work through #32 is on
+main. The later workflow validator slot remains separate.
 
 ## Research checkpoint · 20 December 2026
 

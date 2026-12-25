@@ -4,6 +4,15 @@ Record a date, decision, rationale, evidence, owner and what would
 change the decision. Keep predictions and individual source details
 in private storage.
 
+## 26 December 2026 · keep the first selector offline
+
+The lab rejected the [bounded fallback rule](../results/SELECTOR-01.md)
+after it added 75 extra words with no gain in exact matches. The owner
+can reconsider routing after a separately approved study with distinct
+sources, numeric risk controls and a demonstrated net improvement.
+The real-scan CPU measurements concern preprocessing alone. Keep live
+worker counts unchanged pending a representative end-to-end trial.
+
 ## 26 December 2026 · propose an inference-time routing study
 
 The lab will keep the current reader unchanged. [Hybrid 01](../results/HYBRID-01.md)

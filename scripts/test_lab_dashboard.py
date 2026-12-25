@@ -103,3 +103,34 @@ class DashboardTests(unittest.TestCase):
                 self.assertNotIn("private", errors.getvalue())
                 self.assertEqual(output.read_bytes(), first)
             self.assertEqual(list(output.parent.iterdir()), [output])
+
+
+class ResearchTests(unittest.TestCase):
+    def setUp(self):
+        self.data = dashboard.reviewed_snapshot()
+
+    def test_replay(self):
+        page = dashboard.research(self.data, TODAY)
+        for text in ("Keep offline", "+75", "2,543", "20,206", "2,459", "83", "180"):
+            self.assertIn(text, page)
+        self.assertNotIn("<script", page)
+
+    def test_invalid_evidence(self):
+        for key, value in (("words_read", 20207), ("calls", 4900),
+                           ("changes", 300), ("private", "text"), ("pages", True)):
+            data = json.loads(json.dumps(self.data))
+            data["ocr"]["selective"][key] = value
+            with self.assertRaises(ValueError):
+                dashboard.research(data, TODAY)
+        self.data["cpu"][-1]["parity"] = False
+        with self.assertRaises(ValueError):
+            dashboard.research(self.data, TODAY)
+
+    def test_unreviewed_import_preserves_dashboard(self):
+        with tempfile.TemporaryDirectory() as folder:
+            page = Path(folder)/"lab.html"
+            self.assertEqual(dashboard.main(["--results", str(page)]), 0)
+            first = page.read_bytes()
+            with patch.object(dashboard, "reviewed_snapshot", return_value={}), redirect_stderr(io.StringIO()):
+                self.assertEqual(dashboard.main(["--results", str(page)]), 1)
+            self.assertEqual(page.read_bytes(), first)

@@ -37,7 +37,7 @@ package measures which eligible pages have usable Bengali text. Use those findin
 | Proposed window | Deliverable | What determines the next step |
 | --- | --- | --- |
 | Weeks 1–2 | Private catalogue, PDF text audit and gaps by document type | Identify cleared sources with verified text or prioritize annotation and collection of matching originals and scans. |
-| Weeks 3–4 | One owner-selected feasibility study | [Hybrid 01](../results/HYBRID-01.md) reconciled all four development readers and passed the reference-assisted gate. Decide whether to authorize a separate selector study. |
+| Weeks 3–4 | One owner-selected feasibility study | [Hybrid 01](../results/HYBRID-01.md) reconciled all four development readers and passed the reference-assisted gate. The [Selector 01 replay](../results/SELECTOR-01.md) failed. Keep the current reader and identify separate cleared sources before a new study. |
 | Weeks 5–8 | One controlled improvement on separate real sources | Test selective routing if errors complement each other, or calibrated augmentation if physical capture is limiting. Stop after the reviewed comparison. |
 | Weeks 9–12 | Whole-page evidence and readiness review | Proceed to supervised qualification only with an eligible package. Defer the sealed pilot until all prerequisites pass. |
 

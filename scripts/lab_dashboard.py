@@ -1,4 +1,6 @@
-"""Build a local LAB-01 page from a synthetic DATA-01 projection.
+"""Build the local inventory or the reviewed research dashboard.
+
+Use --results for the pinned Selector 01 and CPU measurements.
 
 Run python3 -B scripts/lab_dashboard.py --demo inventory.html or omit
 --demo and pipe one synthetic JSON object matching demo() on stdin.
@@ -6,6 +8,7 @@ Use the receipt date (YYYY-MM-DD). Omitted group counters mean zero as
 in document_catalogue.build. Never pass a ledger or a private receipt.
 """
 import argparse
+import hashlib
 from datetime import date
 import json
 from pathlib import Path
@@ -160,6 +163,84 @@ def render(data, today):
 """
 
 
+# Only render the reviewed aggregate. The narrative is specific to this experiment.
+REVIEWED = "68638403f52e41a7ec11b510953f080745db75deacb2f5e9cd47c0163222d8c6"
+
+
+def reviewed_snapshot():
+    source = Path(__file__).resolve().parents[1] / "results/SELECTOR-01.md"
+    raw = source.read_text(encoding="utf-8").partition("```json\n")[2].partition("\n```")[0]
+    return json.loads(raw, object_pairs_hook=unique_fields)
+
+
+def research(data, today):
+    if hashlib.sha256(json.dumps(data, sort_keys=True).encode()).hexdigest() != REVIEWED:
+        raise ValueError("Unreviewed results")
+    ocr, cpu = data["ocr"], data["cpu"]
+    primary, selective = ocr["primary"], ocr["selective"]
+    delta = selective["extra_words"] - primary["extra_words"]
+    calls = selective["calls"] - primary["calls"]
+    controls = []
+    for key, name in (("primary", "Muse only"), ("always", "Always call both"),
+                      ("selective", "Selective fallback")):
+        row = ocr[key]
+        values = "".join(f"<td>{row[k]:,}</td>" for k in (
+            "words_read", "extra_words", "numbers_read", "extra_numbers", "calls",
+            "changes", "referrals", "conflicts"))
+        controls.append(f'<tr><th scope="row">{name}</th>{values}</tr>')
+    peak = cpu[-1]["rate"]
+    chart = []
+    for r in cpu:
+        chart.append(f"""<tr><th scope="row">{r['workers']}</th>
+        <td><meter aria-label="Crops per second" min="0" max="{peak}" value="{r['rate']}"></meter></td>
+        <td>{r['rate']:,.2f}</td><td>{r['rate']/cpu[0]['rate']:.1f}×</td>
+        <td>{r['p95']:.2f} ms</td><td>{r['rss']:.2f} MiB</td><td>{r['wait']:.3f}%</td>
+        <td><mark>Exact</mark></td></tr>""")
+    return f"""<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'">
+<title>OCR research · Bengali AI Lab</title><style>{STYLE}
+section {{margin-top:16px}} tbody tr:last-child {{background:#edf8f4}}
+td meter {{width:clamp(80px,14vw,175px)}} .loss strong {{color:#a24422}}
+section p {{color:#425d60}} details {{margin-top:14px}} summary {{cursor:pointer;font-weight:650}}
+</style></head><body><main>
+<header><div class="brand">Bengali AI Lab &nbsp; / &nbsp; Selector 01 &nbsp; · &nbsp; {data['date']}</div>
+<h1>Hybrid OCR results</h1>
+<p><mark class="warn">Keep offline</mark> &nbsp; Fallback added words without increasing exact matches.</p>
+<p>Development replay · 6 books · 91 pages · 2,459 line crops</p></header>
+<div class="cards">
+<article>Exact words<strong>{selective['words_read']/selective['words']:.2%}</strong>
+<small>{selective['words_read']:,} of {selective['words']:,} · Same as Muse</small></article>
+<article class="loss">Extra words vs Muse<strong>{delta:+}</strong>
+<small>{selective['changes']} crop readings changed</small></article>
+<article>Additional calls<strong>{calls}</strong><small>Simulated · {selective['referrals']} crops flagged</small></article>
+<article>CPU preparation<strong>{peak:,.0f}</strong><small>Line crops/s · 32 workers</small></article></div>
+<section><h2>Reader comparison</h2>
+<p>All three strategies matched 228 of 298 numbers. Only 29 of 91 pages had every number correct and none added.</p>
+<div class="scroll" tabindex="0" role="region" aria-label="Reader metrics"><table>
+<thead><tr><th>Strategy</th><th>Words hit</th><th>Extra</th><th>Numbers hit</th><th>Extra</th>
+<th>Calls</th><th>Changed</th><th>Review</th><th>Number conflicts</th></tr></thead>
+<tbody>{"".join(controls)}</tbody></table></div>
+<details><summary>How to interpret these counts</summary>
+<p>Calls replay stored readings. Review and conflict counts cover only flags raised by the selector.
+Muse alone performs no cross-check. The selective rule asks syllable-27 for at most one in five crops
+per page and retains the primary reading on numeric disagreement.</p>
+<p>An earlier reference-assisted choice gained 237 words on these same books.
+This run made decisions without the answer key. New sources are needed to test generalization.</p></details></section>
+<section><h2>CPU preparation on real scans</h2>
+<p>32 workers processed {peak/cpu[0]['rate']:.1f}× as many crops per second as the serial control.
+All 2,459 outputs matched in order.</p>
+<div class="scroll" tabindex="0" role="region" aria-label="CPU results"><table>
+<thead><tr><th>Workers</th><th>Throughput</th><th>Crops/s</th><th>Speedup</th>
+<th>p95</th><th>Peak RSS</th><th>I/O wait</th><th>Parity</th></tr></thead>
+<tbody>{"".join(chart)}</tbody></table></div>
+<small>Read, verify, decode, threshold and measure ink. OCR inference and transfers excluded.
+Largest host p95 and single-process RSS shown. Single run per size, subject to host clock uncertainty.</small></section>
+<footer>Generated {today.isoformat()} · Offline snapshot · No live model or routing changes</footer>
+</main></body></html>"""
+
+
 def unique_fields(pairs):
     result = dict(pairs)
     if len(result) != len(pairs):
@@ -169,20 +250,25 @@ def unique_fields(pairs):
 
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--demo", action="store_true", help="Use the built-in synthetic example")
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--results", action="store_true", help="Show reviewed OCR and CPU results")
+    mode.add_argument("--demo", action="store_true", help="Use the built-in synthetic example")
     parser.add_argument("output", type=Path, help="Local .html destination")
     args = parser.parse_args(argv)
     if args.output.suffix.lower() != ".html":
         parser.error("Expected an .html destination")
     try:
-        data = demo() if args.demo else json.load(sys.stdin, object_pairs_hook=unique_fields)
-        page = render(data, date.today())
+        if args.results:
+            page = research(reviewed_snapshot(), date.today())
+        else:
+            data = demo() if args.demo else json.load(sys.stdin, object_pairs_hook=unique_fields)
+            page = render(data, date.today())
         with TemporaryDirectory(dir=args.output.parent) as folder:
             temp = Path(folder) / "inventory.html"
             temp.write_text(page, encoding="utf-8")
             temp.replace(args.output)
     except (ValueError, OSError, RecursionError):
-        print("Import failed. Check the synthetic snapshot and output destination. "
+        print("Import failed. Check the snapshot and output destination. "
               "Any previous dashboard is unchanged.", file=sys.stderr)
         return 1
     return 0

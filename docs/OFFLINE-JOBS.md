@@ -183,3 +183,33 @@ The serial control runs on the first host. The distributed sweep splits
 4,096 indices 5 to 3. The wall interval includes process startup and
 teardown and excludes transport. The p95 values are per host.
 See the [December measurements](../results/POOL-CPU.md).
+
+### Selector 01 reproduction
+
+[Selector 01](../results/SELECTOR-01.md) is an offline engineering
+replay. It does not authorize live calls. To generate the reviewed
+dashboard without the private archive, run the following from the
+checkout. The existing synthetic inventory mode remains available.
+
+```sh
+python3 -B scripts/lab_dashboard.py --results "$HOME/Desktop/Bengali-AI-Lab.html"
+```
+
+For authorized reproduction use a fresh private output directory and
+the verified development archive. The two host arguments identify
+synchronised Linux machines with Python 3.12. Both input directories
+are home-relative and contain the locked manifest. The first needs all
+images and the second needs only indices 1536 through 2458. Stage only
+authorized development crops with private permissions. Keep host names,
+private paths, crop identifiers and CLI logs outside Git.
+
+```sh
+python3 -B -m eval.selector01 "$ARCHIVE" "$OUT/replay.json"
+python3 -B -m scripts.pool_benchmark "$FIRST" "$SECOND" "$OUT/cpu" \
+  --document-dirs "$FIRST_INPUT" "$SECOND_INPUT"
+python3 -B -m scripts.selector_summary "$OUT/replay.json" "$OUT/cpu" > "$OUT/summary.json"
+```
+
+The projection targets the dated study only. Timing varies on rerun.
+Review the numbers before updating the public aggregate, dashboard
+narrative and digest together. Unreviewed snapshots fail closed.
