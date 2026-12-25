@@ -126,6 +126,30 @@ allowlist, exclusions, per-document totals, inventory and page ledger.
 The synthetic controls include raster text with a contradictory invisible
 text layer. Both text and geometry require separate validation.
 
+## DATA-03 financial annotation audit
+
+The prior private crop preparation script suggested sorting the full
+set of 339 original upload names lexicographically, including the five
+without annotations. Use the one-based rank to index the zero-padded
+image sequence. Across 334 records with 2,001 rectangles, direct numeric
+matching reproduced dimensions for five records. Ranking reproduced
+dimensions for all 334. This remains a hypothesis about the export order.
+
+Quarantine 243 records with shared dimensions and 47 more linked to
+prior field work. The private ledger identifies 171 prior-use records
+by matching current file hashes for the original filenames, including
+copies. Thirteen records correspond to images with duplicate bytes.
+One rectangle failed geometry checks. These flags overlap. The result
+is 290 quarantined records and 44 candidates for private review. Five
+images remain unassigned. Zero mappings are verified.
+
+The [audit command](../scripts/findoc_mapping.py) requires the collection
+root, a fresh private destination and `--prior` with the private field
+ledger. Keep any `--review-ids` file and generated HTML private. The
+overlay uses local image links. Only synthetic overlay fixtures have
+been checked. Keep #30 open pending approved visual review and
+independent source confirmation. Do not use these candidates as labels.
+
 ## From documents to verified examples
 
 1. **Register sources.** Start with the existing inventory. Assign opaque

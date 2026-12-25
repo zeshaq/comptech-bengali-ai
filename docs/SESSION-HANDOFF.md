@@ -15,6 +15,13 @@ OPS-01 added [versioned receipts and guarded pre-launch recovery](OFFLINE-JOBS.m
 Tests used synthetic jobs only. The [AI Lab plan](AI-LAB.md) covers
 dashboard and worker sizing. The frozen reader remains `syllable-27`.
 
+[DATA-03](DOCUMENT-FACTORY.md#data-03-financial-annotation-audit)
+found 44 review candidates and 290 quarantined records. No financial
+labels were approved. Leave real overlays pending sample approval.
+Next independent work is OPS-03 (#33) with simulated reservations,
+followed by LAB-01 (#34) with synthetic fixtures and private aggregate
+receipts. Use this feature worktree for a local prototype.
+
 ## Research checkpoint · 20 December 2026
 
 The silent-numeric line is closed. The [silent-numeric
