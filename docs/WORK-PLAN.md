@@ -51,8 +51,8 @@ Neither path, nor any host name, goes into Git.
   benchmark environment. Torch exists only in the lab image.
 * Every number in a report comes from a score file and is checked by a
   script before the report is committed.
-* A finished, reviewed study is pushed, opened as a pull request and
-  merged. Scan the diff for private paths and host names first.
+* Commit reviewed work locally by named paths. Scan for private paths
+  and host names. Obtain explicit approval before pushing or publishing.
 
 ## Phases
 
@@ -62,7 +62,7 @@ Neither path, nor any host name, goes into Git.
 | 2. Printed pages we generate | Know where the frozen reader fails on clean and degraded generated pages. | Each failure has a study and a decision. | Done: Pages 104 to 110, Blur 111, Sharp 113. Numbers fail silently under blur and on switched digit scripts. Blur training fixes the first at a small cost. |
 | 3. Real scans | Know how the frozen reader and the blur fits read real scanned and photographed printed pages. | Real 114 and Prep 115 are reported. | **Done.** Real 114 and Prep 115 reported 19 December. |
 | 4. Choose the printed reader | Decide whether a blur-trained reader replaces `syllable-27`. | A decision in the [log](DECISIONS.md) backed by phase 3 and a fix or acceptance of the letter-case errors. | **Done.** The owner decided on 20 December: the frozen `syllable-27` stays and no blur-trained reader replaces it. C116 and W117 — both reported, both failing to repair the blur recipe for real scans — are evidence behind the decision, logged with a reopen condition. |
-| 5. Pilot preparation and test | Select a candidate and prepare the sealed set. | After the phase 6 supervised trial, run the [acceptance test](ACCEPTANCE.md) on at least 500 fresh pages and review the report. | Awaiting the next study decision. |
+| 5. Pilot preparation and test | Select a candidate and prepare the sealed set. | After the phase 6 supervised trial, run the [acceptance test](ACCEPTANCE.md) on at least 500 fresh pages and review the report. | Catalogue planning complete. Start with DATA-01. |
 | 6. Gateway route | Qualify one eligible package before the sealed test. | The supervised trial passes with native word evidence, usage and rollback. | Blocked pending an eligible package and approval. |
 | 7. Handwriting and tables | Parallel research. | Separate milestones in the roadmap. | Paused. |
 
@@ -527,13 +527,50 @@ the decision) and a reopen condition.
 
 ## Phase 5 preparation
 
-#### D-02 · choose the next printed study · `O` · status: awaiting owner
+#### DATA-01 · reconcile the source catalogue · `SR` · status: ready
+
+Use [the inventory](DOCUMENT-FACTORY.md#what-we-already-have), existing
+private manifests, the [handwriting guide](HANDWRITING-DATA.md) and
+[Real 114 split](../results/REAL114-PROTOCOL.md). Build a reusable,
+read-only metadata inventory with a private output directory. Reuse
+verified hashes. Exclude protected sources from inspection and record
+missing evidence explicitly. Keep source files in place.
+
+**Check** against the dated snapshot of ten datasets and five PDF groups.
+Reconcile 2,186 PDFs, 88,494 pages and 21 redundant copies in 18 groups,
+or account for additions, removals and unresolved differences. Every
+entry needs an opaque ID, source family, rights state, prior use and
+disposition. Count the Gazette once. Prove with a duplicate fixture
+that a held-out copy cannot enter the training pool. Stop with a compact
+receipt and a reviewed list of sources eligible for inspection.
+
+---
+
+#### DATA-02 · classify PDF pages · `SR` · status: waiting for DATA-01
+
+Follow [the page checks](DOCUMENT-FACTORY.md#from-documents-to-verified-examples)
+only on eligible material. Separate text presence from transcription
+quality. Verify a sample by source and layout against the rendered page.
+
+**Check** that all eligible page counts reconcile to mutually exclusive
+classes, with duplicates, excluded sources and unreadable files reported
+separately. Include one image-only example and one misleading text layer
+as controls. Report verified references, unresolved pages and collection
+gaps. Stop before downloads, training or benchmark inference.
+
+---
+
+#### D-02 · choose the next printed study · `O` · status: after DATA-02
 
 Read [Real 119](../results/REAL119.md) and the [proposed sequence](ROADMAP.md#priorities-after-real-119).
 Choose one of the following and record the choice and rationale in the
 [decision log](DECISIONS.md) before drafting the study protocol.
 
-* Fresh never-online pages (recommended). Identify cleared sources and
+* [Hybrid feasibility](DOCUMENT-FACTORY.md#hybrid-ocr-experiment) using
+  archived development predictions if all four ledgers reconcile.
+* [Virtual scanner](DOCUMENT-FACTORY.md#virtual-scanner-experiment)
+  calibration with matched originals and authorized physical captures.
+* Fresh never-online pages. Identify cleared sources and
   who can verify the references. O-01 can supply a controlled capture
   comparison. Keep variants of the same page together.
 * Fine-tuning. Identify licensed training scans and disjoint evaluation sources.
