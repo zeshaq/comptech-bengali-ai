@@ -46,14 +46,16 @@ Run `python3 -B -m unittest scripts.test_lab_comparison`.
 [CPU sweep](../results/POOL-CPU.md) completed through 64 workers.
 Use 32 for a representative trial before choosing live capacity.
 [Retry admission](OFFLINE-JOBS.md#recovery-and-retry-limits) now blocks
-unknown prior usage, exhausted targets and third attempts. Dated jobs
-use persistent timers with a cutoff. No live reboot was performed.
+unknown prior usage, exhausted targets and third attempts.
+The [review queue](OFFLINE-JOBS.md#back-to-back-review-queue)
+replaces the remaining hourly timers with a 30-second cooldown and
+the original cutoff. Recovery was tested with fixtures only.
 
 [Hybrid 01](../results/HYBRID-01.md) passed the development feasibility
 gate with reference-assisted selection. The next decision is whether
 to lock a selector on distinct cleared development sources. No route
 or model changed. Overnight work through #32 is integrated here.
-The later workflow validator slot remains separate.
+The workflow validator passed its eight tests in the isolated overnight checkout.
 
 ## Research checkpoint · 20 December 2026
 
