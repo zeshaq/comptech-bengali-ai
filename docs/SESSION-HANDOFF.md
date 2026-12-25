@@ -43,6 +43,13 @@ and mixed measured/simulated runs. Missing metrics stay null. Qualification
 comes from registry metadata. Review the schema before dashboard integration.
 Run `python3 -B -m unittest scripts.test_lab_comparison`.
 
+Worker benchmark (#32) emits JSON for a serial control and a capped CPU
+process sweep. A four-item, two-round smoke run with a cap of two matched
+all outputs and stopped on throughput regression with pool overhead
+included. The focused unittest covers parity, caps, metrics and stop
+conditions. Leave larger runs pending. Tiny timings do not establish a
+worker operating point, and peak RSS covers the largest individual worker.
+
 ## Research checkpoint · 20 December 2026
 
 The silent-numeric line is closed. The [silent-numeric
