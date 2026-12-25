@@ -116,3 +116,18 @@ python3 -B eval/score_ocr_lines.py "$INPUT" "$baseline/artifacts/run" \
 Share a short decision, the revision, aggregate metric changes and
 remaining errors. A completed job proves execution only. Require the
 [acceptance checks](ACCEPTANCE.md) before any release recommendation.
+
+## OPS-03 reservation drills
+
+Run `python3 -B -m unittest scripts.test_lab_queue scripts.test_lab_job`
+from the repository root. The [simulation](../scripts/lab_queue.py) uses
+temporary lock files and injected idle checks. It models waiting capacity,
+a fixed set of grants, queued cancellation and cancellation requested
+while a worker is running. The context exits when the simulated worker
+exits, so a cancellation request alone cannot free a slot.
+
+Acquisition is nonblocking and ordered. A conflict or failed idle check
+unwinds every lock from the attempt before the caller handles the error.
+A rejected job is terminal in this simulation. The real launcher accepts
+a single reserved UUID and retains the guarded retry policy. The drill
+does not establish cross-host scheduling or actual container shutdown.

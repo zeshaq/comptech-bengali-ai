@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Run one offline OCR recipe on a reserved lab GPU or inspect its saved receipt."""
 import argparse
+from contextlib import contextmanager, ExitStack
 import fcntl
 import hashlib
 import json
@@ -79,6 +80,24 @@ def check_idle(gpu):
 
     if query("--query-gpu=uuid") != gpu or query("--query-compute-apps=pid"):
         raise RuntimeError("GPU identity mismatch or active compute process")
+
+
+@contextmanager
+def claim_devices(lab, devices, probe):
+    """Lock an already granted set together, then recheck before launch."""
+    ordered = sorted(devices)
+    if len(ordered) != len(set(ordered)) or any(
+            not re.fullmatch(r"GPU-[0-9a-fA-F-]+", device) for device in ordered):
+        raise ValueError("Invalid device set")
+    with ExitStack() as stack:
+        for device in ordered:
+            lock = stack.enter_context((lab / (device + ".lock")).open("a"))
+            fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+            if os.fstat(lock.fileno()).st_size:
+                raise RuntimeError("Unresolved GPU lock marker")
+        for device in ordered:
+            probe(device)
+        yield
 
 
 def collect(run, job, sources):
@@ -160,14 +179,10 @@ def run(a):
         if a.dry_run:
             state["status"] = "planned"
         else:
-            lock_path = a.lab / (a.reserved_gpu + ".lock")
             if retry and (retry / "retry.claim").exists():
                 raise FileExistsError("Retry already claimed")
-            with (a.out / "private.log").open("xb") as log, lock_path.open("a") as lock:
-                fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
-                if os.fstat(lock.fileno()).st_size:
-                    raise RuntimeError("Unresolved GPU lock marker")
-                check_idle(a.reserved_gpu)
+            devices = claim_devices(a.lab, [a.reserved_gpu], check_idle)
+            with (a.out / "private.log").open("xb") as log, devices:
                 if digest(manifest) != state["manifest"]:
                     raise ValueError("Input manifest changed before launch")
                 if retry:

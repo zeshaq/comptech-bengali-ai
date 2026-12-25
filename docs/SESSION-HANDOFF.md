@@ -18,9 +18,11 @@ dashboard and worker sizing. The frozen reader remains `syllable-27`.
 [DATA-03](DOCUMENT-FACTORY.md#data-03-financial-annotation-audit)
 found 44 review candidates and 290 quarantined records. No financial
 labels were approved. Leave real overlays pending sample approval.
-Next independent work is OPS-03 (#33) with simulated reservations,
-followed by LAB-01 (#34) with synthetic fixtures and private aggregate
-receipts. Use this feature worktree for a local prototype.
+[OPS-03](OFFLINE-JOBS.md#ops-03-reservation-drills) exercised a bounded
+queue and all-or-nothing resource claims with synthetic slots. The live
+launcher still requires one explicit reservation. Next is LAB-01 (#34),
+a local read-only prototype using fixtures and private aggregate receipts.
+Keep access to individual records out of the first dashboard.
 
 ## Research checkpoint · 20 December 2026
 
