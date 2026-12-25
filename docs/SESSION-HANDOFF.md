@@ -20,9 +20,13 @@ found 44 review candidates and 290 quarantined records. No financial
 labels were approved. Leave real overlays pending sample approval.
 [OPS-03](OFFLINE-JOBS.md#ops-03-reservation-drills) exercised a bounded
 queue and all-or-nothing resource claims with synthetic slots. The live
-launcher still requires one explicit reservation. Next is LAB-01 (#34),
-a local read-only prototype using fixtures and private aggregate receipts.
-Keep access to individual records out of the first dashboard.
+launcher still requires one explicit reservation.
+
+LAB-01 (#34) generates a static read-only inventory from synthetic
+DATA-01 aggregates. Run `python3 -B scripts/lab_dashboard.py --demo /tmp/lab.html`
+and open the file locally. Freshness is fixed at generation. Failed imports
+report on stderr and preserve the last page. Review the aggregate contract
+before considering real receipts. Keep individual records out.
 
 ## Research checkpoint · 20 December 2026
 
