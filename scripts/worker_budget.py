@@ -1,5 +1,6 @@
 """Compact context, admission decisions and private Codex usage receipts."""
 import ast
+import hashlib
 import json
 from pathlib import Path
 import re
@@ -12,7 +13,7 @@ EFFORT = "low"
 # Slot order in the local Bengali AI Lab plan, including the initial drill.
 ISSUES = ("33", "34", "35", "32", "36", "47", "30", "31", "handoff")
 DEPENDENCIES = {
-    "32": {"31"}, "36": {"34", "32", "33"}, "47": {"31"},
+    "34": {"31"}, "35": {"34", "29"}, "32": {"31"}, "36": {"34", "32", "33"}, "47": {"31"},
     "30": {"28"}, "31": set(),
 }
 TARGETS = {"34": 12000, "35": 12000, "32": 12000, "36": 12000,
@@ -49,7 +50,8 @@ def functions(source, names):
 
 def read_usage(log):
     records = []
-    for attempt in re.split(r"^OpenAI Codex v", log, flags=re.M)[1:]:
+    legacy, *marked = log.split("=== worker attempt ===\n")
+    for attempt in re.split(r"^OpenAI Codex v", legacy, flags=re.M)[1:] + marked:
         header = attempt.partition("session id:")[0][:1500]
         fields = dict(re.findall(r"^(model|reasoning effort): ([^\n]+)", header, re.M))
         totals = re.findall(r"^tokens used\s*\n([0-9,]+)$", attempt, re.M)
@@ -119,11 +121,22 @@ def refresh(folder):
 
 def invoke(cli, repo, prompt, log, result, mode, timeout):
     """Pin the routine profile even in clones without trusted project settings."""
+    cache = result.with_name(result.name + ".verified")
+    def signature():
+        key = [str(repo), MODEL, EFFORT, mode, prompt]
+        request = hashlib.sha256(json.dumps(key).encode()).hexdigest()
+        return request + " " + hashlib.sha256(result.read_bytes()).hexdigest()
+
+    if result.is_file() and cache.is_file() and cache.read_text() == signature():
+        return
+    cache.unlink(missing_ok=True)
     result.unlink(missing_ok=True)
     cmd = [cli, "exec", "--model", MODEL, "--effort", EFFORT, "--no-subagents",
            "--ephemeral", "--sandbox", mode, "--web-search", "disabled", "-o", str(result), "-"]
     offset = log.stat().st_size if log.exists() else 0
     with log.open("ab") as stream:
+        stream.write(b"\n=== worker attempt ===\n")
+        stream.flush()
         subprocess.run(cmd, input=prompt.encode(), cwd=repo, stdout=stream,
                        stderr=stream, check=True, timeout=timeout)
     with log.open("rb") as stream:
@@ -133,6 +146,7 @@ def invoke(cli, repo, prompt, log, result, mode, timeout):
         raise ValueError("Check the routine model and effort before accepting output")
     if not result.is_file() or not result.read_text().strip():
         raise ValueError("Missing worker result")
+    save(cache.parent, cache.name, signature())
 
 
 def review_context(root, issue):

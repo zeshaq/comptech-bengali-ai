@@ -73,3 +73,25 @@ class WorkerBudget(unittest.TestCase):
             with patch.object(budget.subprocess, "run", side_effect=fake):
                 with self.assertRaises(ValueError):
                     budget.invoke("codex", folder, "fixture", log, result, "read-only", 30)
+
+    def test_reuse_only_identical_requests(self):
+        from unittest.mock import patch
+        with TemporaryDirectory() as tmp:
+            folder = Path(tmp)
+            result = folder / "answer"
+            log = folder / "log"
+
+            def complete(cmd, **kwargs):
+                kwargs["stdout"].write(b"OpenAI Codex v1\nmodel: gpt-6.2-sol\nreasoning effort: low\n"
+                                       b"session id: abc\ntokens used\n876\n")
+                result.write_text("verified output")
+
+            with patch.object(budget.subprocess, "run", side_effect=complete) as call:
+                for prompt in ("same", "same", "different"):
+                    budget.invoke("codex", folder, prompt, log, result, "read-only", 30)
+                self.assertEqual(call.call_count, 2)
+                result.write_text("changed")
+                budget.invoke("codex", folder, "different", log, result, "read-only", 30)
+                self.assertEqual(call.call_count, 3)
+            records = budget.read_usage("=== worker attempt ===\ninterrupted\n" + log.read_text())
+            self.assertEqual([r["tokens"] for r in records], [None, 876, 876, 876])
