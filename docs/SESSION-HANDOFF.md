@@ -50,6 +50,14 @@ included. The focused unittest covers parity, caps, metrics and stop
 conditions. Leave larger runs pending. Tiny timings do not establish a
 worker operating point, and peak RSS covers the largest individual worker.
 
+LAB-03 (#36) adds `scripts.workflow_validation.validate_workflow` for
+version 1 offline replay plans. Ready stages sort by ID. The caller supplies
+available artifacts and permitted model names. Eight synthetic tests passed
+with `python3 -B -m unittest scripts.test_workflow_validation`, including a
+self-dependency and an output that shadows an external artifact. Validation
+covers declared budgets and model calls. Budget units and runtime enforcement
+remain integration decisions.
+
 ## Research checkpoint · 20 December 2026
 
 The silent-numeric line is closed. The [silent-numeric
