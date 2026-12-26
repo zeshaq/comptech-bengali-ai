@@ -55,9 +55,9 @@ of 2,543 crops/s. This excludes model time. The [synthetic sweep](../results/POO
 is a separate control. No live concurrency change was made.
 
 [Retry admission](OFFLINE-JOBS.md#recovery-and-retry-limits) blocks
-unknown prior usage, exhausted targets and third attempts. Dated jobs
-use persistent timers with a cutoff. Overnight work through #32 is on
-main. The later workflow validator slot remains separate.
+unknown prior usage, exhausted targets and third attempts. The
+[review queue](OFFLINE-JOBS.md#back-to-back-review-queue) completed
+all approved slots and stopped. The original cutoff remains in force.
 
 ## Research checkpoint · 20 December 2026
 

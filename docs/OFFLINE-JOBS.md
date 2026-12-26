@@ -164,13 +164,31 @@ an unverified model or usage total, or recorded spend at or above the
 slot target blocks the request. Verified identical responses can still
 be reused. This admission check cannot cap an in-flight response.
 
-Use file-backed user timers for the dated slots with Persistent=yes,
-user lingering, a staggered startup check, dependency ordering and a
-time guard. A missed slot may resume only before the plan deadline.
-Preserve the read-only service restrictions and completion receipts.
-Disable the dated timers after the plan. To undo a migration, disable
-the replacements before restoring only unexpired original units and
-the prior reviewed helper between runs.
+### Back-to-back review queue
+
+After the coding slots, use [queue_runner.py](../scripts/queue_runner.py)
+with the private session supervisor and budget helper in one private
+directory. The command takes the approved cutoff as a Unix timestamp.
+Only the three remaining review slots (#47, #30, #31) and the local
+handoff are eligible. The session supervisor owns the prerequisite,
+branch, test, writer lock, usage and report checks. No new implementation
+work is selected.
+
+Use an enabled user service with lingering and the existing read-only
+worker restrictions. Disable the overlapping timers before starting.
+Wait 30 seconds between slots. Retry a failed process once after 45
+seconds only if prior usage permits it. An exhausted slot is marked
+skipped. Independent reviews and the handoff can still run. A reported
+account limit pauses the queue without switching profiles. Review the
+account and usage journal before authorizing any further requests.
+
+The private queue-state.json records attempts, next start time and
+skipped slots. A restart resumes unfinished slots before the cutoff.
+A published report prevents a duplicate call. The STOP marker blocks
+new work. Completion, quota pauses and expiration persist across restarts.
+Check the recorded status and the final handoff before declaring success.
+For rollback, stop and disable the queue, retain the state and restore
+only unexpired timers for unfinished slots. Never run both schedules.
 
 ### Two-host synthetic CPU check
 
