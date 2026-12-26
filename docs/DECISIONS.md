@@ -4,6 +4,14 @@ Record a date, decision, rationale, evidence, owner and what would
 change the decision. Keep predictions and individual source details
 in private storage.
 
+## 26 December 2026 · retain the original confidence signals
+
+The lab declined to promote the [Quality 02](../results/QUALITY-02.md)
+maps. Edge strength did not improve Brier against constant estimates.
+Native recalibration improved over a constant and lost to the raw score.
+The project owner can revisit routing with comparable reader evidence
+on separately cleared sources. No threshold adjustment on these books.
+
 ## 26 December 2026 · keep the first selector offline
 
 The lab rejected the [bounded fallback rule](../results/SELECTOR-01.md)

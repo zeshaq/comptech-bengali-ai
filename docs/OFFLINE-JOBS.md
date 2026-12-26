@@ -231,3 +231,47 @@ python3 -B -m scripts.selector_summary "$OUT/replay.json" "$OUT/cpu" > "$OUT/sum
 The projection targets the dated study only. Timing varies on rerun.
 Review the numbers before updating the public aggregate, dashboard
 narrative and digest together. Unreviewed snapshots fail closed.
+
+### Virtual scanner
+
+For a cleared PDF, choose a single page and a fresh private output
+directory outside Git. The [scanner](../scripts/virtual_scan.py) uses
+Poppler pdftoppm 24.02.0 and was tested with Pillow 10.2.0.
+
+```sh
+python3 -B -m scripts.virtual_scan "$PDF" "$NEW_DIR" --page 1 --dpi 300 --seed 26
+```
+
+Optional `--polygons` accepts a JSON list of ordered convex quadrilaterals
+in clean rendered pixel-edge coordinates at the chosen DPI. Each point is
+[x, y] from the top left. Each pair of PNGs counts as one original.
+The receipt records the source digest, page, render settings and geometry.
+The one uncalibrated recipe halves resolution, restores size, blurs, rotates
+by a seeded sign and compresses as JPEG. The output keeps both polygon
+sets and flags clipping. Review all pages, including missing or obscured
+text, before downstream use. Reject any incomplete pair without a receipt.
+
+Two seeded runs on one generated Noto Sans Bengali page at 144 DPI matched
+exactly. Visual checks covered conjuncts, punctuation, leading zeroes and
+both digit scripts. This validates the pipeline only. Physical calibration
+and separate transfer evidence remain pending under the
+[scanner protocol](DOCUMENT-FACTORY.md#virtual-scanner-experiment).
+
+### Local worker dashboard
+
+Run the [monitor](../scripts/worker_monitor.py) from a private copy of the
+reviewed code, including the budget helper, dashboard and Selector 01
+aggregate in their relative directories. Use the private queue root,
+its user service name and a dedicated private HTML output.
+
+```sh
+python3 -B -m scripts.worker_monitor "$PRIVATE" "$QUEUE_UNIT" "$LOCAL_HTML"
+```
+
+The user timer refreshes the file once per minute. Open it in a browser.
+The queue and service memory are local. Recorded CLI totals and retries
+come from completed log imports. GPU reservations remain unknown.
+Missing inputs produce an unavailable panel. Check the timestamp because
+a stopped monitor leaves its last file in place. No web server or remote
+polling is needed. To roll back, disable and stop the monitor timer and
+restore the prior local HTML. This does not stop the supervised queue.

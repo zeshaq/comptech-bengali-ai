@@ -2,6 +2,15 @@
 
 ## Resume here · 26 December 2026
 
+[Quality 02](../results/QUALITY-02.md) found that the fitted reliability
+ranges made substitution impossible. No route changed. The development
+split is not fresh evidence. Keep the 39 held-out books sealed.
+
+The [virtual scanner](OFFLINE-JOBS.md#virtual-scanner) produced a
+repeatable synthetic pair. Physical calibration awaits approved paired
+sources. The [local worker view](OFFLINE-JOBS.md#local-worker-dashboard)
+refreshes the approved nine-slot plan. No new work is admitted by it.
+
 [Codex diagnostics](CODEX-HOOKS.md) separate codex and codex2 usage. Scheduled
 workers record local invocation counters. Check native hook trust in
 both CLIs in each clone before relying on model-request or shell counts.

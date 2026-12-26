@@ -28,6 +28,12 @@ Paperclip pilot.
 
 ## Priorities after Real 119
 
+The [Quality 02 diagnostic](../results/QUALITY-02.md) ruled out the
+tested combination of reliability maps. The virtual scanner and local
+queue monitor now have working prototypes. The next evidence decision
+is clearance for paired real captures and physical scanner calibration.
+
+
 **Start with the existing collection.** The [Document Factory plan](DOCUMENT-FACTORY.md)
 records ten datasets and 88,494 PDF pages before deduplication. The
 first [work package](WORK-PLAN.md#phase-5-preparation) reconciled
