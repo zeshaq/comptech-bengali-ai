@@ -1,7 +1,6 @@
 """Only approved offline evidence handlers. Issue bodies are never commands."""
 import ast
 from collections import Counter
-import hashlib
 import inspect
 import json
 import os
@@ -233,3 +232,70 @@ def execute(n,root):
     if n==45:
         return training_plan()
     raise ValueError("Unapproved issue")
+
+
+def preflight(stage):
+    """CPU-only pin and split checks. Never loads model weights or opens test data."""
+    from . import bench_ocr as bench
+    plan=training_plan()
+    require(plan["revision"]==bench.MODELS["v1"].revision)
+    groups={}
+    for split,size in (("train",3044),("dev",401)):
+        folder=stage/split
+        require(lab_job.digest(folder/"manifest.jsonl")==plan[split])
+        groups[split]=bench.load_records(folder)
+        require(len(groups[split])==size)
+        for row in groups[split]:
+            require(row["ref"].strip() and int(row["writer"])%5!=0)
+            require((int(row["writer"])%10==1)==(split=="dev"))
+    for key in ("writer","id","image_sha256"):
+        require({r[key] for r in groups["train"]}.isdisjoint(r[key] for r in groups["dev"]))
+    plan.update(counts={k:len(v) for k,v in groups.items()},gpu_slots=1,
+                memory_estimate=dict(historical_reserved_mib=6498,historical_allocated_mib=5391,
+                    historical_seconds=140.68,historical_examples=3097,
+                    source="results/OCR-ADAPTER-TRIALS.md#7d9ef81",current_verified=False),
+                decision="stop pending owner approval and resource validation",
+                weight_digest=bench.MODELS["v1"].digest,
+                training_args=["--lab","/lab","--data","/data","--out","/out/run","--model","v1"],
+                control_args=["--model","v1","--lab","/lab","--input","/dev-images",
+                              "--out","/out/run","--batch-size","8"],
+                adapter_args=["--adapter","/adapter","--model","v1","--lab","/lab",
+                              "--input","/dev-images","--out","/out/run","--batch-size","8"])
+    return plan
+
+
+def prepare():
+    import argparse
+    p=argparse.ArgumentParser(description=__doc__)
+    p.add_argument("action",choices=["preflight","intake","compare"])
+    p.add_argument("source",type=Path)
+    p.add_argument("out",type=Path)
+    p.add_argument("--capture",type=Path)
+    args=p.parse_args()
+    os.umask(0o077)
+    folder=args.out.resolve()
+    require(not folder.is_relative_to(args.source.resolve()) and
+            not any((x/".git").exists() for x in (folder,*folder.parents)))
+    if args.action=="preflight":
+        data=preflight(args.source)
+    elif args.action=="intake":
+        receipt=read(args.source/"receipt.json")
+        path=args.source/"pdfs.jsonl"
+        require(lab_job.digest(path)==receipt["sha256"]["pdfs.jsonl"])
+        rows=hybrid01.source.load(path)
+        data=classify(rows)
+        require(data["files"]==receipt["pdfs"] and data["unique"]==receipt["distinct"])
+    else:
+        if not args.capture:
+            p.error("Supply an approved, registered grayscale --capture")
+        with Image.open(args.source) as a, Image.open(args.capture) as b:
+            data=compare(a,b)
+        data.update(calibrated=False, original=lab_job.digest(args.source),capture=lab_job.digest(args.capture))
+    folder.mkdir(mode=0o700)
+    if args.action=="intake":
+        save(folder,"quarantine.jsonl","".join(json.dumps(v)+"\n" for v in queue_entries(rows)))
+    lab_job.publish(folder,data)
+
+
+if __name__=="__main__":
+    prepare()

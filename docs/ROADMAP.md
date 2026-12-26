@@ -28,6 +28,12 @@ Paperclip pilot.
 
 ## Priorities after Real 119
 
+The [issue-driven batch](ISSUE-BATCH.md) verified intake, server
+measurements and offline training inputs. Review the
+[coverage gaps](../results/LAB-BATCH-1226.md) before requesting new
+evidence. The [error review](../results/ERROR-01.md) suggests checking
+segmentation on independent pages when cleared.
+
 The [Quality 02 diagnostic](../results/QUALITY-02.md) ruled out the
 tested combination of reliability maps. The virtual scanner and local
 queue monitor now have working prototypes. The next evidence decision

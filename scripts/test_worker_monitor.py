@@ -63,3 +63,29 @@ class Monitor(unittest.TestCase):
         self.assertEqual(data["failed"], 0)
         self.assertIn("Unknown", m.section(data, "now"))
         self.assertNotIn("private marker",m.section(data, "now"))
+
+    def test_batch_validation(self):
+        from .issue_batch import digest
+        plan=dict(pins={"36":"hash"})
+        receipt=dict(issue=36,plan=digest(plan),result={"private":"no"})
+        state=dict(status="done",current=0,done={"36":digest(receipt)},blocked={},attempts={"36":1},
+                   plan=digest(plan))
+        for name,r in (("approved",plan),("36",receipt),("state",state)):
+            (self.root/(name+".json")).write_text(json.dumps(r))
+        panel=m.batch_panel(self.root)
+        self.assertIn("1 of 1",panel)
+        self.assertNotIn("private",panel)
+        (self.root/"36.json").write_text("{}")
+        with self.assertRaises(ValueError):
+            m.batch_panel(self.root)
+
+    def test_panel_rejects_mismatched_results(self):
+        from .issue_batch import digest
+        plan=dict(pins={"43":"hash"})
+        receipt=dict(issue=43,plan=digest(plan),result={"muse":{"chars":1,"words":1,"numbers":0}})
+        state=dict(status="done",current=0,done={"43":digest(receipt)},blocked={},attempts={"43":1},
+                   plan=digest(plan))
+        for name,r in (("approved",plan),("43",receipt),("state",state)):
+            (self.root/(name+".json")).write_text(json.dumps(r))
+        with self.assertRaises(ValueError):
+            m.batch_panel(self.root)

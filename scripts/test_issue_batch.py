@@ -66,3 +66,21 @@ class Batch(unittest.TestCase):
         (self.root/"36.json").write_text("{}")
         with self.assertRaises(ValueError):
             self.run_batch()
+
+    def test_missing_dependency(self):
+        self.plan["pins"]={"45":"f"*64}
+        self.assertEqual(self.run_batch()["blocked"], {"45":"prerequisite"})
+        self.assertEqual(self.jobs,[])
+
+    def test_restart_after_receipt(self):
+        def crash(_):
+            raise InterruptedError
+        with self.assertRaises(InterruptedError):
+            q.run(self.root,self.plan,lambda:self.plan["pins"],self.job,lambda:self.now,crash)
+        self.assertEqual(self.run_batch()["status"],"done")
+        self.assertEqual(self.jobs,[36,28])
+
+    def test_cutoff(self):
+        self.plan["until"]=20
+        self.assertEqual(self.run_batch()["status"],"expired")
+        self.assertEqual(self.jobs,[36])

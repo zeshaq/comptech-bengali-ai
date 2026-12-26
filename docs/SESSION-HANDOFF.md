@@ -2,6 +2,12 @@
 
 ## Resume here · 26 December 2026
 
+The [seven-action issue batch](../results/LAB-BATCH-1226.md) completed.
+See [dispatch and rollback](ISSUE-BATCH.md) and the
+[archived error breakdown](../results/ERROR-01.md). The next decision
+is clearance of physical scan pairs. The BPS development manifests
+passed preflight. No training or live inference was started.
+
 [Quality 02](../results/QUALITY-02.md) found that the fitted reliability
 ranges made substitution impossible. No route changed. The development
 split is not fresh evidence. Keep the 39 held-out books sealed.

@@ -42,3 +42,31 @@ class Tasks(unittest.TestCase):
         with TemporaryDirectory() as d:
             r=b.pairs(Path(d))
             self.assertEqual(r["cleared"],0)
+
+    def test_preflight_rejects_unknown(self):
+        with TemporaryDirectory() as d:
+            train=Path(d)/"train"
+            train.mkdir()
+            (train/"manifest.jsonl").write_text("{}")
+            with self.assertRaises(ValueError):
+                b.preflight(Path(d))
+
+    def test_permissions(self):
+        with TemporaryDirectory() as d:
+            (Path(d)/"pairs.json").write_text('[{"permission":false}]')
+            self.assertEqual(b.pairs(Path(d))["pending"],1)
+
+    def test_duplicate_pairs_are_rejected(self):
+        import hashlib
+        import json
+        with TemporaryDirectory() as d:
+            root=Path(d)
+            row=dict(permission=True,aligned=True,text_verified=True,prior_use_checked=True,
+                     split="calibration",terms="reviewed",provenance="synthetic",family="example")
+            for key in ("original","capture"):
+                raw=key.encode()
+                row[key]=hashlib.sha256(raw).hexdigest()
+                (root/(row[key]+".png")).write_bytes(raw)
+            (root/"pairs.json").write_text(json.dumps([row,row]))
+            with self.assertRaises(ValueError):
+                b.pairs(root)

@@ -8,7 +8,10 @@ from pathlib import Path
 import re
 import subprocess
 import time
-from .worker_budget import save
+if __package__:
+    from .worker_budget import save
+else:
+    from worker_budget import save
 
 ACTIONS = {36:"compute", 28:"intake", 29:"audit", 40:"pairs",
            41:"scanner", 43:"errors", 45:"training_plan"}

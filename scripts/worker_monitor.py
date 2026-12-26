@@ -98,7 +98,76 @@ def section(data, timestamp):
     Treat readings over two minutes old as stale. Usage updates when each job finishes.</small></section>"""
 
 
-def refresh(root, output, service):
+def batch_panel(root):
+    if __package__:
+        from .issue_batch import digest
+    else:
+        from issue_batch import digest
+    def read(key):
+        return json.loads((root/f"{key}.json").read_text(),object_pairs_hook=dashboard.unique_fields)
+    names={"36":"Compute checks","28":"Intake","29":"Source audit","40":"Pair inventory",
+           "41":"Scanner checks","43":"Error analysis","45":"Training plan"}
+    plan=read("approved")
+    state=read("state")
+    keys=set(plan["pins"])
+    if (not keys or not keys <= names.keys() or state["plan"]!=digest(plan)
+            or not set(state["done"]) <= keys or not set(state["blocked"]) <= keys):
+        raise ValueError("Invalid issue plan")
+    results={}
+    for k,pin in state["done"].items():
+        receipt=read(k)
+        if digest(receipt)!=pin or receipt["plan"]!=state["plan"] or receipt["issue"]!=int(k):
+            raise ValueError("Receipt mismatch")
+        results[k]=receipt["result"]
+    status=PHASES[state["status"]]
+    if status=="Complete" and keys!=results.keys():
+        raise ValueError("Incomplete receipts")
+    retries=sum(max(0,v-1) for v in state["attempts"].values())
+    pills=[]
+    for k,title in names.items():
+        if k in keys:
+            color="warn" if k not in results else ""
+            label=("done" if k in results else "blocked" if k in state["blocked"] else
+                   status.lower() if str(state["current"])==k else "waiting")
+            pills.append(f'<mark class="{color}">#{k} {title} · {label}</mark>')
+    html=f"""<section><h2>GitHub issue batch · {status}</h2>
+    <p>{len(results)} of {len(keys)} offline tasks complete · {len(state['blocked'])} blocked · {retries} retries</p>
+    <div style="display:flex;flex-wrap:wrap;gap:8px">{''.join(pills)}</div>
+    <small>Preparation tasks only. Completion does not close GitHub issues or authorize training.</small></section>"""
+    if "28" in results:
+        r=results["28"]
+        dashboard.check_counts([r[k] for k in ("files","unique","copies","training")])
+        if r["files"]!=r["unique"]+r["copies"]:
+            raise ValueError("Invalid source counts")
+        html+=f"""<section><h2>Document intake</h2><p>{r['files']:,} PDFs · {r['unique']:,} distinct ·
+        {r['copies']} extra copies · {r['training']} cleared for training in this inventory</p></section>"""
+    if "43" in results:
+        rows=[]
+        for key,label in (("muse","Muse"),("syllable-27","syllable-27")):
+            r=results["43"][key]
+            dashboard.check_counts(r.values())
+            if (r["chars"],r["words"],r["numbers"])!=(103501,20206,298):
+                raise ValueError("Incompatible panel")
+            cells=[]
+            for a,b in (("chars","chars_matched"),("words","words_read"),
+                        ("numbers","numbers_read"),("conjuncts","missed_conjuncts")):
+                if r[b]>r[a]:
+                    raise ValueError("Invalid counts")
+                missed=r[b] if a=="conjuncts" else r[a]-r[b]
+                cells.append(f'<td>{missed:,} / {r[a]:,}</td>')
+            for group in ("fewer","same","more"):
+                cells.append(f'<td>{r.get(group+"_miss",0):,} / {r.get(group+"_words",0):,}</td>')
+            rows.append(f'<tr><th>{label}</th>{"".join(cells)}</tr>')
+        html+=f"""<section><h2>Missed reference content · 91 development pages</h2>
+        <div class="scroll" tabindex="0"><table><thead><tr><th>Reader</th><th>Characters</th>
+        <th>Words</th><th>Numbers</th><th>Conjuncts</th><th>Fewer bands</th>
+        <th>Equal bands</th><th>More bands</th></tr></thead><tbody>{''.join(rows)}</tbody></table></div>
+        <small>Misses / reference count. Last three columns group words by crop bands versus transcript lines.
+        This layout proxy cannot establish the cause of errors.</small></section>"""
+    return html
+
+
+def refresh(root, output, service, batch=None):
     now = datetime.now().astimezone()
     try:
         data = snapshot(root,service)
@@ -106,6 +175,21 @@ def refresh(root, output, service):
         data = None
     monitor = section(data, now.strftime("%d %b %Y, %H:%M:%S %z"))
     page = dashboard.research(dashboard.reviewed_snapshot(), now.date())
+    if batch is not None:
+        if __package__:
+            from . import fleet
+        else:
+            import fleet
+        try:
+            report=batch_panel(batch)
+        except (OSError,ValueError,KeyError,TypeError,AttributeError,RecursionError):
+            report="<section><h2>Issue batch · Unavailable</h2></section>"
+        try:
+            sample=json.loads((batch/"fleet.json").read_text())
+        except (ValueError,OSError):
+            sample={}
+        monitor=report+fleet.panel(sample,now.timestamp())+monitor.replace("Worker queue","Overnight queue")
+        page=page.replace("Hybrid OCR results","Operations &amp; OCR").replace("Selector 01 &nbsp; ·","Lab monitor &nbsp; ·")
     page = page.replace("<head>", '<head><meta http-equiv="refresh" content="60">')
     page = page.replace("</header>", "</header>"+monitor, 1)
     page = page.replace("Offline snapshot", "Research snapshot · Local queue monitor")
@@ -123,6 +207,7 @@ if __name__ == "__main__":
     parser.add_argument("root", type=Path)
     parser.add_argument("unit")
     parser.add_argument("output", type=Path)
+    parser.add_argument("--batch",type=Path)
     args = parser.parse_args()
     os.umask(0o077)
     try:
@@ -133,4 +218,4 @@ if __name__ == "__main__":
             fields = {}
     except (OSError, subprocess.SubprocessError, ValueError):
         fields = {}
-    refresh(args.root, args.output, fields)
+    refresh(args.root, args.output, fields, args.batch)
