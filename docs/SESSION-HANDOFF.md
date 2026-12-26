@@ -59,6 +59,14 @@ unknown prior usage, exhausted targets and third attempts. The
 [review queue](OFFLINE-JOBS.md#back-to-back-review-queue) completed
 all approved slots and stopped. The original cutoff remains in force.
 
+LAB-03 (#36) adds `scripts.workflow_validation.validate_workflow` for
+version 1 offline replay plans. Ready stages sort by ID. The caller supplies
+available artifacts and permitted model names. Eight synthetic tests passed
+with `python3 -B -m unittest scripts.test_workflow_validation`, including a
+self-dependency and an output that shadows an external artifact. Validation
+covers declared budgets and model calls. Budget units and runtime enforcement
+remain integration decisions.
+
 ## Research checkpoint · 20 December 2026
 
 The silent-numeric line is closed. The [silent-numeric
