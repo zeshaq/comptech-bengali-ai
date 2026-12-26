@@ -1,0 +1,44 @@
+import unittest
+from pathlib import Path
+from tempfile import TemporaryDirectory
+from . import batch_tasks as b
+
+
+class Tasks(unittest.TestCase):
+    def test_duplicates(self):
+        rows=[dict(id=str(i),sha256=str(i//2),disposition="pending",pages=2,family="books") for i in range(5)]
+        r=b.classify(rows)
+        self.assertEqual(r["copies"],2)
+        self.assertEqual(r["unique"],3)
+        self.assertEqual(r["training"],0)
+        self.assertEqual(r["quarantine"],5)
+        with self.assertRaises(ValueError):
+            b.classify(rows+[rows[0]])
+
+    def test_errors(self):
+        r=b.error_page(["ক্ষ ০৭"],["ক ৭"])
+        self.assertEqual(r["conjuncts"],1)
+        self.assertEqual(r["missed_conjuncts"],1)
+        self.assertEqual(r["numbers_read"],0)
+        self.assertEqual(r["same_pages"],1)
+
+    def test_calibration(self):
+        from PIL import Image
+        clean=Image.new("L",(64,64),255)
+        clean.putpixel((30,30),0)
+        r=b.compare(clean,clean)
+        self.assertEqual(r["mae"],0)
+        self.assertEqual(r["ink_delta"],0)
+        with self.assertRaises(ValueError):
+            b.compare(clean,clean.resize((32,32)))
+
+    def test_train_guard(self):
+        r=b.training_plan()
+        self.assertFalse(r["launch"])
+        self.assertNotEqual(r["train"],r["dev"])
+        self.assertEqual(r["rank"],16)
+
+    def test_pair_guard(self):
+        with TemporaryDirectory() as d:
+            r=b.pairs(Path(d))
+            self.assertEqual(r["cleared"],0)
